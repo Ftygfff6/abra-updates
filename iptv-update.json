@@ -1,1 +1,7 @@
-{"versionCode":25,"versionName":"6.8","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.8/abra-iptv-v6.8-debug.apk","sha256":"4f7a02995cd5d96171c7d1b402d4041a82c63b05ef7d63748a8162185bea7066","notes":"زر تحديث فقط، دون أي رابط ظاهر."}
+{
+  "versionCode": 26,
+  "versionName": "6.9",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.9/abra-iptv-v6.9-debug.apk",
+  "sha256": "43327b7983a63b4ea435acdff0758f646114d145ca6c5c13d5b414dd6792bc96",
+  "notes": "استوديو مزامنة مثل المقطع: مصغرة حية يمينًا من نفس بث التعليق، مزامنة تلقائية ويدوية، HOLD VIDEO STREAM، وفتح الصورة الرئيسية أولًا ثم أخف تعليق HLS بنفس جلسة الاتصال."
+}
