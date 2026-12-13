@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "6.10",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.10/abra-iptv-v6.10-debug.apk",
-  "sha256": "ecb859bcbd62b0861d4e462bf98e39a308441e5f6e6e8291b03376e8e0c484dc",
-  "notes": "لوحة مزامنة صغيرة تُظهر دقيقة القناتين، ضبط يدوي فقط دون تلقائي ودون لمحة دقيقة."
+  "versionCode": 28,
+  "versionName": "6.11",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.11/abra-iptv-v6.11-debug.apk",
+  "sha256": "d5ca8d729338f39ff89e9f73786c3427e5c80aaaaea9cb5bd835536620929893",
+  "notes": "لوحة مزامنة كاملة غير مقصوصة، تعليق متقدم على الصورة بهامش من اشتراكك نفسه، وضبط يدوي دون إيقاف الصورة."
 }
