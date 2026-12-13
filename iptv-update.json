@@ -1,7 +1,1 @@
-{
-  "versionCode": 29,
-  "versionName": "6.12",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.12/abra-iptv-v6.12-debug.apk",
-  "sha256": "e7e5ae2cd78d22f25f4208d638e3a77306d6c073c0602e3bf6d1835d02e482e2",
-  "notes": "ما الجديد في 6.12: استيراد صوتيات تعليق من ملف أو رابط خارج الاشتراك، محفوظة داخل التطبيق، مع ضبط يدوي وبدائل DNS وتعريف مشغّل وسائط عند حجب مضيف الصوت. الصورة تبقى البث الوحيد من اشتراكك."
-}
+{"versionCode":29,"versionName":"6.12","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.12/abra-iptv-v6.12-debug.apk","sha256":"e7e5ae2cd78d22f25f4208d638e3a77306d6c073c0602e3bf6d1835d02e482e2","notes":"صوتيات تعليق مستوردة خارج الاشتراك: استيراد ملف أو رابط M3U/M3U8 وحفظه داخل التطبيق، ضبط يدوي للإزاحة دون اتصال ثانٍ على سيرفر الاشتراك، وبدائل DNS مشروعة عند حجب اسم مضيف الصوت."}
