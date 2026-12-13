@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "6.9",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.9/abra-iptv-v6.9-debug.apk",
-  "sha256": "43327b7983a63b4ea435acdff0758f646114d145ca6c5c13d5b414dd6792bc96",
-  "notes": "استوديو مزامنة مثل المقطع: مصغرة حية يمينًا من نفس بث التعليق، مزامنة تلقائية ويدوية، HOLD VIDEO STREAM، وفتح الصورة الرئيسية أولًا ثم أخف تعليق HLS بنفس جلسة الاتصال."
+  "versionCode": 27,
+  "versionName": "6.10",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.10/abra-iptv-v6.10-debug.apk",
+  "sha256": "ecb859bcbd62b0861d4e462bf98e39a308441e5f6e6e8291b03376e8e0c484dc",
+  "notes": "لوحة مزامنة صغيرة تُظهر دقيقة القناتين، ضبط يدوي فقط دون تلقائي ودون لمحة دقيقة."
 }
