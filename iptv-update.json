@@ -1,7 +1,7 @@
 {
-  "versionCode": 30,
-  "versionName": "6.13",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.13/abra-iptv-v6.13-debug.apk",
-  "sha256": "78d7afa3923db6c1705a1f810f574f3131d0155fe461aaac2a1d0680f0a73b76",
-  "notes": "لوحة المزامنة كلها صوتيات مستوردة بلا عدّاد دقيقة، مع تأخير خمس ثوانٍ افتراضيًا وضبط يدوي."
+  "versionCode": 31,
+  "versionName": "6.14",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.14/abra-iptv-v6.14-debug.apk",
+  "sha256": "9fbfea9af75b465be70cf49dd4f9683348805cb1103559468179dfe2bbaaea19",
+  "notes": "ما الجديد في 6.14: صوت التعليق من الجوال عبر الواي فاي — QR من زر «صوت الجوال» في اللوحة، الجوال يجلب البث ويرسله للتلفزيون، الصورة من اشتراكك فقط دون اتصال ثانٍ، الصوت والصورة معًا دون توقف وصوت القناة الأصلي كاتم تلقائيًا، تأخير خمس ثوانٍ وضبط يدوي وإعادة اتصال هادئة."
 }
