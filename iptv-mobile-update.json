@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.1/abra-iptv-mobile-v1.1-debug.apk",
-  "sha256": "3f913290d074da0ec4b2fbd042ad679b6975497705baf15a11ee9c4b1ace8914",
-  "notes": "ملفات صوت التعليق من الجوال: إضافة ملف صوت أو قائمة m3u/m3u8 من الإعدادات أو زر التعليق داخل القناة، تُحفظ في التطبيق وتُشغَّل فوق الصورة مع كتم صوت القناة الأصلي والموازنة بالعلامتين، دون اتصال ثانٍ من الاشتراك."
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.2/abra-iptv-mobile-v1.2-debug.apk",
+  "sha256": "2b80690742dced8e972383a4a8938961e8dce3c6428c212714905f80240d6623",
+  "notes": "الاشتراك عبر الشبكة المباشرة متجاوزًا الـ VPN، وملفات الصوت عبر الـ VPN أو من الجوال، مع رجوع تلقائي عند الحاجة."
 }
