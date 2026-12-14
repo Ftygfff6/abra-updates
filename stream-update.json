@@ -1,1 +1,7 @@
-{"versionCode":4,"versionName":"2.1","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/stream-v2.1/abra-stream-v2.1-debug.apk","sha256":"df7c60ec98394fe8c5ab2559a96bfee6078c4c8b088f427672b25e645bb5d688","notes":"إصلاح تشغيل البث المباشر والمحفوظ والشات، وإضافة زر تحديث التطبيق."}
+{
+  "versionCode": 5,
+  "versionName": "2.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/stream-v2.2/abra-stream-v2.2-debug.apk",
+  "sha256": "be41bc01dbdd4cb57914fcf072c872979f63e1d436e51a5e9b86b1ab604e2951",
+  "notes": "وسيط HLS داخل التطبيق وإصلاح تحرير المشغل ومسارات تشغيل بديلة تلقائية للمباشر والمحفوظ"
+}
