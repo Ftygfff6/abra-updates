@@ -1,7 +1,1 @@
-{
-  "versionCode": 32,
-  "versionName": "6.15",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.15/abra-iptv-v6.15-debug.apk",
-  "sha256": "69c87c2cb8a36ae328299b99bbd3aad30923a798637b8534fe947d0512971d1a",
-  "notes": "أي صوت من الجوال إلى التلفزيون عبر تطبيق Abra Audio المرافق: امسح QR من لوحة صوت الجوال واسمح بالتقاط الصوت، فيوصل صوت أي تطبيق يسمح أندرويد بالتقاطه فورًا فوق صورة الاشتراك وصوت القناة ينكتم تلقائيًا. تأخير الصورة خمس ثوانٍ وضبط يدوي وإعادة اتصال هادئة. تطبيق يمنع الالتقاط يوصل صامتًا مع سبب واضح في الجوال."
-}
+{"versionCode":33,"versionName":"6.16","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.16/abra-iptv-v6.16-debug.apk","sha256":"ac356dd8d5275a2e39966992ad652e6f6d1f3eadccc7504a871476c85084b759","notes":"موازنة صوت الجوال وحده: إيقاف/استئناف إخراج الصوت فقط وتأخير/تقديم بالثانية، الجوال يرسل والقناة شغالة ومكتومة دون تحكم فيها."}
