@@ -1,1 +1,7 @@
-{"versionCode":5,"versionName":"1.4","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/audio-v1.4/abra-audio-v1.4-debug.apk","sha256":"e8559e31836c95e07a81bb1ba9c10b4be0a0395023a9dfa0c4e87674d184295a","notes":"إيقاف وتشغيل صوت فوري على نفس الجلسة، زر تحديث واضح أعلى الشاشة، وزرا علامة الصورة وعلامة الصوت في التطبيق والإشعار للضغطتين من الجوال."}
+{
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/audio-v1.5/abra-audio-v1.5-debug.apk",
+  "sha256": "9fc4bc88969020c7ca89301817e200f61d1ca9688bae2f91856e904e213baa54",
+  "notes": "زر تنقية الصوت ووضوح المعلق بحالة متزامنة مع الشاشة، وربط تلقائي بآخر شاشة مقترنة عند فتح التطبيق."
+}
