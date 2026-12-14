@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.2/abra-iptv-mobile-v1.2-debug.apk",
-  "sha256": "2b80690742dced8e972383a4a8938961e8dce3c6428c212714905f80240d6623",
-  "notes": "الاشتراك عبر الشبكة المباشرة متجاوزًا الـ VPN، وملفات الصوت عبر الـ VPN أو من الجوال، مع رجوع تلقائي عند الحاجة."
+  "versionCode": 4,
+  "versionName": "1.3",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.3/abra-iptv-mobile-v1.3-debug.apk",
+  "sha256": "0c7b9eec818dae86b055606fc6231df73079aef480303d4e6b8708cd888bfb57",
+  "notes": "إصلاح تعليق القناة مع VPN: مهلات وتبديل مسار مباشر/VPN تلقائيًا ورسالة عربية وزر إعادة محاولة، وملفات الصوت تبقى عبر VPN."
 }
