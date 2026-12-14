@@ -1,1 +1,7 @@
-{"versionCode":36,"versionName":"6.19","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.19/abra-iptv-v6.19-debug.apk","sha256":"7f3707d96d3cba27a1b45b34f988f2e1445966f9b06910aa1c870a9d30867fed","notes":"إيقاف واستئناف صوت الجوال فوريًا دون انتظار مخزن، علامتا الصورة والصوت من الجوال، وبلوتوث احتياطي على مستوى التلفزيون مع كتم القناة وشرح تأخيره الأكبر."}
+{
+  "versionCode": 37,
+  "versionName": "6.20",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.20/abra-iptv-v6.20-debug.apk",
+  "sha256": "dc6e965792f06f849a9c9a92b532b5ac3d7ba12bc5f3efcd14f2f966f6cfd973",
+  "notes": "تنقية صوت ووضوح المعلق وتوازن مستوى الصوت بتحكم متزامن من الجوال والشاشة، حفظ آخر تأخير لكل قناة وتطبيقه تلقائيًا، وربط تلقائي بآخر شاشة مقترنة."
+}
