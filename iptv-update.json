@@ -1,7 +1,7 @@
 {
-  "versionCode": 37,
-  "versionName": "6.20",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.20/abra-iptv-v6.20-debug.apk",
-  "sha256": "dc6e965792f06f849a9c9a92b532b5ac3d7ba12bc5f3efcd14f2f966f6cfd973",
-  "notes": "تنقية صوت ووضوح المعلق وتوازن مستوى الصوت بتحكم متزامن من الجوال والشاشة، حفظ آخر تأخير لكل قناة وتطبيقه تلقائيًا، وربط تلقائي بآخر شاشة مقترنة."
+  "versionCode": 38,
+  "versionName": "6.21",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.21/abra-iptv-v6.21-debug.apk",
+  "sha256": "f4f3c1c9f93d509e2d76fddc264f6a63a9477da0d52e94eede272d22d953c15f",
+  "notes": "أفلام ومسلسلات من اشتراكك ببوسترات تظهر وتتحمل بالخلفية دون تعليق، مع تفاصيل وحلقات واستئناف."
 }
