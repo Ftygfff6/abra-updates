@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.0/abra-iptv-mobile-v1.0-debug.apk",
-  "sha256": "ab82e3fe3efb73782454679f2d06266b2040004c0ede1eb68ba85f6f0c86cb3d",
-  "notes": "نسخة الجوال الأولى: نفس مزايا تطبيق الشاشة بتحكم باللمس — بث مباشر وأفلام ومسلسلات ببوسترات كاملة، مشغل لمس مع حلقة تالية وتخطي مقدمة وسرعة وبلا ترجمة، تعليق خارجي وموازنة بالعلامتين."
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.1/abra-iptv-mobile-v1.1-debug.apk",
+  "sha256": "3f913290d074da0ec4b2fbd042ad679b6975497705baf15a11ee9c4b1ace8914",
+  "notes": "ملفات صوت التعليق من الجوال: إضافة ملف صوت أو قائمة m3u/m3u8 من الإعدادات أو زر التعليق داخل القناة، تُحفظ في التطبيق وتُشغَّل فوق الصورة مع كتم صوت القناة الأصلي والموازنة بالعلامتين، دون اتصال ثانٍ من الاشتراك."
 }
