@@ -1,7 +1,7 @@
 {
-  "versionCode": 39,
-  "versionName": "6.22",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.22/abra-iptv-v6.22-debug.apk",
-  "sha256": "bf32c78d2040f5502a88e92663165be85168c00b510b401310ae4201993f3d66",
-  "notes": "بوسترات خيار 1 كاملة دون قص وإصلاح التفاصيل، ومشغل مثل مرجع فيصل بلا ترجمة، ورجوع واحد يخفي الواجهة فقط."
+  "versionCode": 40,
+  "versionName": "6.23",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.23/abra-iptv-v6.23-debug.apk",
+  "sha256": "5aabc060c13587be9986dd173bfdf9ca7fbf10199d57c7715c238887d4a079cf",
+  "notes": "الاشتراك عبر الشبكة المباشرة متجاوزًا الـ VPN، والصوت الخارجي وصوت الجوال عبر الـ VPN، مع رجوع تلقائي عند الحاجة."
 }
