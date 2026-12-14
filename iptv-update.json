@@ -1,7 +1,7 @@
 {
-  "versionCode": 38,
-  "versionName": "6.21",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.21/abra-iptv-v6.21-debug.apk",
-  "sha256": "f4f3c1c9f93d509e2d76fddc264f6a63a9477da0d52e94eede272d22d953c15f",
-  "notes": "أفلام ومسلسلات من اشتراكك ببوسترات تظهر وتتحمل بالخلفية دون تعليق، مع تفاصيل وحلقات واستئناف."
+  "versionCode": 39,
+  "versionName": "6.22",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.22/abra-iptv-v6.22-debug.apk",
+  "sha256": "bf32c78d2040f5502a88e92663165be85168c00b510b401310ae4201993f3d66",
+  "notes": "بوسترات خيار 1 كاملة دون قص وإصلاح التفاصيل، ومشغل مثل مرجع فيصل بلا ترجمة، ورجوع واحد يخفي الواجهة فقط."
 }
