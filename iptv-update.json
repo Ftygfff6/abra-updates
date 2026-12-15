@@ -1,7 +1,7 @@
 {
-  "versionCode": 62,
-  "versionName": "6.43",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.43/abra-iptv-v6.43-debug.apk",
-  "sha256": "6033b14eb4a836ffd37b5374e32253ea591d7b0c17823e5173edcdbe667af05a",
-  "notes": "مشغل عصري عائم بأعلى كفاءة وثبات: الصورة أولوية ببفر استقرار أكبر وجودة تكيفية، والصوت الخارجي خفيف صوت فقط بلا منافسة للصورة."
+  "versionCode": 63,
+  "versionName": "6.44",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.44/abra-iptv-v6.44-debug.apk",
+  "sha256": "1e9803b65ab7fb15f80f0af91c7586b94d94602bcf0bccb33c667424b2ea69ab",
+  "notes": "زر واضح «ربط الجوال QR» في شريط المشغل: افتحه وصوّر الرمز من صوتيات أبرا بزر «ربط الجوال» لتشغيل الصوتية المختارة على الشاشة دون لمس الصورة."
 }
