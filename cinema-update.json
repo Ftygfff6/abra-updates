@@ -1,1 +1,7 @@
-{"versionCode":18,"versionName":"1.17","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/cinema-v1.17/abra-cinema-v1.17-debug.apk","sha256":"ab612831a2ceef70445b1bf2d376f96a4df5dea37788774cb9175a7c00d8ed5f","notes":"قوائم جانبية بطراز Abra IPTV وزر تحديث واضح، حذف صفحة الترجمة الثقيلة وزر «ترجمة ذكية» يحوّل الإنجليزية المدمجة للعربية متزامنة، دعم كل الصوتيات 2.0/5.1/7.1 وفلتر صوتية إنجليزية."}
+{
+  "versionCode": 19,
+  "versionName": "1.18",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/cinema-v1.18/abra-cinema-v1.18-debug.apk",
+  "sha256": "7b8a9b25e661a32949b0fd240920e90917bec6c0e391ad4633f935f9566c254c",
+  "notes": "قوائم Abra IPTV المعتمدة داخل Abra Cinema، مع شارة وفلتر EN مدمجة عند إثبات الترجمة الإنجليزية المدمجة، والحفاظ على البيانات والمشغل والصوتيات والترجمة الذكية."
+}
