@@ -1,7 +1,7 @@
 {
-  "versionCode": 64,
-  "versionName": "6.45",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.45/abra-iptv-v6.45-debug.apk",
-  "sha256": "463ab3cf42e836aa10bdbefb0c2b57ae65623e4e4e2b90a099a258383df011ef",
-  "notes": "إصلاح تجمد قائمة حلقات المسلسلات: الأسهم فوق/تحت تتحرك بين الحلقات والمواسم داخل تفاصيل العمل، وفوق من أول حلقة لأزرار النافذة، والرجوع يغلقها."
+  "versionCode": 65,
+  "versionName": "6.46",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.46/abra-iptv-v6.46-debug.apk",
+  "sha256": "fef79e3fcfc1eb903d13ba9cedd66ca6e848829a9893975c7e093109e6bc2c5a",
+  "notes": "قناة ثانية كاملة بصورة SD مصغرة وصوتها من مصدرك الخارجي المستورد، تعمل مع الصورة الرئيسية بنفس الوقت. أزرار مربع الصوت تؤخر القناة الثانية أو توقفها دون إيقاف الصورة الرئيسية. إذا كان المصدر صوتيًا فقط يبقى الصوت شغالًا ويظهر أنه بلا صورة."
 }
