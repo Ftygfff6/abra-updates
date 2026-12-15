@@ -1,7 +1,7 @@
 {
-  "versionCode": 65,
-  "versionName": "6.46",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.46/abra-iptv-v6.46-debug.apk",
-  "sha256": "fef79e3fcfc1eb903d13ba9cedd66ca6e848829a9893975c7e093109e6bc2c5a",
-  "notes": "قناة ثانية كاملة بصورة SD مصغرة وصوتها من مصدرك الخارجي المستورد، تعمل مع الصورة الرئيسية بنفس الوقت. أزرار مربع الصوت تؤخر القناة الثانية أو توقفها دون إيقاف الصورة الرئيسية. إذا كان المصدر صوتيًا فقط يبقى الصوت شغالًا ويظهر أنه بلا صورة."
+  "versionCode": 66,
+  "versionName": "6.47",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.47/abra-iptv-v6.47-debug.apk",
+  "sha256": "88dfdc1d33d959b1e72e3ae85d1c44effceb1d4078de296f613a477ff4e3ee1f",
+  "notes": "دمج القنوات: مصدر الفيديو من القناة الحالية ومصدر الصوت قناة ثانية من نفس الاشتراك بصوت فقط دون صورة، مع بحث وحفظ الدمج واستعادته لنفس قناة الفيديو. التأخير والإيقاف من مربع الصوت دون إيقاف الصورة. تنبيه: المزود قد يحسب قناة الصوت اتصالًا ثانيًا."
 }
