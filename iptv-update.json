@@ -1,7 +1,1 @@
-{
-  "versionCode": 46,
-  "versionName": "6.29",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.29/abra-iptv-v6.29-debug.apk",
-  "sha256": "7e2909c0a122491d5a282bf7187fff436e61dbe2cf4bb02e828da88f4d406f8e",
-  "notes": "رجوع كامل إلى 6.26 الأصلية مع إصلاح البحث فقط: النتائج من أول حرف على طول، وفهرس الأفلام والمسلسلات والقنوات كله يجهز في الخلفية حتى يجد المحتوى الموجود. بيانات الدخول والقنوات والإعدادات محفوظة."
-}
+{"versionCode": 47, "versionName": "6.30", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.30/abra-iptv-v6.30-debug.apk", "sha256": "992bdce58c4d9f05a0f669c623a4ad87e6e72f7e5f52ce919b2b10cdc28dd12f", "notes": "6.27 بمزاياها: تنقل سلس فوق/تحت/يمين/يسار في القائمة وكل الصفحات، بحث بكيبورد الشاشة فقط ونتائج فورية من أول حرف، أكمل المشاهدة والمفضلة والبحث الصوتي ودليل البرامج وإعادة البث. بدون لوحة حروف داخل التطبيق."}
