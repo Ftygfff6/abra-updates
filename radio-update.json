@@ -1,1 +1,7 @@
-{"versionCode": 1, "versionName": "1.0", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/radio-v1.0/abra-radio-v1.0-debug.apk", "sha256": "39e60ccd16686616118d04710c2434043016e3185d30ba006192ba1ecf219958", "notes": "تطبيق صوتيات مستقل للجوال: قائمة وبحث ومفضلة وبطاقات ملونة ومشغل كبير بموجة صوت، تأخير 10/15 ثانية وإيقاف وسابق/التالي ومستوى صوت، واستيراد ملف الصوتيات من الجوال."}
+{
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/radio-v1.1/abra-radio-v1.1-debug.apk",
+  "sha256": "963be231020dcc00446d0908eb5a2db62018dff32c6a7e64f5b460ad003c7b87",
+  "notes": "ربط الجوال: اضغط الزر فتفتح الكاميرا لتصوير QR في Abra IPTV على الشاشة، والصوتية المختارة تشتغل على مشغل التلفزيون مع إيقاف وتأخير 10/15 ثانية وإدخال يدوي وآخر شاشة."
+}
