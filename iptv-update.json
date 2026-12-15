@@ -1,7 +1,7 @@
 {
-  "versionCode": 45,
-  "versionName": "6.28",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.28/abra-iptv-v6.28-debug.apk",
-  "sha256": "21ad6843e5b5155245779887e58f12f2b6d287185e31891ef5283423a7ddd5a8",
-  "notes": "رجوع كامل إلى تصميم ومزايا 6.26 كما كانت، منشورة برقم 6.28 حتى يقبلها زر التحديث فوق 6.27. بيانات الدخول والقنوات والإعدادات محفوظة."
+  "versionCode": 46,
+  "versionName": "6.29",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.29/abra-iptv-v6.29-debug.apk",
+  "sha256": "7e2909c0a122491d5a282bf7187fff436e61dbe2cf4bb02e828da88f4d406f8e",
+  "notes": "رجوع كامل إلى 6.26 الأصلية مع إصلاح البحث فقط: النتائج من أول حرف على طول، وفهرس الأفلام والمسلسلات والقنوات كله يجهز في الخلفية حتى يجد المحتوى الموجود. بيانات الدخول والقنوات والإعدادات محفوظة."
 }
