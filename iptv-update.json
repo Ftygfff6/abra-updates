@@ -1,7 +1,7 @@
 {
-  "versionCode": 63,
-  "versionName": "6.44",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.44/abra-iptv-v6.44-debug.apk",
-  "sha256": "1e9803b65ab7fb15f80f0af91c7586b94d94602bcf0bccb33c667424b2ea69ab",
-  "notes": "زر واضح «ربط الجوال QR» في شريط المشغل: افتحه وصوّر الرمز من صوتيات أبرا بزر «ربط الجوال» لتشغيل الصوتية المختارة على الشاشة دون لمس الصورة."
+  "versionCode": 64,
+  "versionName": "6.45",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.45/abra-iptv-v6.45-debug.apk",
+  "sha256": "463ab3cf42e836aa10bdbefb0c2b57ae65623e4e4e2b90a099a258383df011ef",
+  "notes": "إصلاح تجمد قائمة حلقات المسلسلات: الأسهم فوق/تحت تتحرك بين الحلقات والمواسم داخل تفاصيل العمل، وفوق من أول حلقة لأزرار النافذة، والرجوع يغلقها."
 }
