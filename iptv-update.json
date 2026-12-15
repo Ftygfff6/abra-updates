@@ -1,7 +1,7 @@
 {
-  "versionCode": 42,
-  "versionName": "6.25",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.25/abra-iptv-v6.25-debug.apk",
-  "sha256": "a9afa2053c29c4ae8c3ee19798b7c75bbb1ba02c191ec91ee6fce5487228f899",
-  "notes": "بحث واضح عن الأفلام والمسلسلات والقنوات بلوحة مفاتيح ونتائج سريعة ببوسترات كاملة، شعارات القنوات تظهر في القوائم، وترتيب القنوات يدويًا بنقل فوق/تحت مع حفظ الترتيب."
+  "versionCode": 43,
+  "versionName": "6.26",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.26/abra-iptv-v6.26-debug.apk",
+  "sha256": "a9780ecc511d4197756d538a444f72578cbd3291b32a2265f4fdb95fc3a01929",
+  "notes": "نافذة تحديث منبثقة عند فتح التطبيق إذا نزل تحديث جديد، تعرض رقم النسخة والمزايا مع زري تحديث الآن ولاحقًا، ولا تظهر إذا لا يوجد تحديث."
 }
