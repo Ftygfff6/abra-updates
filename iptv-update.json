@@ -1,7 +1,7 @@
 {
-  "versionCode": 41,
-  "versionName": "6.24",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.24/abra-iptv-v6.24-debug.apk",
-  "sha256": "a733bfe73b2079eb9431b30447d24e12e8bd6dd6f159806e8b93eabdcded20fd",
-  "notes": "إصلاح تعليق القناة مع VPN: مهلات وتبديل مسار مباشر/VPN تلقائيًا ورسالة عربية وزر إعادة محاولة، وملفات الصوت تبقى عبر VPN."
+  "versionCode": 42,
+  "versionName": "6.25",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.25/abra-iptv-v6.25-debug.apk",
+  "sha256": "a9afa2053c29c4ae8c3ee19798b7c75bbb1ba02c191ec91ee6fce5487228f899",
+  "notes": "بحث واضح عن الأفلام والمسلسلات والقنوات بلوحة مفاتيح ونتائج سريعة ببوسترات كاملة، شعارات القنوات تظهر في القوائم، وترتيب القنوات يدويًا بنقل فوق/تحت مع حفظ الترتيب."
 }
