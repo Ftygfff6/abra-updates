@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "0.2",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.2/abra-play-translate-v0.2-debug.apk",
-  "sha256": "cd0529af0993bf656665c93d2bea5ea458284c5a840d784a1f978c28d3d13672",
-  "notes": "ربط أسهل: اضغط «تسجيل دخول بلايستيشن»، سجّل في صفحة سوني، الصق رابط الرجوع في التطبيق، ثم اكتب رمز البلايستيشن من 8 أرقام فقط. عنوان الجهاز يُكتشف تلقائيًا، وكلمة المرور ورابط الرجوع لا يُحفظان."
+  "versionCode": 3,
+  "versionName": "0.3",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.3/abra-play-translate-v0.3-debug.apk",
+  "sha256": "5579c152a7d8f5a0f28b8e50261f7168d29fb93f5fac47ae69d0efa0c959681a",
+  "notes": "إصلاح زر التحديث: صار مثبت أندرويد يفتح ملف التحديث من مساره الصحيح وباسمه الصحيح abra-play-translate. من على 0.1 أو 0.2 يثبّت 0.3 من الرابط المباشر مرة واحدة، وبعدها يعمل زر التحديث."
 }
