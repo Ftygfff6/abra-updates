@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.6/abra-iptv-mobile-v1.6-debug.apk",
-  "sha256": "dcd78dc535f8ad3abeba37537ade7840f9239dfcd13ed9635aecf0acd6e57479",
-  "notes": "بحث بالاسم وحده عبر كل القوائم: فهرس البحث يُبنى من كل التصنيفات مجتمعة ويُحفظ على الجوال، فعمل مثل Seinfeld يظهر مباشرة في الكل والمسلسلات دون معرفة اسم قائمته، والبحث يبقى فوريًا أثناء الكتابة."
+  "versionCode": 8,
+  "versionName": "1.7",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.7/abra-iptv-mobile-v1.7-debug.apk",
+  "sha256": "e3455d17f3ca6de038af8c3cb3f64ab829bdc662831a3342590a0998b1cba6b9",
+  "notes": "بحث مجمّع: الكل/أفلام/مسلسلات/قنوات بعدد كل قسم وبوسترات وتقييم وشارة AR وعرض الكل. فشل تصنيف واحد لا يوقف كتالوج البحث: الناجح يُدمج ويُحفظ ويظهر تدريجيًا، والناقص يُكمل عند الفتح أو تحديث القائمة دون حجب البحث الفوري."
 }
