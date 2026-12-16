@@ -1,7 +1,7 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.9/abra-iptv-mobile-v1.9-debug.apk",
-  "sha256": "5a67ab86b8c6c2b47c5163db650dffb8f9062440b5bdf889ff3eaae3fdde09e5",
-  "notes": "طريق ثانٍ مستقل لكتالوج البحث عبر قائمة M3U من نفس الاشتراك يندمج مع كتالوج API دون مسح، حتى يجد البحث المسلسلات التي لا ترجعها قوائم API (Seinfeld). حالة كتالوج واضحة في الإعدادات والبحث بعدد الأفلام والمسلسلات والقوائم الناقصة، مع زر إعادة بناء كتالوج البحث. أول فتح بعد التحديث يعيد بناء الكتالوج مرة واحدة، والبحث يرد فورًا بما وصل."
+  "versionCode": 11,
+  "versionName": "1.10",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.10/abra-iptv-mobile-v1.10-debug.apk",
+  "sha256": "ca47dab995e9700ef392c5b1030c1046934fc819102bbc8237a7fc97c648b13e",
+  "notes": "تحميل المحتوى كاملًا عند أول فتح بعدّادات حية للقنوات والمسلسلات والأفلام وتقدم القوائم. المسلسلات أولًا ونشر M3U أثناء القراءة المتدفقة، ثم كل قوائم القنوات، ثم الأفلام، مع إعادة محاولة القوائم الناقصة حتى اكتمال العدد أو رفض نهائي موثق من المزوّد."
 }
