@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-v1.5/abra-commentary-v1.5-debug.apk",
-  "sha256": "2d9c29d04886a71f7a2382d3df413d45130db30159745cfd70581dbff8e24767",
-  "notes": "مزامنة ذكية تلقائية بالكامل عند تشغيل المباراة وأثناءها دون أي تدخل: توقيت البث إن توفر، وإلا مطابقة صوت الصورة مع التعليق على الجهاز، مع إعادة فحص الانحراف دوريًا وإظهار الفرق والثقة. الضبط اليدوي وعلامتا الصورة والصوت احتياط اختياري فقط."
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-v1.6/abra-commentary-v1.6-debug.apk",
+  "sha256": "49ad970d5af0440ff011818799f87aff35405a360ef9c409673a73045e08889d",
+  "notes": "إصلاح تعليق المزامنة التلقائية: تحليل أخف دون تجميد الواجهة أو المشغل، إلغاء المهام القديمة عند تبديل الصوت، وبطاقة واضحة تعرض الفرق بين الصوت والصورة واتجاهه فور حسابه وعند كل تصحيح."
 }
