@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.5/abra-iptv-mobile-v1.5-debug.apk",
-  "sha256": "b0e31f15e9ebb60e9f5e4891f0261f893a3af7ebb22ae3fecd75bd5ef6211c1b",
-  "notes": "بحث فوري دون انتظار: كتالوج البحث يُجهَّز ويُحفظ عند فتح التطبيق ويُحدَّث مع تحديث القائمة، والنتائج تطلع أثناء الكتابة للأفلام والمسلسلات والقنوات مع تحمّل خطأ إملائي بسيط."
+  "versionCode": 7,
+  "versionName": "1.6",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.6/abra-iptv-mobile-v1.6-debug.apk",
+  "sha256": "dcd78dc535f8ad3abeba37537ade7840f9239dfcd13ed9635aecf0acd6e57479",
+  "notes": "بحث بالاسم وحده عبر كل القوائم: فهرس البحث يُبنى من كل التصنيفات مجتمعة ويُحفظ على الجوال، فعمل مثل Seinfeld يظهر مباشرة في الكل والمسلسلات دون معرفة اسم قائمته، والبحث يبقى فوريًا أثناء الكتابة."
 }
