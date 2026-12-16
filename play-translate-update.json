@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "0.1",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.1/abra-play-translate-v0.1-debug.apk",
-  "sha256": "7ee0c5fd17658e8e63aff8be4afb970c16e3ce793d2bf45492fcd1657865ed7e",
-  "notes": "أول نسخة تجريبية: جوال مضيف يقرأ ترجمة اللعبة عبر Remote Play ويترجمها، وشاشة مستقبلة تعرض النص العربي عائمًا فوق HDMI."
+  "versionCode": 2,
+  "versionName": "0.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.2/abra-play-translate-v0.2-debug.apk",
+  "sha256": "cd0529af0993bf656665c93d2bea5ea458284c5a840d784a1f978c28d3d13672",
+  "notes": "ربط أسهل: اضغط «تسجيل دخول بلايستيشن»، سجّل في صفحة سوني، الصق رابط الرجوع في التطبيق، ثم اكتب رمز البلايستيشن من 8 أرقام فقط. عنوان الجهاز يُكتشف تلقائيًا، وكلمة المرور ورابط الرجوع لا يُحفظان."
 }
