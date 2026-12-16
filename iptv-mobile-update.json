@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.7/abra-iptv-mobile-v1.7-debug.apk",
-  "sha256": "e3455d17f3ca6de038af8c3cb3f64ab829bdc662831a3342590a0998b1cba6b9",
-  "notes": "بحث مجمّع: الكل/أفلام/مسلسلات/قنوات بعدد كل قسم وبوسترات وتقييم وشارة AR وعرض الكل. فشل تصنيف واحد لا يوقف كتالوج البحث: الناجح يُدمج ويُحفظ ويظهر تدريجيًا، والناقص يُكمل عند الفتح أو تحديث القائمة دون حجب البحث الفوري."
+  "versionCode": 9,
+  "versionName": "1.8",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.8/abra-iptv-mobile-v1.8-debug.apk",
+  "sha256": "7d586ec1ec7710137eedeffd2ab5060bc663a64f337e6cbbb4ebff8e65dd3620",
+  "notes": "حل جذري لبحث الأعمال: الكتالوج يُبنى من القائمة العامة وكل التصنيفات معًا ويدمجها دون أن يمسح أحدهما الآخر، بتحليل متدفق للردود الضخمة وكشف الرد المقطوع أو صفحة الخطأ وإعادة محاولته بدل حفظه نجاحًا فارغًا، وأسماء حقول بديلة. أول فتح بعد التحديث يعيد بناء الكتالوج كاملًا مرة واحدة، والبحث يرد فورًا بما وصل ويزيد كما تكتمل القوائم."
 }
