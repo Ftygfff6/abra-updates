@@ -1,7 +1,1 @@
-{
-  "versionCode": 3,
-  "versionName": "1.2",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.2/abra-commentary-tv-v1.2-debug.apk",
-  "sha256": "a017b1f62f624c09106071f721bbcf7e9fbece69b71dee3ad7bf86e64975eeef",
-  "notes": "إصلاح ظهور قنوات IPTV والتعليق: أول 15 قناة تظهر فورًا عند فتح القنوات، ترويسة مضغوطة وبحث وتصنيفات خفيفة، وإظهار «الفرق بين الصوت والصورة» فور حساب المزامنة مع اتجاه الصوت متقدم أو متأخر."
-}
+{"apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.3/abra-commentary-tv-v1.3-debug.apk","notes":"إصلاح إغلاق التطبيق عند تشغيل الصوتية والمباراة: المزامنة صارت بزر «زامن الآن» يحسب مرة واحدة بسرعة عند الضغط فقط دون تحليل مستمر، مع عرض الفرق فورًا وإمكان إعادة الضغط وبقاء اليدوي والعلامتين.","sha256":"45b1e4a29731dd23c31c3cea470fda8bf4461978cb2bb4928c1fb4172c061393","versionCode":4,"versionName":"1.3"}
