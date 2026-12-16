@@ -1,7 +1,1 @@
-{
-  "versionCode": 8,
-  "versionName": "1.7",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-v1.7/abra-commentary-v1.7-debug.apk",
-  "sha256": "de739fa9c1e8d0dcebf547a28da85c1be70a2ad09a4e478ac29c787d8481afff",
-  "notes": "المزامنة صارت بضغطة زر «زامن الآن»: حساب سريع واحد عند الضغط فقط دون تحليل مستمر أو تعليق، مع عرض الفرق بين الصوت والصورة فورًا وإمكان إعادة الضغط، وبقاء الضبط اليدوي والعلامتين."
-}
+{"versionCode": 9, "versionName": "1.8", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-v1.8/abra-commentary-v1.8-debug.apk", "sha256": "2e53a225d3a4b3c7a4645c03a669bb5fe11f58d27ef0bdb50af82d20fd155c5f", "notes": "واجهة جوال جديدة بالأسود والوردي الداكن على طريقة المرجع، مع بقاء حفظ كل الصوتيات وزر زامن الآن وعرض الفرق."}
