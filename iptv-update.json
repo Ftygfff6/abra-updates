@@ -1,1 +1,7 @@
-{"versionCode":78,"versionName":"6.58","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.58/abra-iptv-v6.58-debug.apk","sha256":"8fae186bf7e3ceb8bc6e78d72394e82a2548533d5e6d676a45029796e04d759e","notes":"إصلاح Live TV: التصنيفات الحقيقية بأسمائها وعددها يسارًا، قنوات التصنيف المختار في منطقة القنوات وEPG، عدم مسح قائمة الاشتراك أو بقاء التحميل، وإصلاح الإغلاق والصفوف الفارغة والأسماء المقصوصة."}
+{
+  "versionCode": 79,
+  "versionName": "6.59",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.59/abra-iptv-v6.59-debug.apk",
+  "sha256": "30b54253caa601fab2f84960a33acdb692f38036defa77e0620194174bbcc271",
+  "notes": "إعادة بناء نظيفة من الأساس: انحذفت التصاميم والطبقات والقوائم القديمة نهائيًا وبقي التصميم الأزرق فقط: Search / Home / Movies / Series / Live TV / Settings، وانحذفت Sports. القوائم تُجلب مباشرة وتظهر التصنيفات والقنوات الحقيقية، وعند فشل الشبكة يظهر خطأ واضح مع إعادة محاولة بدل التحميل العالق. التنقل بين القنوات والصعود للشريط العلوي صار فوريًا وخفيفًا. تسجيل الدخول والميزات محفوظة."
+}
