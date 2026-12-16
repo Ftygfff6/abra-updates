@@ -242,6 +242,7 @@
     var rec = store.attendance.find(function (r) { return r.organizerId === org.id && r.date === dk; });
     var decision = C.scanDecision(org, rec, Date.now());
     if (decision.action === 'error') return toast(decision.message + ' — ' + org.name);
+    stopScan();
     openSheet(
       '<h2>' + decision.message + '</h2>' +
       '<p style="font-size:18px"><b>' + esc(org.name) + '</b></p>' +
@@ -251,7 +252,10 @@
           C.formatHours(C.hoursBetween(rec.checkIn, Date.now())) : '') + '</p>' +
       '<button class="btn-gold" id="confirmScanBtn">تأكيد ' + decision.message + '</button>' +
       '<div style="height:8px"></div><button class="btn-dark" style="width:100%" id="cancelScanBtn">إلغاء</button>');
-    $('cancelScanBtn').onclick = closeSheet;
+    $('cancelScanBtn').onclick = function () {
+      closeSheet();
+      if (view === 'scan') { renderScan(); startScan(); }
+    };
     $('confirmScanBtn').onclick = function () {
       var now = Date.now();
       if (decision.action === 'checkin') {
@@ -262,7 +266,7 @@
         toast('✅ خروج ' + org.name + ' · دوام ' + C.formatHours(C.hoursBetween(rec.checkIn, now)));
       }
       save(); closeSheet();
-      if (view === 'scan') renderScan(); else render();
+      if (view === 'scan') { renderScan(); startScan(); } else render();
     };
   }
 
