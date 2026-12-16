@@ -1,7 +1,1 @@
-{
-  "versionCode": 3,
-  "versionName": "0.3",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.3/abra-play-translate-v0.3-debug.apk",
-  "sha256": "5579c152a7d8f5a0f28b8e50261f7168d29fb93f5fac47ae69d0efa0c959681a",
-  "notes": "إصلاح زر التحديث: صار مثبت أندرويد يفتح ملف التحديث من مساره الصحيح وباسمه الصحيح abra-play-translate. من على 0.1 أو 0.2 يثبّت 0.3 من الرابط المباشر مرة واحدة، وبعدها يعمل زر التحديث."
-}
+{"versionCode":4,"versionName":"0.4","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/play-translate-v0.4/abra-play-translate-v0.4-debug.apk","sha256":"c70e098f7c4a1875d3f94d15de722129b177de50de0b66c2dde0731897dbe25f","notes":"تحديد مكان الترجمة باللمس من الجوال، ملف GTA VI الجاهز أسفل الوسط دون خيارات اليمين، العربية تظهر على الجوال وفوق موضع الإنجليزية نفسه في الشاشة، وقراءة أسرع مع كاش. حدّث الجوال والشاشة معًا."}
