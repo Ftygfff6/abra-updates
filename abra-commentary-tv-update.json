@@ -1,7 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.0/abra-commentary-tv-v1.0-debug.apk",
-  "sha256": "8dbfd333e6921e2c3b86fca48b385f08936d1faa15d281ff2778d8110f161abd",
-  "notes": "نسخة الشاشة الأولى: ريموت سلس وفوكس واضح، استيراد M3U وملف صوتي من الشاشة/USB، موازنة تعليق بعلامتي صورة وصوت."
+  "versionCode": 2,
+  "versionName": "1.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.1/abra-commentary-tv-v1.1-debug.apk",
+  "sha256": "faef851ae82b8305c2349a39f7e8076004ffaebbe1c8f79ac2dbb5b33a9fbfb1",
+  "notes": "نفس خصائص الجوال على الشاشة: مزامنة ذكية تلقائية بالكامل عند تشغيل المباراة وأثناءها دون تدخل. تستخدم توقيت البث إن توفر، وإن لم يتوفر تطابق صوت الصورة مع التعليق وتحسب الفرق وتطبقه وتعيد فحص الانحراف دوريًا. استيراد ملف خارجي من الشاشة/USB وحفظ كل صوتياته في صوتياتي المحفوظة دون اختيار واحد، مع اختيار وتبديل وإلغاء لاحقًا وموازنة وعلامتي صورة وصوت."
 }
