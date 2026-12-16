@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.4/abra-iptv-mobile-v1.4-debug.apk",
-  "sha256": "458901c23684ac828352c978428ec46467079ca2c200f66ad6ab95a29cfc9c1a",
-  "notes": "بحث واضح عن الأفلام والمسلسلات والقنوات بفلاتر ونتائج بالبوسترات والشعارات، شعارات القنوات، وترتيب القنوات يدويًا فوق وتحت مع حفظه — مثل الشاشة 6.25 باللمس."
+  "versionCode": 6,
+  "versionName": "1.5",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-mobile-v1.5/abra-iptv-mobile-v1.5-debug.apk",
+  "sha256": "b0e31f15e9ebb60e9f5e4891f0261f893a3af7ebb22ae3fecd75bd5ef6211c1b",
+  "notes": "بحث فوري دون انتظار: كتالوج البحث يُجهَّز ويُحفظ عند فتح التطبيق ويُحدَّث مع تحديث القائمة، والنتائج تطلع أثناء الكتابة للأفلام والمسلسلات والقنوات مع تحمّل خطأ إملائي بسيط."
 }
