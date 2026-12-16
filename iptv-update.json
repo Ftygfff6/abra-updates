@@ -1,7 +1,7 @@
 {
-  "versionCode": 67,
-  "versionName": "6.48",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.48/abra-iptv-v6.48-debug.apk",
-  "sha256": "eaf4ebe3be4347c02b5af4c1f8b6ff16f5464638393ac5ac5b5ac6d8e73773e3",
-  "notes": "إصلاح انهيار WAKE_LOCK الذي ظهر عند دمج القنوات: أضيف إذن WAKE_LOCK وصار وضع الإيقاظ محميًا فلا ينهار التطبيق حتى لو رفض النظام الإذن. دمج القنوات كما هو: فيديو القناة الحالية وصوت قناة ثانية صوت فقط، والتأخير والإيقاف من مربع الصوت دون إيقاف الصورة."
+  "versionCode": 68,
+  "versionName": "6.49",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/iptv-v6.49/abra-iptv-v6.49-debug.apk",
+  "sha256": "afee725b944ccdb0c0f6a24c12b926aed0e74709c602915905ab671cbfe19d82",
+  "notes": "تصميم البث المباشر مثل الصورة: شريط علوي، Recently Watched، معاينة حية، دليل برامج زمني، قنوات وشعارات وجودة، تنقل سلس وتركيز واضح."
 }
