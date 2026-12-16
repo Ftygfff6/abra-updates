@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأسطول الأسود</title>
+<meta name="theme-color" content="#0b0b0d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الأسطول الأسود">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{
+  --bg:#0b0b0d; --card:#16161a; --card2:#1e1e24; --line:#2c2c34;
+  --gold:#d4af37; --gold2:#f0d47a; --text:#f5f1e6; --muted:#a79f8d;
+  --green:#3ecf6e; --red:#ff5a5a; --radius:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#141318,#0b0b0d);
+  border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  display:flex;align-items:center;gap:12px}
+header .ship{font-size:30px}
+header h1{font-size:20px;margin:0;color:var(--gold2)}
+header .sub{font-size:12px;color:var(--muted)}
+header .spacer{flex:1}
+main{padding:16px;max-width:640px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:17px;color:var(--gold2)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 6px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--gold)}
+.stat span{font-size:12px;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card2);color:var(--text);font-size:16px;font-family:inherit}
+textarea{min-height:70px}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:12px;
+  padding:12px 16px;font-size:15px;font-weight:600}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1503;width:100%}
+.btn-dark{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn-small{padding:8px 12px;font-size:13px}
+.btn-danger{background:#3a1414;color:var(--red);border:1px solid #5c2020}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.list-item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-item:last-child{border-bottom:none}
+.list-item .grow{flex:1;min-width:0}
+.list-item .name{font-weight:700}
+.list-item .meta{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.badge.in{color:var(--green);border-color:var(--green)}
+.badge.out{color:var(--gold2);border-color:var(--gold)}
+.badge.off{color:var(--red);border-color:var(--red)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;
+  background:#111014;border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;color:var(--muted);font-size:12px;
+  padding:10px 2px;border-radius:0;font-weight:500}
+nav.tabs button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav.tabs button.active{color:var(--gold)}
+video#scanVideo{width:100%;border-radius:var(--radius);background:#000;aspect-ratio:1;object-fit:cover}
+.scan-frame{position:relative}
+.scan-frame:after{content:"";position:absolute;inset:12%;border:3px solid var(--gold);
+  border-radius:18px;pointer-events:none}
+.qr-box{background:#fff;border-radius:var(--radius);padding:18px;text-align:center;color:#111}
+.qr-box canvas,.qr-box img{max-width:240px;width:100%;height:auto}
+.qr-box .who{font-weight:800;font-size:18px;margin-top:10px}
+.qr-box .inst{color:#555;font-size:13px}
+.stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.stars button{font-size:30px;background:none;color:#444;padding:2px 4px}
+.stars button.on{color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.chips button.on{background:var(--gold);color:#1a1503;border-color:var(--gold)}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));right:16px;left:16px;z-index:50;
+  background:#22201a;border:1px solid var(--gold);color:var(--text);border-radius:14px;
+  padding:14px;text-align:center;font-weight:700;display:none}
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.75);display:none;
+  align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.modal .sheet{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;
+  border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.modal h2{margin-top:0;color:var(--gold2)}
+.empty{color:var(--muted);text-align:center;padding:18px 0;font-size:14px}
+.hint{font-size:12px;color:var(--muted);line-height:1.7}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+@media print{
+  body>*{display:none!important}
+  #printArea{display:block!important;color:#000}
+}
+#printArea{display:none;text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="ship">⚓</div>
+  <div>
+    <h1>الأسطول الأسود</h1>
+    <div class="sub" id="headerSub">حضور المنظمين واستبيانات الضيوف</div>
+  </div>
+  <div class="spacer"></div>
+  <button id="logoutBtn" class="btn-dark btn-small hidden">خروج</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs hidden" id="tabs"></nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div id="printArea"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
