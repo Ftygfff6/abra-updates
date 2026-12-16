@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.1/abra-commentary-tv-v1.1-debug.apk",
-  "sha256": "faef851ae82b8305c2349a39f7e8076004ffaebbe1c8f79ac2dbb5b33a9fbfb1",
-  "notes": "نفس خصائص الجوال على الشاشة: مزامنة ذكية تلقائية بالكامل عند تشغيل المباراة وأثناءها دون تدخل. تستخدم توقيت البث إن توفر، وإن لم يتوفر تطابق صوت الصورة مع التعليق وتحسب الفرق وتطبقه وتعيد فحص الانحراف دوريًا. استيراد ملف خارجي من الشاشة/USB وحفظ كل صوتياته في صوتياتي المحفوظة دون اختيار واحد، مع اختيار وتبديل وإلغاء لاحقًا وموازنة وعلامتي صورة وصوت."
+  "versionCode": 3,
+  "versionName": "1.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/commentary-tv-v1.2/abra-commentary-tv-v1.2-debug.apk",
+  "sha256": "a017b1f62f624c09106071f721bbcf7e9fbece69b71dee3ad7bf86e64975eeef",
+  "notes": "إصلاح ظهور قنوات IPTV والتعليق: أول 15 قناة تظهر فورًا عند فتح القنوات، ترويسة مضغوطة وبحث وتصنيفات خفيفة، وإظهار «الفرق بين الصوت والصورة» فور حساب المزامنة مع اتجاه الصوت متقدم أو متأخر."
 }
