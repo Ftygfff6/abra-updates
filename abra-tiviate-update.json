@@ -1,8 +1,7 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-tiviate-v1.0.0/abra-tiviate-v1.0.0.apk",
-  "sha256": "94f0234800e6c14205f14365668ed84e6396214207d65ea3066624c016cbf51b",
-  "size": 37949304,
-  "notes": "أبرا تيفييت 1.0.0: صوتية تعليق فوق الصورة، صوتياتي المحفوظة، زامن الآن عند الضغط مع عرض الفرق، ضبط يدوي وعلامتا صورة وصوت، تحذير الاتصال الواحد، وربط صوت الجوال QR."
+  "versionCode": 2,
+  "versionName": "1.0.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-tiviate-v1.0.1/abra-tiviate-v1.0.1.apk",
+  "sha256": "ecfd40ff093017399f587773fbd6f520c5b0c72980ef53def7e6f29c551ce5ef",
+  "notes": "كل شيء صار يبدأ من اليسار في كل الشاشات. لوحة الصوتية صغرت وصفوف صوتياتي المحفوظة صغرت: تظهر صوتيات كثيرة مرة وحدة وتقدر تنزل وتصعد بينها كلها بالريموت وتختار أي وحدة. وتبويب «صوتية من قناة» صار واضح: اختر قناة ثانية وزر «اختيار كصوتية» يشغل صوتها فوق الصورة، مع تحذير الاتصال الواحد."
 }
