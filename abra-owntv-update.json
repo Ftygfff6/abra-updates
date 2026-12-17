@@ -1,1 +1,7 @@
-{"versionCode": 2, "versionName": "1.0.1", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.1/abra-owntv-v1.0.1.apk", "sha256": "71df55791254f5559d64011c2b4d375b2b9a984c9d184fb91eef9e2f91e1f771", "notes": "إصلاح: تعطيل تحديث OwnTV الأصلي نهائيًا (كان يعرض 5.2.2)؛ التحديث الوحيد من أبرا. نفس القوائم معكوسة وميزة الصوتيات كما هي."}
+{
+  "versionCode": 3,
+  "versionName": "1.0.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.2/abra-owntv-v1.0.2.apk",
+  "sha256": "30952e88124ad0ed2d1d42bf0edd54a7b2de9cb6bb5598f586900b5589b98488",
+  "notes": "كبسولة صوتيات عائمة أسفل الشاشة فوق المشغّل دون حجب الصورة: إيقاف مؤقت، تأخير/تقديم، زامن الآن، علامتا الصورة والصوت، إلغاء الصوتية. قائمة اختيار صغيرة فوق الكبسولة فيها صوتياتك المحفوظة كلها مع ترتيبها بنفسك (رفع/تنزيل/للأولى) والترتيب ينحفظ."
+}
