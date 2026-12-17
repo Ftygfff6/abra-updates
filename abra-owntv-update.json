@@ -1,7 +1,1 @@
-{
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.0/abra-owntv-v1.0.0.apk",
-  "sha256": "84a3133426994b7ee8529cc2300850e0326584606cd4027c885c6851503305a1",
-  "notes": "أبرا OwnTV 1.0.0: OwnTV نفسه معكوس الاتجاه لليسار مع ميزة الصوتيات والتعليق وربط الجوال والمزامنة عند الضغط."
-}
+{"versionCode": 2, "versionName": "1.0.1", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.1/abra-owntv-v1.0.1.apk", "sha256": "71df55791254f5559d64011c2b4d375b2b9a984c9d184fb91eef9e2f91e1f771", "notes": "إصلاح: تعطيل تحديث OwnTV الأصلي نهائيًا (كان يعرض 5.2.2)؛ التحديث الوحيد من أبرا. نفس القوائم معكوسة وميزة الصوتيات كما هي."}
