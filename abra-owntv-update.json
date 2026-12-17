@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.0.3",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.3/abra-owntv-v1.0.3.apk",
-  "sha256": "4a736db1c9ed37f16fb82470ff9b637c3102353934a6ee0563881108e268ae56",
-  "notes": "مصغرة القناة الصوتية على اليمين بصورتها فوق الرئيسية الكاملة، دقيقة المباراة باينة في القناتين للموازنة بالعين. تأخير/تقديم 1 و5 و10 ثوانٍ من الكبسولة السفلية، إخفاء/إظهار المصغرة والصوتية تبقى شغالة."
+  "versionCode": 5,
+  "versionName": "1.0.4",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.4/abra-owntv-v1.0.4.apk",
+  "sha256": "7b75c571fa3c70b250c5942c188ca70b1ad2fce6457b765009025eb9310d583a",
+  "notes": "واجهة «قنواتي الخمس»: خمس خانات فيديو ثابتة فارغة تعبّيها بنفسك برابط فيديو أو اختيار قناة من كل قوائم التشغيل عندك. تشغيل كقناة رئيسية أو فوق قناة ثانية بالمصغرة على اليمين مع التأخير 1 و5 و10 ثوانٍ."
 }
