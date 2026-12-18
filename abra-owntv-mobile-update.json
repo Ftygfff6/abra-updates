@@ -1,1 +1,7 @@
-{"versionCode":1,"versionName":"1.0.0","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.0.0/abra-owntv-mobile-v1.0.0.apk","sha256":"c407aa1d464f7149b5a932057d35eb1fa37ed6fde841c83710358b856015310b","notes":"نسخة جوال كاملة باللمس: Live TV وإضافات وترجمة ذكية على الجهاز دون حد وتعليق ومصغرة."}
+{
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.1.0/abra-owntv-mobile-v1.1.0.apk",
+  "sha256": "5905a47a5635be197e462c971a6647e7921ed3bd7dc587862b1913b0f642bd88",
+  "notes": "نسخة الجوال على OwnTV Mobile الأصلي نفسه باللمس: إضافات، مواسم فوق، حجم ملف المصادر، ترجمة ذكية على الجهاز دون حد، تعليق ومصغرة وكتم نهائي، بحث يشمل الإضافات."
+}
