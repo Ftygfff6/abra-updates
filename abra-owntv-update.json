@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "1.0.11",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.11/abra-owntv-v1.0.11.apk",
-  "sha256": "6a896bfc26295639499275f38586b1cd9a244510690a6e18ef00d31ac81c2535",
-  "notes": "مراجعة 1.0.10 وإصلاح أخطاء وُجدت فيها: ذاكرة الترجمة صارت آمنة بين العمال فلا إغلاق مفاجئ منها، ترجمة حلقة لا تلوث الحلقة التالية، الترجمة الذكية لا تختار العربية أبدًا حتى لو ما فيه إنجليزية مدمجة، بطاقة «تمت ترجمتها عن طريق الترجمة الذكية» تظهر دائمًا، نموذج الجهاز يُعرف جاهزًا بعد إعادة تشغيل التطبيق فلا رجوع لحد الخدمة، وصفحة المسلسل تبدأ بالموسم الأول والحلقات الخاصة موسومة."
+  "versionCode": 13,
+  "versionName": "1.0.12",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.12/abra-owntv-v1.0.12.apk",
+  "sha256": "10ef6500eea070331d415b32bbe89f6b021aadbcbef5c7015f0f09ed5af6cc82",
+  "notes": "كل الصوتيات: مفكّك FFmpeg صار مفعّلًا افتراضيًا في ExoPlayer خلف مفكّكات الشاشة والتمرير، فيفك DTS وDTS-HD وTrueHD وMP2 وAC4 ما لا تفكه الشاشة، ومشغّل التعليق صار على نفس مسار الفك. AAC وMP3 وAC3 وE-AC3 وFLAC وOpus وVorbis وPCM كما هي، وmpv يفك الكل بـFFmpeg دائمًا."
 }
