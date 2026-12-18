@@ -1,7 +1,7 @@
 {
-  "versionCode": 13,
-  "versionName": "1.0.12",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.12/abra-owntv-v1.0.12.apk",
-  "sha256": "10ef6500eea070331d415b32bbe89f6b021aadbcbef5c7015f0f09ed5af6cc82",
-  "notes": "كل الصوتيات: مفكّك FFmpeg صار مفعّلًا افتراضيًا في ExoPlayer خلف مفكّكات الشاشة والتمرير، فيفك DTS وDTS-HD وTrueHD وMP2 وAC4 ما لا تفكه الشاشة، ومشغّل التعليق صار على نفس مسار الفك. AAC وMP3 وAC3 وE-AC3 وFLAC وOpus وVorbis وPCM كما هي، وmpv يفك الكل بـFFmpeg دائمًا."
+  "versionCode": 14,
+  "versionName": "1.0.13",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.13/abra-owntv-v1.0.13.apk",
+  "sha256": "33852235c9967dc8b40b4550ff106813a329a9f571473d7eabb9ebeb6ec8c951",
+  "notes": "تأخير صوت القناة نفسها: إذا المعلّق متقدم على الصورة داخل نفس القناة، من المشغّل ← الصوتيات ← تأخير صوت القناة نفسها بالأسهم نصف ثانية، أو زر +٥ ثوانٍ المقترح، وتصفير وضبط دقيق. يُحفظ لكل قناة تلقائيًا حتى ١٥ ثانية، دون إيقاف الصورة."
 }
