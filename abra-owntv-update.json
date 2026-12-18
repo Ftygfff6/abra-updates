@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.0.4",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.4/abra-owntv-v1.0.4.apk",
-  "sha256": "7b75c571fa3c70b250c5942c188ca70b1ad2fce6457b765009025eb9310d583a",
-  "notes": "واجهة «قنواتي الخمس»: خمس خانات فيديو ثابتة فارغة تعبّيها بنفسك برابط فيديو أو اختيار قناة من كل قوائم التشغيل عندك. تشغيل كقناة رئيسية أو فوق قناة ثانية بالمصغرة على اليمين مع التأخير 1 و5 و10 ثوانٍ."
+  "versionCode": 6,
+  "versionName": "1.0.5",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.5/abra-owntv-v1.0.5.apk",
+  "sha256": "cb176cb1c62482fc0a15c0c69fba76541481c71449ea0f46004f8ba5f0883e0f",
+  "notes": "رتّب القنوات والقوائم بنفسك: علامة الترتيب في منتصف الشريط الأيسر تفتح القوائم والأقسام وكل القنوات، وعند كل قناة وقائمة: أعلى / أسفل / أعلى شيء / أسفل شيء، والحفظ فوري ويبقى بعد الإغلاق والتحديث. خانات «قنواتي الخمس» تُرتَّب بنفس الخيارات."
 }
