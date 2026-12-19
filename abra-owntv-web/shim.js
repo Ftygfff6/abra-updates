@@ -1,7 +1,8 @@
 'use strict';
 /* Abra OwnTV Web (iPhone/iPad PWA) — browser shim replacing Electron IPC.
    Everything stays on the device: playlists/addons/translations in localStorage.
-   Nothing is embedded; the user adds his own playlists and addons. */
+   Playlists and stream addons are the user's own; only the public Cinemeta
+   catalog/meta (no streams, no keys) is shown on the home page. */
 (function () {
   let progressCb = null;
   let translatorPromise = null;
