@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.2.0/abra-owntv-mobile-v1.2.0.apk",
-  "sha256": "86be403a73f9083bdf22d410b9b6f601443fcaf4cd8d876f968de9b193300115",
-  "notes": "مزايا الشاشة على الجوال: LiveOnSat يبحث تلقائيًا ويطابق القنوات الناقلة لقائمتك، ترجمة ذكية بضغطة وحدة على الجهاز دون حد، تأخير صوت القناة +٥ محفوظ لكل قناة، كل الصوتيات FFmpeg، الرجوع مشغل←مصادر←حلقات←تصفح، LTR."
+  "versionCode": 4,
+  "versionName": "1.3.0",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.3.0/abra-owntv-mobile-v1.3.0.apk",
+  "sha256": "82986799d0ec188dafad29494526a9c421954eceaf55f8f8e1026d7f21644ad5",
+  "notes": "الصفحة الرئيسية: كتالوج Cinemeta العام تحت «تابع المشاهدة» فقط وغير محفوظ في إضافاتك، حذف صفّي «متابعة مشاهدة الأفلام» و«متابعة مشاهدة المسلسلات»، و«تابع المشاهدة» يجمع البث والأفلام والمسلسلات من كل القوائم."
 }
