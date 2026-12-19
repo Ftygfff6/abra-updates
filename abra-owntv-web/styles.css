@@ -50,6 +50,15 @@ h4{margin:14px 0 8px;color:#a7b3ae}
 .card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
 .card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-card{position:relative;background:rgba(255,255,255,.045);border:1px solid transparent;border-radius:16px;overflow:hidden}
+.cont-card:hover{border-color:rgba(45,212,191,.55)}
+.cont-card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
+.cont-card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-main{width:100%;background:transparent;border:0;padding:0;text-align:left;cursor:pointer}
+.cont-del{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;background:rgba(5,8,10,.72);color:#f1f5f3}
+.cont-bar{height:4px;margin:0 12px 12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.cont-bar span{display:block;height:100%;background:#2dd4bf}
 .hero{border-radius:24px;padding:34px;background:linear-gradient(120deg,#0d2b2b,#121a1e 65%);border:1px solid rgba(45,212,191,.25);margin-bottom:8px}
 .hero .kicker{color:#2dd4bf;font-weight:700}
 .hero h2{margin:8px 0}
