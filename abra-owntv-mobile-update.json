@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.1.0/abra-owntv-mobile-v1.1.0.apk",
-  "sha256": "5905a47a5635be197e462c971a6647e7921ed3bd7dc587862b1913b0f642bd88",
-  "notes": "نسخة الجوال على OwnTV Mobile الأصلي نفسه باللمس: إضافات، مواسم فوق، حجم ملف المصادر، ترجمة ذكية على الجهاز دون حد، تعليق ومصغرة وكتم نهائي، بحث يشمل الإضافات."
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.2.0/abra-owntv-mobile-v1.2.0.apk",
+  "sha256": "86be403a73f9083bdf22d410b9b6f601443fcaf4cd8d876f968de9b193300115",
+  "notes": "مزايا الشاشة على الجوال: LiveOnSat يبحث تلقائيًا ويطابق القنوات الناقلة لقائمتك، ترجمة ذكية بضغطة وحدة على الجهاز دون حد، تأخير صوت القناة +٥ محفوظ لكل قناة، كل الصوتيات FFmpeg، الرجوع مشغل←مصادر←حلقات←تصفح، LTR."
 }
