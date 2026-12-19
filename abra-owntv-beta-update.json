@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "1.0.16-beta2",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "de187d8b2d2a24bf0b495b701e013213f23878acaf3f0705adfd9b5433441b0b",
-  "notes": "بيتا فيصل: المعاينة ثابتة براها فوق الصفوف دون تداخل، التقييم IMDb واضح مع المعاينة، الرجوع مشغل ← مصادر ← حلقات ← تصفح والمشغل يرجع للمصادر تلقائيًا."
+  "versionCode": 21,
+  "versionName": "1.0.16",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.15/abra-owntv-v1.0.16.apk",
+  "sha256": "4b1c9e48082f5fb09385da28c05fda25dfe6fd33a1896bf3de5f26510b1a4507",
+  "notes": "أي عمل أو قناة ولو ثانية أول «تابع المشاهدة» ويكمل من مكانك. Cinemeta ثمانية صفوف بملصقات عريضة ووصف عربي وحلقات أفقية ومصادر لوحة يمين. القناة الثانية مصغرة يمين أو نصف يمين والشاشة ظاهرة مع الصوت. موازنة الصوتية الذكية تلقائيًا عند الفتح وبزر، وتحت الشريط اسم القناة والصوتية والثواني وعلامة حفظ الموازنة للمباراة الوحدة مع إلغاء الحفظ. حذفت موازنة الدقيقة والثواني."
 }
