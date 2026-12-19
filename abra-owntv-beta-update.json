@@ -1,1 +1,7 @@
-{"versionCode":17,"versionName":"1.0.15-beta2","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk","sha256":"371cf34aa63b4a7b9727d3060ecbd2e3c6e080c1e725d39045726fbd4cdad875","notes":"بيتا فيصل: إصلاح مزامنة الدقيقة والثواني — الزر ظاهر دائمًا ويرد على الشاشة، وقراءة ساعة المصغّرة أقوى، دون إيقاف الصورة."}
+{
+  "versionCode": 18,
+  "versionName": "1.0.15",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.15/abra-owntv-v1.0.15.apk",
+  "sha256": "78b2ef995416dd1ab8688f6d1dfc595747643d42e2cfd52d6c3f1014c7fc524e",
+  "notes": "تحديث واحد: الصفحة الرئيسية صف واحد «تابع المشاهدة» يجمع كل القوائم، وتحته فقط كتالوج Cinemeta أفلام ومسلسلات شائعة (كتالوج وبيانات فقط، والمصادر من إضافاتك)، وحذف صفّي متابعة الأفلام والمسلسلات. قنوات المباريات الناقلة من LiveOnSat وWhereToWatchSports معًا دون تكرار ومطابقة بقائمتك. ترجمة ذكية بضغطة واحدة، وزر مزامنة الدقيقة والثواني ظاهر ويرد على الشاشة."
+}
