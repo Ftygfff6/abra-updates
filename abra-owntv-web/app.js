@@ -108,6 +108,87 @@ function streamSize(s) {
 }
 function fmtSize(b) { return b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : Math.round(b / 1e6) + ' MB'; }
 
+// ---------- الرئيسية: «تابع المشاهدة» واحد + كتالوج Cinemeta فقط تحته ----------
+// Cinemeta كتالوج وبيانات فقط (catalog/meta، دون مصادر تشغيل ودون مفاتيح)؛
+// المصادر تبقى من إضافات المستخدم التي يضيفها بنفسه. لا يُحفظ كإضافة مستخدم
+// ولا يظهر إلا في الرئيسية تحت «تابع المشاهدة».
+const CINEMETA = { id: 'cinemeta', name: 'Cinemeta', manifestUrl: 'https://v3-cinemeta.strem.io/manifest.json', enabled: true, manifest: null };
+// صف واحد يجمع كل الأنواع وكل القوائم: أفلام ومسلسلات وقنوات/بث، الأحدث أولًا.
+// لا صفوف منفصلة للأفلام أو المسلسلات. يُحفظ على الجهاز فقط (localStorage).
+let continueWatching = store.get('continueWatching', []);
+let lastPoster = '';
+let pendingContinue = null;
+function saveContinue() { store.set('continueWatching', continueWatching.slice(0, 30)); }
+function recordContinue(url, title, work) {
+  if (!title) return;
+  const isWork = !!(work && work.type && work.id);
+  if (!isWork && (!url || /^(blob:|file:)/i.test(url))) return;
+  const key = isWork ? `work:${work.type}:${work.id}` : `ch:${url}`;
+  const prev = continueWatching.find(x => x.key === key);
+  const entry = {
+    key, title, type: isWork ? work.type : 'channel', id: isWork ? work.id : '',
+    url: isWork ? '' : url,
+    poster: isWork ? (work.poster || lastPoster || (prev && prev.poster) || '') : ((prev && prev.poster) || ''),
+    position: (prev && prev.position) || 0, duration: (prev && prev.duration) || 0, at: Date.now()
+  };
+  continueWatching = [entry, ...continueWatching.filter(x => x.key !== key)].slice(0, 30);
+  saveContinue();
+}
+function fmtPos(s) {
+  s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+function continueHtml() {
+  if (!continueWatching.length)
+    return '<p class="empty">لسّا ما فيه شيء هنا. أي فيلم أو مسلسل أو قناة من أي قائمة تشغّلها بتظهر هنا في صف واحد.</p>';
+  const items = [...continueWatching].sort((a, b) => b.at - a.at).slice(0, 24);
+  return `<div class="grid">${items.map(e => {
+    const pct = e.duration > 0 && e.position > 0 ? Math.min(100, Math.round(e.position / e.duration * 100)) : 0;
+    const kind = e.type === 'movie' ? 'فيلم' : e.type === 'series' ? 'مسلسل' : 'قناة / بث';
+    const pos = e.position > 15 ? ` · توقفت عند ${fmtPos(e.position)}` : '';
+    return `<div class="cont-card"><button class="cont-main" data-cont="${esc(e.key)}">
+      ${e.poster ? `<img src="${esc(e.poster)}" loading="lazy">` : '<img>'}
+      <div class="t">${esc(e.title)}</div><div class="s">${kind}${pos}</div>
+      ${pct ? `<div class="cont-bar"><span style="width:${pct}%"></span></div>` : ''}</button>
+      <button class="cont-del" data-cont-del="${esc(e.key)}" aria-label="حذف من تابع المشاهدة">✕</button></div>`;
+  }).join('')}</div>`;
+}
+function bindContinue(root) {
+  root.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => {
+    const e = continueWatching.find(x => x.key === b.dataset.cont); if (!e) return;
+    if (e.type === 'movie' || e.type === 'series') showStreams(e.type, e.id, e.title);
+    else if (e.url) play(e.url, e.title, null);
+  });
+  root.querySelectorAll('[data-cont-del]').forEach(b => b.onclick = () => {
+    continueWatching = continueWatching.filter(x => x.key !== b.dataset.contDel);
+    saveContinue(); viewHome();
+  });
+}
+async function cinemetaRows(el) {
+  el.innerHTML = '<p class="empty">جارٍ جلب كتالوج Cinemeta…</p>';
+  try {
+    if (!CINEMETA.manifest) CINEMETA.manifest = await window.abra.fetchJson(CINEMETA.manifestUrl);
+    // الكتالوجات التي لا تتطلب مدخلًا إلزاميًا فقط (رائجة/مميزة أفلام ومسلسلات).
+    const cats = (CINEMETA.manifest.catalogs || []).filter(c => !(c.extraRequired && c.extraRequired.length));
+    let html = '';
+    for (const cat of cats) {
+      try {
+        const metas = await addonCatalog(CINEMETA, cat);
+        if (!metas.length) continue;
+        const label = (cat.type === 'movie' ? 'أفلام' : 'مسلسلات') + ' — ' +
+          (cat.name === 'Popular' ? 'رائجة' : cat.name === 'Featured' ? 'مميزة' : cat.name || cat.id);
+        html += `<h3>${esc(label)} · Cinemeta</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`;
+      } catch {}
+    }
+    if (!document.body.contains(el)) return;
+    el.innerHTML = html || '<p class="empty">ما وصل كتالوج Cinemeta الآن — حدّث الصفحة أو جرّب بعد شوي.</p>';
+    bindCards(el);
+  } catch (e) {
+    if (document.body.contains(el))
+      el.innerHTML = `<p class="empty">تعذّر جلب كتالوج Cinemeta (${esc(e.message)}). الصفحة https، فالمتصفح يمنع روابط http والمصادر التي لا تسمح بـ CORS.</p>`;
+  }
+}
+
 // ---------- Shell: rail in TV order ----------
 const VIEWS = {
   search: viewSearch, home: viewHome, live: () => viewLive(), sports: viewSports, epg: viewEpg,
@@ -164,8 +245,12 @@ function viewHome() {
     <p class="empty">نفس الشاشة: قوائمك وإضافاتك والترجمة الذكية على الجهاز دون حد يومي، وكل الصوتيات.</p>
     <div class="chips"><button class="chip" onclick="show('live')">البث التلفزيوني المباشر (${playlists.length} قائمة)</button>
     <button class="chip" onclick="show('addons')">إضافات المحتوى (${addons.filter(a => a.enabled).length} مفعّلة)</button>
-    <button class="chip" onclick="show('five')">قنواتي الخمس</button></div></div><div id="homeCats"></div>`;
-  catalogRows($('#homeCats'));
+    <button class="chip" onclick="show('five')">قنواتي الخمس</button></div></div>
+    <h3>تابع المشاهدة</h3><div id="continueRow">${continueHtml()}</div>
+    <div id="homeCats"></div>
+    <p class="empty" style="margin-top:22px">حدود الويب صريحة: هذه صفحة https، فأي قائمة أو مصدر http يُمنع في المتصفح، وأي مصدر لا يسمح بـ CORS قد لا يشتغل هنا رغم أنه يشتغل في الشاشة. كتالوج Cinemeta أعلاه للعرض والبيانات فقط دون مصادر تشغيل — المصادر من إضافاتك التي تضيفها بنفسك.</p>`;
+  bindContinue($('#continueRow'));
+  cinemetaRows($('#homeCats'));
 }
 function viewSearch() {
   content.innerHTML = `<h2>بحث</h2><input id="searchBox" type="search" placeholder="ابحث عن قناة أو فيلم أو مسلسل…">
@@ -349,12 +434,14 @@ function viewCatalogType(type, title) {
   });
 }
 async function openWork(addonId, type, id) {
-  const a = addons.find(x => x.id === addonId) || addons.find(x => x.enabled && hasResource(x, 'meta', type));
+  const a = addonId === 'cinemeta' ? CINEMETA
+    : addons.find(x => x.id === addonId) || addons.find(x => x.enabled && hasResource(x, 'meta', type));
   content.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
   try {
     const meta = a ? await addonMeta(a, type, id) : null;
     if (!meta) throw new Error('ما وصلت بيانات العمل');
-    currentWork = { type, id, title: meta.name };
+    currentWork = { type, id, title: meta.name, poster: meta.poster || '' };
+    lastPoster = meta.poster || '';
     let html = `<h2>${esc(meta.name)}</h2><p class="empty">${esc(meta.description || '')}</p>`;
     if (type === 'series' && meta.videos && meta.videos.length) {
       const seasons = [...new Set(meta.videos.map(v => v.season))].sort((x, y) => x - y);
@@ -393,13 +480,13 @@ async function showStreams(type, id, title, target) {
   const rows = playable.map((s, i) => `
     <button class="row" data-i="${i}"><span>${esc(s.name || s.title || 'مصدر')}<br><span class="meta">${esc((s.title || s.description || '').split('\n')[0])}</span></span>
     <span class="meta">${esc(streamSize(s))} · ${esc(s._addon)}</span></button>`).join('');
-  const html = rows || '<p class="empty">ما فيه مصادر من إضافاتك لهذا العمل.</p>';
+  const html = rows || '<p class="empty">ما فيه مصادر من إضافاتك لهذا العمل. كتالوج Cinemeta للعرض والبيانات فقط — أضف إضافات مصادر من «إضافات المحتوى».</p>';
   if (!target) el.innerHTML = `<h2>${esc(title)}</h2><div class="rows">${html}</div>`;
   else el.innerHTML = html;
   el.querySelectorAll('[data-i]').forEach(r => r.onclick = () => {
     const s = playable[+r.dataset.i];
     currentWork = { type, id, title };
-    play(s.url, title, { type, id });
+    play(s.url, title, { type, id, poster: lastPoster });
   });
 }
 function viewAddons() {
@@ -958,9 +1045,44 @@ $('#ownDelayPlus').onclick = () => setOwnDelay(ownDelaySec + 0.5);
 $('#ownDelayReset').onclick = () => setOwnDelay(0);
 const _origPlay = play;
 play = function (url, title, work) {
+  pendingContinue = { url, title, work };
   _origPlay(url, title, work);
+  // استئناف من موضع التوقف المحفوظ لنفس العمل (أفلام/مسلسلات) إن وُجد.
+  if (work && work.type && work.id) {
+    const e = continueWatching.find(x => x.key === `work:${work.type}:${work.id}`);
+    if (e && e.position > 15 && !(e.duration > 0 && e.position > e.duration - 30)) {
+      video.addEventListener('loadedmetadata', () => {
+        if (currentUrl === url && video.currentTime < 5) { try { video.currentTime = e.position; } catch {} }
+      }, { once: true });
+    }
+  }
   ownDelaySec = 0; if (delayNode) delayNode.delayTime.value = 0;
   const saved = store.get('ownDelay:' + (title || url || ''), 0);
   showOwnDelay();
   if (saved > 0) setTimeout(() => { if (currentUrl === url) setOwnDelay(saved); }, 800);
 };
+
+// «تابع المشاهدة»: يُسجَّل عند بدء التشغيل الفعلي، ويُحفظ موضع التوقف دوريًا،
+// ويُحذف العمل عند انتهائه. صف واحد لكل الأنواع والقوائم.
+video.addEventListener('playing', () => {
+  if (pendingContinue && pendingContinue.url === currentUrl)
+    recordContinue(pendingContinue.url, pendingContinue.title, pendingContinue.work);
+});
+let lastPosSave = 0;
+video.addEventListener('timeupdate', () => {
+  const now = Date.now();
+  if (now - lastPosSave < 5000 || !currentUrl) return;
+  lastPosSave = now;
+  const e = continueWatching.find(x => currentWork
+    ? x.key === `work:${currentWork.type}:${currentWork.id}` : x.url === currentUrl);
+  if (!e) return;
+  e.position = video.currentTime || 0;
+  if (video.duration && isFinite(video.duration)) e.duration = video.duration;
+  e.at = now;
+  saveContinue();
+});
+video.addEventListener('ended', () => {
+  if (!currentWork) return;
+  continueWatching = continueWatching.filter(x => x.key !== `work:${currentWork.type}:${currentWork.id}`);
+  saveContinue();
+});
