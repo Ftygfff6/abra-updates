@@ -1,7 +1,7 @@
 {
-  "versionCode": 3,
-  "versionName": "1.2.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.2.0/abra-owntv-car-v1.2.0.apk",
-  "sha256": "636241a31dfa27259f17eb5020082965b43f8fea6afc029688e7c1a0a1433be7",
-  "notes": "نسخة السيارة بنفس مزايا الجوال 1.2.0: LiveOnSat، ترجمة ذكية بضغطة وحدة، تأخير صوت القناة +٥، كل الصوتيات FFmpeg. كود Downloader الثابت 4981575."
+  "versionCode": 4,
+  "versionName": "1.3.0",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.3.0/abra-owntv-car-v1.3.0.apk",
+  "sha256": "73017baa43f613b556dfd22364680a0edc9cdd78d55b93678f9c998cbfa30c1a",
+  "notes": "نسخة السيارة الأفقية بنفس تعديل الرئيسية 1.3.0: Cinemeta تحت «تابع المشاهدة» فقط وغير محفوظ في إضافاتك، حذف صفّي متابعة الأفلام/المسلسلات، و«تابع المشاهدة» يجمع كل القوائم. كود Downloader الثابت 4981575."
 }
