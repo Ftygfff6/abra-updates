@@ -1,7 +1,7 @@
 {
-  "versionCode": 2,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.1.0/abra-owntv-car-v1.1.0.apk",
-  "sha256": "d1e089dfd723d0fd9c5d4378e17ffce04ffa5415cc650ed404dd08358fa9cb50",
-  "notes": "نسخة شاشة السيارة: أفقي، أزرار وخطوط أكبر، لمس، نفس مزايا الجوال."
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.2.0/abra-owntv-car-v1.2.0.apk",
+  "sha256": "636241a31dfa27259f17eb5020082965b43f8fea6afc029688e7c1a0a1433be7",
+  "notes": "نسخة السيارة بنفس مزايا الجوال 1.2.0: LiveOnSat، ترجمة ذكية بضغطة وحدة، تأخير صوت القناة +٥، كل الصوتيات FFmpeg. كود Downloader الثابت 4981575."
 }
