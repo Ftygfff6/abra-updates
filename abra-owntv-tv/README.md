@@ -1,7 +1,7 @@
 # أبرا OwnTV — تطبيق الشاشة (Android TV)
 # Abra OwnTV — TV App (Android TV)
 
-**أحدث إصدار / Latest version: 1.0.15**
+**أحدث إصدار / Latest version: 1.0.16**
 
 ## التثبيت / Installation
 
@@ -25,10 +25,10 @@
 
 ### بالعربية
 - **نفس برنامج OwnTV** بنفس القوائم والشكل، مع تعديلات أبرا فقط، وكل شيء من اليسار (LTR) حتى يتحرك السهم الأيمن يمينًا والأيسر يسارًا، والنص العربي مقروء باتجاهه الصحيح.
-- **الصفحة الرئيسية:** صف واحد «تابع المشاهدة» يجمع كل القوائم والأنواع معًا، وتحته فقط كتالوج Cinemeta (أفلام شائعة ومسلسلات شائعة). حُذف صفّا «متابعة مشاهدة الأفلام» و«متابعة مشاهدة المسلسلات» المنفصلان. Cinemeta كتالوج وبيانات فقط دون مصادر تشغيل؛ فتح العمل يجلب المصادر من إضافاتك التي أضفتها بنفسك فقط.
-- **تعليق عربي فوق الصورة:** صورة القناة من اشتراكك والتعليق من قناة أخرى أو ملف صوتيات أو رابط مباشر أو صوت الجوال عبر QR، مع صورة مصغّرة أعلى اليمين تظهر دقيقة المباراة في الصورتين، وكتم نهائي لصوت القناة الأصلي حتى تقفل الصورة الثانية بنفسك، وتأخير/تقديم ١/٥/١٠ ثوانٍ دون إيقاف الصورة.
+- **الصفحة الرئيسية:** صف واحد «تابع المشاهدة» أول شيء: أي عمل أو قناة تشاهدها ولو ثانية تظهر أول الصف ببطاقة عريضة وشريط تقدم، والضغط عليها يفتح مصادر نفس الفيلم أو الحلقة ويكمل من مكانك. تحته كتالوج Cinemeta بثمانية صفوف بملصقات عريضة ووصف عربي وتقييم ظاهر مع المعاينة الثابتة. Cinemeta كتالوج فقط؛ المصادر من إضافاتك، الحلقات صف أفقي بوصف عربي، المصادر لوحة يمين، ورجوع المشغل للمصادر ثم الحلقات ثم التصفح.
+- **تعليق عربي فوق الصورة:** صورة القناة من اشتراكك والتعليق من قناة أخرى أو ملف أو رابط أو جوال QR، القناة الثانية مصغّرة يمين أو نصف الشاشة اليمين والشاشة ظاهرة مع الصوت، كتم نهائي حتى تقفلها، تأخير/تقديم ١/٥/١٠ دون إيقاف الصورة.
+- **موازنة الصوتية الذكية:** توازن تلقائيًا عند فتح الصوتية بمقارنة صوت القناة وصوت الصوتية، وزر لإعادة الاختبار، وفشل صريح إذا ما تطابقا. تحت الشريط اسم القناة واسم الصوتية والثواني وعلامة «حفظ الموازنة» للمباراة الوحدة تبقى عند الرجوع لنفس القناة والصوتية مع إلغاء الحفظ. حذفت موازنة الدقيقة والثواني.
 - **صوتياتي المحفوظة:** استيراد ملف الصوتيات يحفظ كل الصوتيات الموجودة فيه للاختيار منها لاحقًا، مع بحث وترتيب.
-- **مزامنة الدقيقة والثواني:** الزر ظاهر دائمًا ويرد على الشاشة، وبضغطة واحدة يقرأ ساعة المباراة (الدقائق والثواني فقط) من الصورة الرئيسية والمصغّرة ويوازن الفرق بنفسه بأي مقدار، وإذا ما قدر يقرأ بوضوح يقولها صراحة ويترك التعديل اليدوي، ولا يوازن خطأ.
 - **قنواتي الخمس:** خمس خانات فيديو فارغة تملؤها بنفسك برابط مباشر أو قناة من قوائمك، وتعمل كقناة رئيسية أو صورة مصغّرة بصوتها فوق قناة أخرى.
 - **تأخير صوت القناة نفسها:** زر «+٥ ثوانٍ» بضغطة واحدة إذا المعلّق متقدّم على الصورة، وتعديل ±٠٫٥ ثانية حتى ±١٥ ثانية وتصفير، ويُحفظ لكل قناة تلقائيًا دون إيقاف الصورة.
 - **قنوات المباريات الناقلة (LiveOnSat + WhereToWatchSports):** فتح أي مباراة كرة قدم اليوم أو بكرة أو القادمة يبحث تلقائيًا في الموقعين معًا عن قنواتها الناقلة دون تكرار ويربطها بقائمتك: قنواتك في «شاهد مباشرة» للتشغيل بضغطة، وتبويب «البث» يعرض كل قناة ناقلة مع ✓ موجودة عندك أو ✗ مو موجودة عندك، والمطابقة بالعربي والإنجليزي ورقم القناة مهم.
@@ -43,10 +43,10 @@
 
 ### English
 - **The original OwnTV program** with the same menus and layout, plus Abra modifications only, fully left-to-right (LTR) so the right arrow moves right and the left arrow moves left, with Arabic text readable in its correct direction.
-- **Home page:** one combined “Keep watching” row for all playlists and types, with the Cinemeta catalogue (popular movies and popular series) directly under it and nowhere else. The separate “Continue watching movies” and “Continue watching series” rows are removed. Cinemeta is catalogue/meta only with no playback streams; opening a title gets sources only from addons you added yourself.
-- **Arabic commentary over the picture:** picture from your subscription, commentary from another channel, an audio file, a direct link, or phone audio over QR, with a small picture top-right showing the match minute in both, final mute of the original channel audio until you close the second picture yourself, and 1/5/10-second delay/advance without stopping the picture.
+- **Home page:** “Keep watching” first: anything watched even one second appears first and resumes. Cinemeta eight rows, landscape posters, Arabic descriptions, horizontal episodes, right sources panel, Back player → sources → episodes → browse.
+- **Arabic commentary:** second channel small right or right half, screen visible with sound, 1/5/10s delay/advance.
+- **Smart audio balance:** automatic on open comparing channel and commentary sound, re-test button, plain failure. Under the strip channel name, audio name, seconds and “Save balance” mark for the one match with cancel. Minute-and-second sync removed.
 - **My saved audios:** importing an audio file saves every audio in it for later choice, with search and reordering.
-- **Minute-and-second sync:** the button is always visible and answers on screen; one press reads the match clock (minutes and seconds only) from the main and mini pictures and balances any difference by itself; if it cannot read clearly it says so plainly and leaves manual adjustment, and never balances wrong.
 - **My Five Channels:** five empty video slots you fill yourself with a direct link or a channel from your playlists, playable as the main channel or as a mini picture with its audio over another channel.
 - **Own-channel audio delay:** one-press “+5 seconds” when the commentator is ahead of the picture, ±0.5-second steps up to ±15 seconds and reset, saved per channel automatically without stopping the picture.
 - **Match broadcasters (LiveOnSat + WhereToWatchSports):** opening any football match today, tomorrow, or upcoming automatically searches both sites together for its broadcast channels without duplicates and matches them to your playlist: your channels under “Watch live” play with one press, and the “Broadcast” tab shows every broadcaster with ✓ you have it or ✗ you don't, matching in Arabic and English with channel number decisive.
