@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.3.0/abra-owntv-mobile-v1.3.0.apk",
-  "sha256": "82986799d0ec188dafad29494526a9c421954eceaf55f8f8e1026d7f21644ad5",
-  "notes": "الصفحة الرئيسية: كتالوج Cinemeta العام تحت «تابع المشاهدة» فقط وغير محفوظ في إضافاتك، حذف صفّي «متابعة مشاهدة الأفلام» و«متابعة مشاهدة المسلسلات»، و«تابع المشاهدة» يجمع البث والأفلام والمسلسلات من كل القوائم."
+  "versionCode": 5,
+  "versionName": "1.3.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.3.1/abra-owntv-mobile-v1.3.1.apk",
+  "sha256": "ef5646d30396fa45a82b377c0f34a5191ebe83955085b63812cddeacd10680de",
+  "notes": "شيل زر «الصوتيات» الأخضر العائم من فوق صورة المشغل لأنه يضايق المشاهد. الصوتيات باقية داخل قائمة المشغل بعلامة مايك بجانب المسارات الصوتية في شريط الأدوات، تطلع وتختفي معه."
 }
