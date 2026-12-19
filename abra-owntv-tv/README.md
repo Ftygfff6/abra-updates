@@ -1,7 +1,7 @@
 # أبرا OwnTV — تطبيق الشاشة (Android TV)
 # Abra OwnTV — TV App (Android TV)
 
-**أحدث إصدار / Latest version: 1.0.14**
+**أحدث إصدار / Latest version: 1.0.15**
 
 ## التثبيت / Installation
 
@@ -25,14 +25,15 @@
 
 ### بالعربية
 - **نفس برنامج OwnTV** بنفس القوائم والشكل، مع تعديلات أبرا فقط، وكل شيء من اليسار (LTR) حتى يتحرك السهم الأيمن يمينًا والأيسر يسارًا، والنص العربي مقروء باتجاهه الصحيح.
+- **الصفحة الرئيسية:** صف واحد «تابع المشاهدة» يجمع كل القوائم والأنواع معًا، وتحته فقط كتالوج Cinemeta (أفلام شائعة ومسلسلات شائعة). حُذف صفّا «متابعة مشاهدة الأفلام» و«متابعة مشاهدة المسلسلات» المنفصلان. Cinemeta كتالوج وبيانات فقط دون مصادر تشغيل؛ فتح العمل يجلب المصادر من إضافاتك التي أضفتها بنفسك فقط.
 - **تعليق عربي فوق الصورة:** صورة القناة من اشتراكك والتعليق من قناة أخرى أو ملف صوتيات أو رابط مباشر أو صوت الجوال عبر QR، مع صورة مصغّرة أعلى اليمين تظهر دقيقة المباراة في الصورتين، وكتم نهائي لصوت القناة الأصلي حتى تقفل الصورة الثانية بنفسك، وتأخير/تقديم ١/٥/١٠ ثوانٍ دون إيقاف الصورة.
 - **صوتياتي المحفوظة:** استيراد ملف الصوتيات يحفظ كل الصوتيات الموجودة فيه للاختيار منها لاحقًا، مع بحث وترتيب.
-- **مزامنة الدقيقة والثواني:** بضغطة واحدة يقرأ ساعة المباراة (الدقائق والثواني فقط) من الصورة الرئيسية والمصغّرة ويوازن الفرق بنفسه بأي مقدار، وإذا ما قدر يقرأ بوضوح يقولها صراحة ويترك التعديل اليدوي، ولا يوازن خطأ.
+- **مزامنة الدقيقة والثواني:** الزر ظاهر دائمًا ويرد على الشاشة، وبضغطة واحدة يقرأ ساعة المباراة (الدقائق والثواني فقط) من الصورة الرئيسية والمصغّرة ويوازن الفرق بنفسه بأي مقدار، وإذا ما قدر يقرأ بوضوح يقولها صراحة ويترك التعديل اليدوي، ولا يوازن خطأ.
 - **قنواتي الخمس:** خمس خانات فيديو فارغة تملؤها بنفسك برابط مباشر أو قناة من قوائمك، وتعمل كقناة رئيسية أو صورة مصغّرة بصوتها فوق قناة أخرى.
 - **تأخير صوت القناة نفسها:** زر «+٥ ثوانٍ» بضغطة واحدة إذا المعلّق متقدّم على الصورة، وتعديل ±٠٫٥ ثانية حتى ±١٥ ثانية وتصفير، ويُحفظ لكل قناة تلقائيًا دون إيقاف الصورة.
-- **قنوات المباريات الناقلة (LiveOnSat):** فتح أي مباراة كرة قدم اليوم أو بكرة أو القادمة يبحث تلقائيًا عن قنواتها الناقلة ويربطها بقائمتك: قنواتك في «شاهد مباشرة» للتشغيل بضغطة، وتبويب «البث» يعرض كل قناة ناقلة مع ✓ موجودة عندك أو ✗ مو موجودة عندك، والمطابقة بالعربي والإنجليزي ورقم القناة مهم.
-- **إضافات المحتوى والترجمات:** تضيف بنفسك روابط manifest للإضافات (لا شيء مدمج)، كتالوجات وبحث موسوم باسم الإضافة، مواسم في الأعلى وحلقات الموسم المختار فقط تحتها، وحجم ملف كل مصدر أو «الحجم غير معروف».
-- **ترجمة ذكية إنجليزي ← عربي:** من ترجمة إنجليزية مدمجة أو ملف إنجليزي من الإضافات (لا تتحول للعربية المدمجة)، يُقرأ الملف كاملًا ويُترجم مسبقًا على الجهاز بنموذج يُنزّل مرة واحدة (~٣٠MB) دون حد يومي، والعربية ثابتة عند توقيت السطر، مع تقدّم ظاهر ورسالة صريحة عند الفشل، وحفظ الترجمة المترجمة تحت «من الإضافات» بعنوان «تمت ترجمتها عن طريق الترجمة الذكية». وفي خانة «الترجمات»: «إنجليزي ← عربي» أولًا ثم «من الإضافات» باسم الإضافة ولغتها.
+- **قنوات المباريات الناقلة (LiveOnSat + WhereToWatchSports):** فتح أي مباراة كرة قدم اليوم أو بكرة أو القادمة يبحث تلقائيًا في الموقعين معًا عن قنواتها الناقلة دون تكرار ويربطها بقائمتك: قنواتك في «شاهد مباشرة» للتشغيل بضغطة، وتبويب «البث» يعرض كل قناة ناقلة مع ✓ موجودة عندك أو ✗ مو موجودة عندك، والمطابقة بالعربي والإنجليزي ورقم القناة مهم.
+- **إضافات المحتوى والترجمات:** تضيف بنفسك روابط manifest للإضافات (لا مصادر محتوى مدمجة؛ Cinemeta للكتالوج والبيانات فقط في الرئيسية)، كتالوجات وبحث موسوم باسم الإضافة، مواسم في الأعلى وحلقات الموسم المختار فقط تحتها، وحجم ملف كل مصدر أو «الحجم غير معروف».
+- **ترجمة ذكية بضغطة واحدة:** ضغطة تشغّل وضغطة تطفي دون قوائم، وتأخذ تلقائيًا ترجمة إنجليزية شغالة من الإضافات أو المدمجة بعد التحقق أنها غير فارغة (لا تتحول للعربية المدمجة أبدًا). يُقرأ ملف الإضافة كاملًا ويُترجم مسبقًا على الجهاز بنموذج يُنزّل مرة واحدة (~٣٠MB) دون حد يومي، والعربية كاملة ثابتة عند توقيت السطر، والتقدّم يظهر أثناء التحويل فقط وبعد الاكتمال لا مؤشر نهائيًا، مع رسالة صريحة عند الفشل وحفظ الترجمة المترجمة تحت «من الإضافات» بعنوان «تمت ترجمتها عن طريق الترجمة الذكية».
 - **كل الصوتيات:** مفكّك FFmpeg مفعّل افتراضيًا خلف مفكّكات الشاشة لتشغيل DTS وDTS-HD وTrueHD وMP2 وAC4 وغيرها داخل التطبيق حيث لا تدعمها الشاشة، ومشغّل التعليق بنفس مسار فك الصوت. التمرير الخام (passthrough) يعتمد على الشاشة/المستقبِل.
 - **الترتيب:** ترتيب القوائم والأقسام والقنوات بأربعة خيارات «أعلى / أسفل / أعلى شيء / أسفل شيء»، وتحديد أكثر من قائمة وتحريكها معًا، ويُحفظ الترتيب فورًا ويبقى بعد الإغلاق والتحديث.
 - **بحث فوري** متسامح مع العربية، وبحث التطبيق يشمل إضافات السينما المفعّلة موسومة «من إضافة: الاسم».
@@ -42,14 +43,15 @@
 
 ### English
 - **The original OwnTV program** with the same menus and layout, plus Abra modifications only, fully left-to-right (LTR) so the right arrow moves right and the left arrow moves left, with Arabic text readable in its correct direction.
+- **Home page:** one combined “Keep watching” row for all playlists and types, with the Cinemeta catalogue (popular movies and popular series) directly under it and nowhere else. The separate “Continue watching movies” and “Continue watching series” rows are removed. Cinemeta is catalogue/meta only with no playback streams; opening a title gets sources only from addons you added yourself.
 - **Arabic commentary over the picture:** picture from your subscription, commentary from another channel, an audio file, a direct link, or phone audio over QR, with a small picture top-right showing the match minute in both, final mute of the original channel audio until you close the second picture yourself, and 1/5/10-second delay/advance without stopping the picture.
 - **My saved audios:** importing an audio file saves every audio in it for later choice, with search and reordering.
-- **Minute-and-second sync:** one press reads the match clock (minutes and seconds only) from the main and mini pictures and balances any difference by itself; if it cannot read clearly it says so plainly and leaves manual adjustment, and never balances wrong.
+- **Minute-and-second sync:** the button is always visible and answers on screen; one press reads the match clock (minutes and seconds only) from the main and mini pictures and balances any difference by itself; if it cannot read clearly it says so plainly and leaves manual adjustment, and never balances wrong.
 - **My Five Channels:** five empty video slots you fill yourself with a direct link or a channel from your playlists, playable as the main channel or as a mini picture with its audio over another channel.
 - **Own-channel audio delay:** one-press “+5 seconds” when the commentator is ahead of the picture, ±0.5-second steps up to ±15 seconds and reset, saved per channel automatically without stopping the picture.
-- **Match broadcasters (LiveOnSat):** opening any football match today, tomorrow, or upcoming automatically finds its broadcast channels and matches them to your playlist: your channels under “Watch live” play with one press, and the “Broadcast” tab shows every broadcaster with ✓ you have it or ✗ you don't, matching in Arabic and English with channel number decisive.
-- **Content and subtitle addons:** you add addon manifest links yourself (nothing built in), catalogues and search labelled by addon, seasons on top with only the chosen season's episodes below, and each source's file size or “size unknown”.
-- **Smart translation English → Arabic:** from embedded English subtitles or an English addon file (never switching to embedded Arabic), the whole file is read and pre-translated on-device with a model downloaded once (~30MB) with no daily limit, Arabic stable at each line's timing, visible progress and a plain failure message, and the translated subtitle saved under “From addons” labelled “Translated by smart translation”. In the Subtitles slot: “English ← Arabic” first, then “From addons” with each addon's name and language.
+- **Match broadcasters (LiveOnSat + WhereToWatchSports):** opening any football match today, tomorrow, or upcoming automatically searches both sites together for its broadcast channels without duplicates and matches them to your playlist: your channels under “Watch live” play with one press, and the “Broadcast” tab shows every broadcaster with ✓ you have it or ✗ you don't, matching in Arabic and English with channel number decisive.
+- **Content and subtitle addons:** you add addon manifest links yourself (no content sources built in; Cinemeta is catalogue/meta only on Home), catalogues and search labelled by addon, seasons on top with only the chosen season's episodes below, and each source's file size or “size unknown”.
+- **One-press smart translation:** one press turns it on and one press turns it off with no menus, automatically taking a working English subtitle from addons or embedded tracks after validating it is not empty (never switching to embedded Arabic). An addon file is read whole and pre-translated on-device with a model downloaded once (~30MB) and no daily limit; complete Arabic stays stable at each line's timing, progress shows only while converting and no indicator ever appears after completion, with a plain failure message and the translated subtitle saved under “From addons” labelled “Translated by smart translation”.
 - **All audio:** the FFmpeg decoder is enabled by default behind the TV decoders so DTS, DTS-HD, TrueHD, MP2, AC4 and more decode in-app where the TV cannot, and the commentary player uses the same decode path. Raw passthrough depends on the TV/receiver.
 - **Reordering:** playlists, sections, and channels with four options “Up / Down / To top / To bottom”, multi-select to move several together, saved immediately and kept after closing and updating.
 - **Instant Arabic-tolerant search**, and app search includes enabled cinema addons labelled “From addon: name”.
@@ -61,4 +63,4 @@
 
 ## روابط / Links
 - كود Downloader / Downloader code: **3479244**
-- أحدث إصدار / Latest release: https://github.com/Ftygfff6/abra-updates/releases/tag/abra-owntv-v1.0.14
+- أحدث إصدار / Latest release: https://github.com/Ftygfff6/abra-updates/releases/tag/abra-owntv-v1.0.15
