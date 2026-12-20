@@ -1,0 +1,94 @@
+# Abra IPTV — Accounts / QR login / Sync server
+
+Python 3 standard library only (no dependencies). One file: `server.py`.
+Arabic RTL mobile web page built in. Data in one JSON file (`data.json`, chmod 600,
+atomic writes) — back that file up; it holds password hashes (PBKDF2-HMAC-SHA256,
+600k iterations, per-user salt), session token hashes, QR codes (hashed), and each
+account's sync blob. Plaintext passwords/tokens are never stored.
+
+## Run locally
+```
+PORT=8080 PUBLIC_BASE_URL=https://abra-qr.go.tryaltare.ai python3 server.py
+python3 test_local.py        # 34 end-to-end checks, real HTTP
+```
+
+## Deploy on Altare (abra-qr sandbox)
+Altare sandboxes have **no systemd** and the main port is SSH. For the web, a port
+must be added in the sandbox's **Network** section with an **HTTPS name** pointing at
+it; the app must listen on `0.0.0.0` and that port (docs.altare.gg/sandboxes,
+docs.altare.gg/platform/connecting).
+
+`install.sh` is self-contained (server embedded gzip+base64, ~15 KB): paste the whole
+file into the Altare console terminal for **abra-qr** and press Enter. It installs to
+`/root/abra-accounts` (kept across reinstall), writes `start.sh`, starts the server
+under nohup with an auto-restart loop on ports `8080,3000,8000,5000,80` plus
+`$SERVER_PORT`/`$PORT` if Altare sets them, health-checks itself and prints
+`ABRA_QR_READY`. If systemd exists it also installs a unit.
+After any sandbox restart: `bash /root/abra-accounts/start.sh`.
+If the public link does not open, the HTTPS name points at a different allocated
+port: note that port in abra-qr → Network, then
+`ABRA_PORTS=<that-port> bash /root/abra-accounts/start.sh`.
+
+Env: `HOST`, `PORT`/`PORTS`/`SERVER_PORT`, `DATA_FILE`, `PUBLIC_BASE_URL`,
+`QR_TTL_SECONDS` (default 300).
+
+## API (for the TV/phone app)
+Base: `https://abra-qr.go.tryaltare.ai`
+
+### QR login (first opening: QR front and centre)
+1. TV: `POST /api/qr/start` `{"deviceName":"تلفزيون الصالة"}`
+   → `201 {"code":"…","qrUrl":"https://…/?code=…","expiresIn":300}`
+   Show `qrUrl` as the QR image. Code is single-device, expires in 5 minutes;
+   on expiry show it plainly and offer a fresh code (call start again).
+2. TV polls every ~2 s: `GET /api/qr/status?code=…`
+   → `{"status":"pending","expiresIn":…}` | `{"status":"expired"}` |
+     `{"status":"approved","token":"…","identifier":"…","user":{"email":"…","name":"…"}}`
+     — **token (and `user`) is delivered exactly once**; later polls return
+     `{"status":"approved"}` with no token.
+     Store the token on the device; it is the session (90 days).
+3. Phone scans QR → web page `/?code=…` → register/login there approves the code.
+
+### Register / login (also usable directly in-app)
+`POST /api/register` and `POST /api/login`
+`{"identifier":"email or username","password":"…","qrCode":"optional","deviceName":"optional"}`
+→ `201/200 {"token":"…","identifier":"…","userId":"…","user":{"email":"…","name":"…"},"qrApproved":true|false}`
+(`user.email` is the identifier, `user.name` its part before `@`; for a username
+account both are the username. `GET /api/me` returns the same `user` object.)
+Errors: `400 invalid_identifier|weak_password` (password ≥ 8),
+`401 invalid_credentials`, `409 identifier_taken`, `429 rate_limited`.
+If `qrCode` is expired/invalid, auth still succeeds with `"qrApproved":false`
+and `"qrError":"expired_code"|"invalid_code"|"already_approved"`.
+Register also returns `"recoveryCode":"XXXX-XXXX-XXXX-XXXX"` **once** — show it
+to the user to save; only its PBKDF2 hash is stored, login never re-shows it.
+
+### Forgot password (recovery code)
+`POST /api/recover` `{"identifier":"…","recoveryCode":"XXXX-…","newPassword":"…"}`
+→ `200 {"ok":true,"recoveryCode":"<new code, shown once>"}`; the old code dies,
+all device sessions are signed out, account data is untouched.
+Errors: `401 invalid_recovery` (same for unknown user / wrong code),
+`400 weak_password`, `429 rate_limited` (per IP and per identifier).
+`POST /api/recovery-code` (Bearer) mints a fresh code for a signed-in user
+(kills the previous one) — also how accounts created before recovery codes get one.
+
+### Sync (auto-save from inside the app, no save button)
+`GET /api/sync` (Bearer) → `{"data":{…},"version":N,"updatedAt":"…|null"}`
+`PUT /api/sync` (Bearer) `{"data":{…},"baseVersion":N}` → `{"version":N+1,"updatedAt":"…"}`
+- `data` is the account's whole blob, isolated per account. Default:
+  `{"playlists":[],"addons":[],"settings":{},"continue":[],"favourites":[]}`
+- App flow: on login GET once and apply; on **every** local change (playlist,
+  addon, settings, continue watching, favourites) PUT the whole blob debounced
+  (~2 s) with the last known version. On `409 version_conflict` (another device
+  saved first): GET the newest, merge/apply, PUT again with the new version —
+  never silently overwrite. Offline: keep the pending blob and retry on reconnect.
+- Size caps: sync request body 18 MB, blob itself 17 MB — a snapshot up to
+  ~16 MB is accepted (the client trims above 12 MB); over that `413 too_large`.
+  `401 unauthorized` if the token is dead (then show QR login again).
+
+### Misc
+`GET /healthz` → `{"ok":true,…}` · `GET /api/me` (Bearer) · `POST /api/logout` (Bearer) ·
+`GET /api/qr/info?code=…` → `{status, deviceName, expiresIn}` (used by the web page).
+
+Security: PBKDF2 password hashing, hashed session/QR tokens, per-IP rate limits
+(auth 30/5 min, QR start 60/5 min, status/sync 600/5 min — the sync limit is
+checked before the body is read), body caps 2.5 MB (18 MB for `PUT /api/sync`),
+security headers + HSTS behind HTTPS, no request logging of codes/passwords.
