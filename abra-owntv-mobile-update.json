@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.3.1",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.3.1/abra-owntv-mobile-v1.3.1.apk",
-  "sha256": "ef5646d30396fa45a82b377c0f34a5191ebe83955085b63812cddeacd10680de",
-  "notes": "شيل زر «الصوتيات» الأخضر العائم من فوق صورة المشغل لأنه يضايق المشاهد. الصوتيات باقية داخل قائمة المشغل بعلامة مايك بجانب المسارات الصوتية في شريط الأدوات، تطلع وتختفي معه."
+  "versionCode": 6,
+  "versionName": "1.3.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-mobile-v1.3.2/abra-owntv-mobile-v1.3.2.apk",
+  "sha256": "1c3a8d59ea1191074d231fc06252496314e3c6da8b0f76ea2f26dcc05c2458e8",
+  "notes": "الاسم صار IPTV بالأيقونة السوداء الجديدة. ثلاث ألوان واجهة أسود/أبيض/أحمر من «هذا الجهاز»، لوحة مزامنة ترجمة سطر بسطر تُحفظ لكل فيلم وحلقة، صفحة عمل سوداء مع طاقم العمل والحلقات القادمة، خانة مفتاح TMDB، عدّاد أداء عربي، تخطي الشارة/الملخص/النهاية، وترجمة ذكية محفوظة فورية."
 }
