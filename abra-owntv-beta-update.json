@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 27,
-  "versionName": "1.0.22",
+  "versionCode": 28,
+  "versionName": "1.0.23",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "5c6fb12c4c7f94ba2fae1f2fddde8e731ea84cf60e2b8c83b33dacc3184f1f00",
-  "notes": "IPTV 1.0.22 beta: update channel fixed, work page on pure black (seasons/episodes, circular cast, production logo), small top subtitle-sync panel saved per episode."
+  "sha256": "d8c112ca0275ad1d02f89b5b4935d13cec54e4c317958307ec033f521017d325",
+  "notes": "IPTV 1.0.23 beta: QR account login (option 2 screen), automatic save without a button, existing data uploads on first sign-in, stable device code in Settings > Account."
 }
