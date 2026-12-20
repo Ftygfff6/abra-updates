@@ -11,6 +11,10 @@ Env:
   DATA_FILE        JSON database path      (default ./data.json next to this file)
   PUBLIC_BASE_URL  e.g. https://abra-qr.go.tryaltare.ai  (for qrUrl; else from Host header)
   QR_TTL_SECONDS   QR code lifetime        (default 300)
+  RECOVERY_PENDING_TTL_SECONDS  how long a freshly minted recovery code is
+                   kept pending for one-time delivery to the device on its
+                   next QR login (default 7 days; plaintext is deleted from
+                   the DB immediately on delivery or expiry)
 """
 import hashlib
 import hmac
@@ -28,6 +32,7 @@ DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(BASE_DIR, "data.json")
 PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or "").rstrip("/")
 QR_TTL = int(os.environ.get("QR_TTL_SECONDS") or "300")
 SESSION_TTL = 90 * 24 * 3600
+PENDING_RECOVERY_TTL = int(os.environ.get("RECOVERY_PENDING_TTL_SECONDS") or str(7 * 24 * 3600))
 PBKDF2_ITERATIONS = 600_000
 MAX_BODY = 2_500_000          # 2.5 MB hard cap on non-sync request bodies
 MAX_SYNC_BODY = 18_000_000    # 18 MB hard cap on the PUT /api/sync request body
@@ -120,11 +125,24 @@ def recovery_index(code):
     return hashlib.sha256(("recovery:" + normalized).encode("utf-8")).hexdigest()
 
 def set_recovery_code(user):
-    """Generate a fresh recovery code for user, store only its hash, return plaintext once."""
+    """Generate a fresh recovery code for user, return plaintext once to the caller.
+
+    The verification copy is stored only as a PBKDF2 hash (+ lookup index).
+    Faisal asked for the code to appear BOTH on the web page and inside the
+    app, so one extra plaintext copy is kept as `pendingRecoveryCode` for
+    one-time delivery to the device in the approved GET /api/qr/status
+    response (field `recoveryCode`). It is deleted from the DB immediately
+    on that delivery, or when it expires (PENDING_RECOVERY_TTL, 7 days) —
+    whichever comes first — so plaintext never remains after delivery/expiry.
+    This applies to register (with or without a QR session: without one it
+    is delivered at the first later QR login), recovery, device recovery
+    and minting a fresh code while signed in.
+    """
     code = new_recovery_code()
     user["recoveryHash"] = hash_password(normalize_recovery_code(code))
     user["recoveryIndex"] = recovery_index(code)
     user["recoveryUpdatedAt"] = now()
+    user["pendingRecoveryCode"] = {"code": code, "expiresAt": now() + PENDING_RECOVERY_TTL}
     return code
 
 # Device code: a stable high-entropy secret the app generates once per device
@@ -238,6 +256,11 @@ def cleanup():
         del db["qr"][k]; changed = True
     for k in [k for k, v in db["sessions"].items() if v.get("expiresAt", 0) < t]:
         del db["sessions"][k]; changed = True
+    # Expired pending recovery codes: plaintext must not outlive its window.
+    for user in db["users"].values():
+        pending = user.get("pendingRecoveryCode")
+        if pending and pending.get("expiresAt", 0) <= t:
+            del user["pendingRecoveryCode"]; changed = True
     if changed:
         save_db()
 
@@ -291,6 +314,14 @@ PAGE = r"""<!DOCTYPE html>
   .codebox{background:#241a08;border:1px solid #8a6d1f;color:#ffe9b0;padding:14px;border-radius:12px;margin-top:14px;line-height:1.8;font-size:14px;display:none}
   .codebox .code{direction:ltr;text-align:center;font-size:24px;font-weight:800;letter-spacing:2px;color:#fff;margin:8px 0;word-break:break-all}
   .codebox .btn{margin-top:10px}
+  .summary{background:#1d2436;border:1px solid #2e3d63;color:#cfe0ff;padding:12px;border-radius:10px;font-size:14px;line-height:1.9;margin-top:14px}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{background:#0f0f16;border:1px solid #2a2a3a;border-radius:10px;padding:10px 12px}
+  .item .t{font-weight:700;font-size:15px;word-break:break-word}
+  .item .d{color:#9a9aa5;font-size:12px;line-height:1.7;direction:ltr;text-align:right;word-break:break-all}
+  .empty{color:#8b8b97;font-size:13px;line-height:1.7;padding:4px 2px}
+  details.manual{margin-top:18px;border:1px solid #2a2a3a;border-radius:12px;padding:12px 14px}
+  details.manual summary{cursor:pointer;color:#c9c9d4;font-size:15px;font-weight:700}
 </style>
 </head>
 <body>
@@ -332,21 +363,35 @@ PAGE = r"""<!DOCTYPE html>
     <button id="logoutBtn" class="btn ghost" style="width:auto;margin:0;padding:9px 16px" type="button">خروج</button></div>
     <div id="doneNote" class="qrnote" style="margin-top:14px"></div>
     <div id="codeBox" class="codebox">
-      <div id="codeBoxTitle"><b>رمز استرجاع حسابك</b> — احفظه في مكان آمن الحين، ما بيظهر مرة ثانية. به ترجع حسابك لو نسيت كلمة المرور:</div>
+      <div id="codeBoxTitle"><b>رمز استرجاع حسابك</b> — احفظه في مكان آمن الحين، ما بيظهر مرة ثانية هنا، وبيظهر لك أيضًا داخل التطبيق عند دخول جهازك. به ترجع حسابك لو نسيت كلمة المرور:</div>
       <div class="code" id="codeText"></div>
       <button id="codeCopy" class="btn ghost" type="button">نسخ الرمز</button>
       <button id="codeDone" class="btn" type="button">حفظته</button>
     </div>
-    <label>اشتراكاتي (كل اشتراك في سطر: الاسم | الرابط)</label>
-    <textarea id="playlists" placeholder="My IPTV | http://host:port/get.php?username=...&amp;password=...&amp;type=m3u_plus"></textarea>
-    <label>إضافاتي (كل إضافة في سطر: الاسم | الرابط)</label>
-    <textarea id="addons" placeholder="Addon | https://example.com/manifest.json"></textarea>
-    <p class="hint" id="counts"></p>
-    <button id="saveBtn" class="btn" type="button">حفظ ومزامنة</button>
+    <div id="syncSummary" class="summary">جارٍ تحميل بياناتك المحفوظة…</div>
+    <p class="hint">اشتراكاتك وإضافاتك وإعداداتك يرفعها التطبيق تلقائيًا من جهازك وتنحفظ في حسابك — لا حاجة لإدخالها هنا. اللي تشوفه تحت هو المحفوظ فعليًا في حسابك الآن.</p>
+    <label>اشتراكاتي المحفوظة</label>
+    <div id="sourcesList" class="list"></div>
+    <label>إضافاتي المحفوظة</label>
+    <div id="addonsList" class="list"></div>
+    <details id="manualBox" class="manual">
+      <summary>إضافة يدوية (اختياري)</summary>
+      <p class="hint">خيار إضافي فقط: اللي تضيفه هنا يُدمج مع المحفوظ ويوصل أجهزتك عند المزامنة، دون حذف أو تغيير أي اشتراك أو إضافة موجودة.</p>
+      <label>اشتراك جديد — الاسم</label>
+      <input id="manualPlaylistName" placeholder="اسم الاشتراك">
+      <label>اشتراك جديد — الرابط</label>
+      <input id="manualPlaylistUrl" dir="ltr" style="text-align:left" placeholder="http://host:port/get.php?username=...&amp;password=...&amp;type=m3u_plus">
+      <button id="addPlaylistBtn" class="btn ghost" type="button">إضافة الاشتراك</button>
+      <label>إضافة جديدة — الاسم</label>
+      <input id="manualAddonName" placeholder="اسم الإضافة">
+      <label>إضافة جديدة — رابط الإضافة</label>
+      <input id="manualAddonUrl" dir="ltr" style="text-align:left" placeholder="https://example.com/manifest.json">
+      <button id="addAddonBtn" class="btn ghost" type="button">إضافة الإضافة</button>
+    </details>
     <button id="newCodeBtn" class="btn ghost" type="button">إنشاء رمز استرجاع جديد</button>
     <p class="hint">إنشاء رمز جديد يلغي الرمز القديم. سوِّه إذا ما حفظت رمزك أو ضاع منك وأنت مسجل دخولك.</p>
     <div id="accMsg" class="msg"></div>
-    <p class="hint">اللي تحفظه هنا يوصل أجهزتك عند المزامنة، واللي تعدّله داخل التطبيق ينحفظ في حسابك تلقائيًا.</p>
+    <p class="hint">اللي تعدّله داخل التطبيق ينحفظ في حسابك تلقائيًا ويظهر هنا، واللي تضيفه يدويًا من القسم الاختياري فوق يوصل أجهزتك عند المزامنة.</p>
   </div>
 </div>
 <script>
@@ -469,24 +514,103 @@ $("submitBtn").onclick=function(){
   }).catch(function(){$("submitBtn").disabled=false;show($("authMsg"),"ما قدرنا نتصل بالخادم، تأكد من الإنترنت وحاول.",false)});
 };
 
-function itemsToText(items){
-  return (items||[]).map(function(it){
-    if(typeof it==="string") return it;
-    var keys=Object.keys(it);
-    var name=it.name||it.title||"";
-    var url=it.url||it.link||it.manifestUrl||"";
-    var simple=keys.every(function(k){return["name","title","url","link","manifestUrl"].indexOf(k)>=0});
-    if(url&&simple) return name?(name+" | "+url):url;
-    return JSON.stringify(it);
-  }).join("\n");
+// __PURE_START__
+// Pure display/merge helpers (also exercised directly by test_local.py).
+// The TV/phone client owns the rich snapshot shape: sources[] (full
+// subscriptions), addons[] (rich objects with manifestUrl/enabled/...),
+// continue[], abraSettings, coreBackupB64, ... The page only READS those.
+// A manual addition merges by appending ONE item and never rewrites,
+// reorders or drops anything already stored: manual subscriptions go to
+// playlists[] as {name,url} (the updated client merges them into sources
+// and writes a playlists mirror back), manual addons append to addons[]
+// as {name,manifestUrl,enabled:true} alongside the rich objects.
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hostOf(url){
+  try{var u=new URL(String(url||""));return u.protocol+"//"+u.host}
+  catch(e){return String(url||"")}
 }
-function textToItems(text){
-  return text.split("\n").map(function(l){return l.trim()}).filter(Boolean).map(function(l){
-    if(l.charAt(0)==="{"){try{return JSON.parse(l)}catch(e){return l}}
-    var i=l.indexOf("|");
-    if(i>0){var name=l.slice(0,i).trim(),url=l.slice(i+1).trim();if(url)return{name:name,url:url}}
-    return{name:"",url:l};
+function asArray(v){return Array.isArray(v)?v:[]}
+function sourceRows(data){
+  data=data||{};
+  var rows=[],seen={};
+  asArray(data.sources).forEach(function(it){
+    if(!it||typeof it!=="object")return;
+    var url=it.url||it.host||it.link||"";
+    if(url)seen[String(url)]=true;
+    var type=String(it.type||"").toLowerCase();
+    var typeLabel={xtream:"Xtream",m3u:"M3U",mac:"MAC",stalker:"MAC / Stalker"}[type]||it.type||"";
+    var parts=[];
+    if(typeLabel)parts.push(typeLabel);
+    if(url)parts.push(hostOf(url));
+    if(it.username)parts.push("المستخدم: "+it.username);
+    if(it.mac)parts.push("MAC: "+it.mac);
+    rows.push({name:it.name||it.title||"اشتراك",detail:parts.join(" • ")});
   });
+  // Manual subscriptions added from this page that the client has not
+  // merged into sources yet (once merged, the mirror entry matches a
+  // source url and is not shown twice).
+  asArray(data.playlists).forEach(function(it){
+    if(!it||typeof it!=="object"||!it.url||seen[String(it.url)])return;
+    rows.push({name:it.name||it.title||"اشتراك",
+               detail:"أُضيف من الموقع • "+hostOf(it.url)});
+  });
+  return rows;
+}
+function addonRows(data){
+  data=data||{};
+  return asArray(data.addons).filter(function(it){return it&&typeof it==="object"})
+    .map(function(it){
+      var url=it.manifestUrl||it.url||it.link||"";
+      return {name:it.name||it.title||hostOf(url)||"إضافة",
+              detail:url, enabled:it.enabled!==false};
+    });
+}
+function summaryCounts(data){
+  data=data||{};
+  return {sources:sourceRows(data).length, addons:addonRows(data).length,
+          continueWatching:asArray(data.continue).length};
+}
+function mergeManualPlaylist(data,name,url){
+  url=String(url||"").trim(); if(!url)return false;
+  if(!Array.isArray(data.playlists))data.playlists=[];
+  var dup=data.playlists.some(function(it){return it&&String(it.url||"")===url})||
+          asArray(data.sources).some(function(it){return it&&String(it.url||"")===url});
+  if(dup)return false;
+  data.playlists.push({name:String(name||"").trim(),url:url});
+  return true;
+}
+function mergeManualAddon(data,name,url){
+  url=String(url||"").trim(); if(!url)return false;
+  if(!Array.isArray(data.addons))data.addons=[];
+  var dup=data.addons.some(function(it){
+    return it&&String(it.manifestUrl||it.url||it.link||"")===url});
+  if(dup)return false;
+  data.addons.push({name:String(name||"").trim(),manifestUrl:url,enabled:true});
+  return true;
+}
+// __PURE_END__
+function renderRows(el,rows,emptyText){
+  if(!rows.length){el.innerHTML='<div class="empty">'+esc(emptyText)+"</div>";return}
+  el.innerHTML=rows.map(function(r){
+    var badge=(r.enabled===undefined)?"":
+      (r.enabled?" • مفعّلة":" • معطّلة");
+    return '<div class="item"><div class="t">'+esc(r.name)+esc(badge)+
+      '</div><div class="d">'+esc(r.detail)+"</div></div>";
+  }).join("");
+}
+function renderSync(updatedAt,deviceName){
+  var c=summaryCounts(syncData);
+  var dev=deviceName||(syncData&&syncData.deviceName)||"";
+  $("syncSummary").textContent=
+    "الاشتراكات: "+c.sources+" • الإضافات: "+c.addons+
+    " • «تابع المشاهدة»: "+c.continueWatching+
+    " • آخر مزامنة: "+(updatedAt||"لا مزامنة بعد")+
+    (dev?(" • الجهاز: "+dev):"");
+  renderRows($("sourcesList"),sourceRows(syncData),
+    "لا اشتراكات محفوظة بعد — أضف اشتراكك داخل التطبيق وبيظهر هنا تلقائيًا.");
+  renderRows($("addonsList"),addonRows(syncData),
+    "لا إضافات محفوظة بعد — أضف إضافاتك داخل التطبيق وبتظهر هنا تلقائيًا.");
 }
 function openAccount(identifier){
   $("authCard").classList.add("hide"); $("accountCard").classList.remove("hide");
@@ -494,27 +618,43 @@ function openAccount(identifier){
   api("/api/sync").then(function(r){
     if(r.status===401){logout();return}
     syncData=r.body.data||{}; syncVersion=r.body.version||0;
-    $("playlists").value=itemsToText(syncData.playlists);
-    $("addons").value=itemsToText(syncData.addons);
-    $("counts").textContent="«تابع المشاهدة»: "+((syncData.continue||[]).length)+
-      " • المفضلة: "+((syncData.favourites||[]).length)+
-      " • آخر مزامنة: "+(r.body.updatedAt||"—");
+    renderSync(r.body.updatedAt,r.body.deviceName);
   });
   api("/api/me").then(function(r){if(r.body.identifier)$("who").textContent=r.body.identifier});
 }
-$("saveBtn").onclick=function(){
-  if(!syncData)syncData={};
-  syncData.playlists=textToItems($("playlists").value);
-  syncData.addons=textToItems($("addons").value);
-  $("saveBtn").disabled=true;
+function manualAdd(kind){
+  var nameEl=$(kind==="playlist"?"manualPlaylistName":"manualAddonName");
+  var urlEl=$(kind==="playlist"?"manualPlaylistUrl":"manualAddonUrl");
+  var btn=$(kind==="playlist"?"addPlaylistBtn":"addAddonBtn");
+  var url=urlEl.value.trim();
+  if(!syncData){show($("accMsg"),"انتظر تحميل بياناتك المحفوظة أولًا.",false);return}
+  if(!/^https?:\/\//i.test(url)){
+    show($("accMsg"),"اكتب رابطًا صحيحًا يبدأ بـ http:// أو https://",false);return}
+  var added=(kind==="playlist"?mergeManualPlaylist:mergeManualAddon)(
+    syncData,nameEl.value,url);
+  if(!added){show($("accMsg"),"هذا الرابط محفوظ في حسابك من قبل.",false);return}
+  btn.disabled=true;
+  // Whole fetched blob goes back with only the one appended item changed;
+  // sources/addons rich objects/coreBackupB64/every other key ride along
+  // untouched. There is no save button that can empty anything.
   api("/api/sync",{method:"PUT",body:JSON.stringify({data:syncData,baseVersion:syncVersion})})
   .then(function(r){
-    $("saveBtn").disabled=false;
-    if(r.status===200){syncVersion=r.body.version;show($("accMsg"),"انحفظ وتزامن مع حسابك.",true)}
-    else if(r.status===409){show($("accMsg"),"تغيّرت بياناتك من جهاز ثاني قبل حفظك. حدّثنا الصفحة بأحدث نسخة — راجعها واحفظ مرة ثانية.",false);openAccount()}
-    else show($("accMsg"),"ما انحفظ، حاول مرة ثانية.",false);
-  }).catch(function(){$("saveBtn").disabled=false;show($("accMsg"),"ما قدرنا نتصل بالخادم.",false)});
-};
+    btn.disabled=false;
+    if(r.status===200){
+      syncVersion=r.body.version; nameEl.value=""; urlEl.value="";
+      renderSync(r.body.updatedAt);
+      show($("accMsg"),"انضاف وتزامن مع حسابك، وبيوصل أجهزتك.",true);
+    }else if(r.status===409){
+      show($("accMsg"),"تغيّرت بياناتك من جهاز ثاني قبل الإضافة، فما انضافت. حدّثنا الصفحة بأحدث نسخة — أضفها مرة ثانية.",false);
+      openAccount();
+    }else{
+      show($("accMsg"),"ما انضافت، حاول مرة ثانية.",false); openAccount();
+    }
+  }).catch(function(){btn.disabled=false;
+    show($("accMsg"),"ما قدرنا نتصل بالخادم.",false); openAccount();});
+}
+$("addPlaylistBtn").onclick=function(){manualAdd("playlist")};
+$("addAddonBtn").onclick=function(){manualAdd("addon")};
 $("newCodeBtn").onclick=function(){
   if(!confirm("إنشاء رمز استرجاع جديد يلغي رمزك القديم. متأكد؟"))return;
   $("newCodeBtn").disabled=true;
@@ -632,7 +772,11 @@ class Handler(BaseHTTPRequestHandler):
                 if not user:
                     return self.send_json(401, {"error": "unauthorized"})
                 sync = user["sync"]
+                devices = [d for d in (user.get("devices") or {}).values() if d.get("name")]
+                device_name = (max(devices, key=lambda d: d.get("lastSeenAt", 0))["name"]
+                               if devices else None)
                 self.send_json(200, {"data": sync["data"], "version": sync["version"],
+                                     "deviceName": device_name,
                                      "updatedAt": iso(sync["updatedAt"]) if sync["updatedAt"] else None})
         else:
             self.send_json(404, {"error": "not_found"})
@@ -936,12 +1080,20 @@ class Handler(BaseHTTPRequestHandler):
             if rec.get("claimed"):
                 return self.send_json(200, {"status": "approved"})
             rec["claimed"] = True
-            save_db()
             user = next((u for u in load_db()["users"].values() if u["id"] == rec["userId"]), None)
-            token = create_session(rec["userId"], rec["deviceName"] or "device")
-            self.send_json(200, {"status": "approved", "token": token,
-                                 "identifier": user["identifier"] if user else None,
-                                 "user": public_user(user)})
+            resp = {"status": "approved",
+                    "identifier": user["identifier"] if user else None,
+                    "user": public_user(user)}
+            # One-time delivery of a pending recovery code to the device, so
+            # it shows inside the app as well as on the web page. The
+            # plaintext copy is deleted here, before the save below, and is
+            # never delivered twice; an expired copy is deleted undelivered.
+            if user:
+                pending = user.pop("pendingRecoveryCode", None)
+                if pending and pending.get("expiresAt", 0) > now():
+                    resp["recoveryCode"] = pending["code"]
+            resp["token"] = create_session(rec["userId"], rec["deviceName"] or "device")
+            self.send_json(200, resp)
 
 def main():
     host = os.environ.get("HOST") or "0.0.0.0"
