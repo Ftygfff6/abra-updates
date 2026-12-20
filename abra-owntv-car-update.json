@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3.0",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.3.0/abra-owntv-car-v1.3.0.apk",
-  "sha256": "73017baa43f613b556dfd22364680a0edc9cdd78d55b93678f9c998cbfa30c1a",
-  "notes": "نسخة السيارة الأفقية بنفس تعديل الرئيسية 1.3.0: Cinemeta تحت «تابع المشاهدة» فقط وغير محفوظ في إضافاتك، حذف صفّي متابعة الأفلام/المسلسلات، و«تابع المشاهدة» يجمع كل القوائم. كود Downloader الثابت 4981575."
+  "versionCode": 5,
+  "versionName": "1.3.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-car-v1.3.2/abra-owntv-car-v1.3.2.apk",
+  "sha256": "67962d48d6560d2a1272c8f03aba53f8779d65a7c9c7e5ba843bf2c51abbfb6d",
+  "notes": "نسخة السيارة 1.3.2 بنفس مزايا الجوال: الاسم IPTV والأيقونة الجديدة، ثلاث ألوان واجهة، مزامنة ترجمة سطر بسطر محفوظة لكل حلقة/فيلم، طاقم عمل وحلقات قادمة، مفتاح TMDB، عدّاد أداء عربي، تخطي الشارة/الملخص/النهاية، وزر صوتيات مايك داخل قائمة المشغل. كود Downloader الثابت 4981575."
 }
