@@ -62,8 +62,11 @@ Register also returns `"recoveryCode":"XXXX-XXXX-XXXX-XXXX"` **once** — show i
 to the user to save; only its PBKDF2 hash is stored, login never re-shows it.
 
 ### Forgot password (recovery code)
-`POST /api/recover` `{"identifier":"…","recoveryCode":"XXXX-…","newPassword":"…"}`
-→ `200 {"ok":true,"recoveryCode":"<new code, shown once>"}`; the old code dies,
+`POST /api/recover` `{"recoveryCode":"XXXX-…","newPassword":"…"}` — no email/username
+needed, the code alone identifies the account (new codes carry a hash index;
+pre-index codes are found by verification scan, rate-limited). `identifier` is
+still accepted optionally and must match the code's account.
+→ `200 {"ok":true,"identifier":"…","user":{…},"recoveryCode":"<new code, shown once>"}`; the old code dies,
 all device sessions are signed out, account data is untouched.
 Errors: `401 invalid_recovery` (same for unknown user / wrong code),
 `400 weak_password`, `429 rate_limited` (per IP and per identifier).
