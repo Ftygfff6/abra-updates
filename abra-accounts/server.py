@@ -114,6 +114,44 @@ def set_recovery_code(user):
     user["recoveryUpdatedAt"] = now()
     return code
 
+# Device code: a stable high-entropy secret the app generates once per device
+# and keeps in its own storage. Only its hash is stored, bound to the account
+# at login / QR approval, so a bound device can identify and recover its
+# account even if the owner forgot the email and password.
+_DEVICE_CODE_RE = re.compile(r"^[A-Za-z0-9_\-]{16,128}$")
+
+def device_hash(raw):
+    code = str(raw or "").strip()
+    if not _DEVICE_CODE_RE.match(code):
+        return None
+    return token_hash("device:" + code)
+
+def bind_device(user, raw_code, device_name=""):
+    """Bind device to user (moving it from any previous account). Returns True if bound."""
+    h = device_hash(raw_code)
+    if not h:
+        return False
+    db = load_db()
+    for other in db["users"].values():
+        if other is not user:
+            (other.get("devices") or {}).pop(h, None)
+    devices = user.setdefault("devices", {})
+    rec = devices.get(h) or {"boundAt": now()}
+    rec["name"] = str(device_name or rec.get("name") or "")[:80]
+    rec["lastSeenAt"] = now()
+    devices[h] = rec
+    return True
+
+def user_for_device(raw_code):
+    h = device_hash(raw_code)
+    if not h:
+        return None, None
+    for user in load_db()["users"].values():
+        rec = (user.get("devices") or {}).get(h)
+        if rec:
+            return user, rec
+    return None, None
+
 def create_session(user_id, device_name=""):
     token = secrets.token_urlsafe(32)
     db = load_db()
@@ -164,6 +202,18 @@ def approve_qr(code, user_id):
     rec["status"] = "approved"
     rec["userId"] = user_id
     rec["approvedAt"] = now()
+    # Bind the device that showed the QR to the account it just entered.
+    if rec.get("deviceHash"):
+        user = next((u for u in db["users"].values() if u["id"] == user_id), None)
+        if user:
+            for other in db["users"].values():
+                if other is not user:
+                    (other.get("devices") or {}).pop(rec["deviceHash"], None)
+            devices = user.setdefault("devices", {})
+            drec = devices.get(rec["deviceHash"]) or {"boundAt": now()}
+            drec["name"] = rec.get("deviceName") or drec.get("name") or ""
+            drec["lastSeenAt"] = now()
+            devices[rec["deviceHash"]] = drec
     save_db()
     return True, None
 
@@ -591,6 +641,14 @@ class Handler(BaseHTTPRequestHandler):
             if err:
                 return self.send_json(*err)
             self.recovery_code()
+        elif path in ("/api/device/identify", "/api/device/recover",
+                      "/api/device/bind", "/api/device/unbind"):
+            if rate_limited("device:" + ip, 20, 300):
+                return self.send_json(429, {"error": "rate_limited"})
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            self.device(path.rsplit("/", 1)[1], body)
         elif path == "/api/qr/start":
             if rate_limited("qrstart:" + ip, 60, 300):
                 return self.send_json(429, {"error": "rate_limited"})
@@ -673,6 +731,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(401, {"error": "invalid_credentials"})
                 if not verify_password(password, user["passwordHash"]):
                     return self.send_json(401, {"error": "invalid_credentials"})
+            if body.get("deviceCode"):
+                bind_device(user, body.get("deviceCode"), body.get("deviceName") or "")
+                save_db()
             qr_approved, qr_error = approve_qr(body.get("qrCode"), user["id"])
             token = create_session(user["id"], body.get("deviceName") or "web")
             resp = {"token": token, "identifier": ident, "userId": user["id"],
@@ -719,6 +780,58 @@ class Handler(BaseHTTPRequestHandler):
             save_db()
             self.send_json(200, {"ok": True, "recoveryCode": code})
 
+    def device(self, action, body):
+        """Bound-device identify / recover / bind / unbind.
+
+        The device code is a stable secret the app keeps on that device;
+        presenting it proves "this is the registered screen", so identify
+        reveals the account email and recover resets the password.
+        """
+        raw = body.get("deviceCode")
+        h = device_hash(raw)
+        if action in ("bind", "unbind"):
+            with _lock:
+                user = user_for_token(self.bearer())
+                if not user:
+                    return self.send_json(401, {"error": "unauthorized"})
+                if not h:
+                    return self.send_json(400, {"error": "invalid_device_code"})
+                if action == "bind":
+                    bind_device(user, raw, body.get("deviceName") or "")
+                else:
+                    (user.get("devices") or {}).pop(h, None)
+                save_db()
+                return self.send_json(200, {"ok": True,
+                                            "devices": len(user.get("devices") or {})})
+        # identify / recover: no session needed, the device code is the proof
+        if h and rate_limited("device-id:" + h, 10, 900):
+            return self.send_json(429, {"error": "rate_limited"})
+        new_password = str(body.get("newPassword") or "")
+        if action == "recover" and (len(new_password) < 8 or len(new_password) > 256):
+            return self.send_json(400, {"error": "weak_password"})
+        with _lock:
+            cleanup()
+            user, rec = user_for_device(raw)
+            if not user:
+                return self.send_json(401, {"error": "unknown_device"})
+            rec["lastSeenAt"] = now()
+            if action == "identify":
+                save_db()
+                return self.send_json(200, {"identifier": user["identifier"],
+                                            "user": public_user(user),
+                                            "deviceName": rec.get("name") or ""})
+            # recover from the bound device: new password, fresh recovery
+            # code shown once, every session signed out, data untouched.
+            db = load_db()
+            user["passwordHash"] = hash_password(new_password)
+            new_code = set_recovery_code(user)
+            db["sessions"] = {k: v for k, v in db["sessions"].items()
+                              if v.get("userId") != user["id"]}
+            save_db()
+            self.send_json(200, {"ok": True, "identifier": user["identifier"],
+                                 "user": public_user(user),
+                                 "recoveryCode": new_code})
+
     def qr_start(self, body):
         code = secrets.token_urlsafe(24)
         with _lock:
@@ -726,6 +839,7 @@ class Handler(BaseHTTPRequestHandler):
             db = load_db()
             db["qr"][token_hash(code)] = {
                 "deviceName": str(body.get("deviceName") or "")[:80],
+                "deviceHash": device_hash(body.get("deviceCode")),
                 "status": "pending", "createdAt": now(),
                 "expiresAt": now() + QR_TTL, "userId": None, "claimed": False,
             }
