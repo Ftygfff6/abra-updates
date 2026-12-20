@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 30,
-  "versionName": "1.0.25",
+  "versionCode": 31,
+  "versionName": "1.0.26",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "d73cdfe81f2587d5d62aa9503fc1c55f2e7c2fa1e2b6b9d8f0e4608612e36e85",
-  "notes": "IPTV 1.0.25 beta: first sign-in uploads the whole device (playlists, addons, settings, continue watching, favourites) automatically even over an empty/default account snapshot, with last-save time and uploaded counts in Settings account; playlists mirror for the account page and website-entered playlists/addons merge back in; recovery code stored in-app with create-new button; developer support in the side rail opening its QR page; Sound and subtitles merged into Player and its settings card is now My info."
+  "sha256": "42492c3ed364f148a242fc1190591d05a060ffb91fe076f92952dafbb425087a",
+  "notes": "IPTV 1.0.26 beta: live-channel translation (TV icon in the live player only): ready Arabic subtitle first, ready English translated with the same on-device smart translation, speech recognition on-device only when no ready subtitle; translation balance delays picture and sound together 0-15s in 0.5s steps, saved."
 }
