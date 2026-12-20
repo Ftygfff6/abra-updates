@@ -70,6 +70,23 @@ Errors: `401 invalid_recovery` (same for unknown user / wrong code),
 `POST /api/recovery-code` (Bearer) mints a fresh code for a signed-in user
 (kills the previous one) — also how accounts created before recovery codes get one.
 
+### Bound device (stable device code in the app)
+The app generates one stable high-entropy `deviceCode` per device (16–128
+chars, kept in app storage; only its hash is stored server-side). It binds to
+the account when sent with `POST /api/register|login` (`deviceCode`,
+`deviceName`) or with `POST /api/qr/start` (bound on QR approval), or anytime
+via `POST /api/device/bind` (Bearer); `POST /api/device/unbind` (Bearer)
+removes it. Re-binding a device moves it from its previous account.
+- `POST /api/device/identify {"deviceCode":"…"}` →
+  `200 {"identifier":"…","user":{…},"deviceName":"…"}` — the registered
+  screen recognises its account even if the owner forgot the email.
+- `POST /api/device/recover {"deviceCode":"…","newPassword":"…"}` →
+  `200 {"ok":true,"identifier":"…","user":{…},"recoveryCode":"<new, once>"}`;
+  sessions signed out, data untouched.
+- Unknown/malformed device → `401 unknown_device`; per-IP and per-device
+  rate limits apply. Treat the device code like a password: whoever holds
+  it can recover the account, so the app must keep it in private storage.
+
 ### Sync (auto-save from inside the app, no save button)
 `GET /api/sync` (Bearer) → `{"data":{…},"version":N,"updatedAt":"…|null"}`
 `PUT /api/sync` (Bearer) `{"data":{…},"baseVersion":N}` → `{"version":N+1,"updatedAt":"…"}`
