@@ -107,10 +107,23 @@ def new_recovery_code():
 def normalize_recovery_code(raw):
     return re.sub(r"[^A-Z0-9]", "", str(raw or "").upper())
 
+def recovery_index(code):
+    """Fast lookup index for a recovery code (80-bit secret; only its hash is stored).
+
+    The PBKDF2 recoveryHash remains the verification check; this index only
+    lets /api/recover find the account from the code alone, without asking
+    for the email/username the user may have forgotten.
+    """
+    normalized = normalize_recovery_code(code)
+    if len(normalized) != 16:
+        return None
+    return hashlib.sha256(("recovery:" + normalized).encode("utf-8")).hexdigest()
+
 def set_recovery_code(user):
     """Generate a fresh recovery code for user, store only its hash, return plaintext once."""
     code = new_recovery_code()
     user["recoveryHash"] = hash_password(normalize_recovery_code(code))
+    user["recoveryIndex"] = recovery_index(code)
     user["recoveryUpdatedAt"] = now()
     return code
 
@@ -291,18 +304,21 @@ PAGE = r"""<!DOCTYPE html>
       <button id="tabLogin" class="on" type="button">تسجيل الدخول</button>
       <button id="tabRegister" type="button">حساب جديد</button>
     </div>
-    <label>الإيميل أو اسم المستخدم</label>
-    <input id="identifier" autocomplete="username" autocapitalize="none" placeholder="name@example.com">
-    <label id="passwordLabel">كلمة المرور</label>
-    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div id="identifierFields">
+      <label>الإيميل أو اسم المستخدم</label>
+      <input id="identifier" autocomplete="username" autocapitalize="none" placeholder="name@example.com">
+    </div>
     <div id="recoverFields" class="hide">
       <label>رمز الاسترجاع (اللي حفظته عند التسجيل)</label>
       <input id="recoveryCode" autocomplete="off" autocapitalize="characters" dir="ltr" style="text-align:center;letter-spacing:2px" placeholder="XXXX-XXXX-XXXX-XXXX">
+      <p class="hint">ما تحتاج إيميلك ولا اسم المستخدم — رمز الاسترجاع وحده يعرف حسابك.</p>
     </div>
+    <label id="passwordLabel">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
     <button id="submitBtn" class="btn" type="button">دخول</button>
     <button id="forgotBtn" class="link" type="button">نسيت كلمة المرور؟</button>
     <div id="authCodeBox" class="codebox">
-      <div>تم تغيير كلمة المرور. هذا <b>رمز استرجاعك الجديد</b> — احفظه الحين، ما بيظهر مرة ثانية، والرمز القديم ما عاد يشتغل:</div>
+      <div>تم تغيير كلمة المرور لحساب <b id="authCodeEmail" dir="ltr"></b>. هذا <b>رمز استرجاعك الجديد</b> — احفظه الحين، ما بيظهر مرة ثانية، والرمز القديم ما عاد يشتغل:</div>
       <div class="code" id="authCodeText"></div>
       <button id="authCodeCopy" class="btn ghost" type="button">نسخ الرمز</button>
       <button id="authCodeDone" class="btn" type="button">حفظته، سجّل دخولي</button>
@@ -357,6 +373,7 @@ function setMode(m){
   $("password").autocomplete = m==="login" ? "current-password" : "new-password";
   $("passwordLabel").textContent = m==="recover" ? "كلمة المرور الجديدة" : "كلمة المرور";
   $("recoverFields").className = m==="recover" ? "" : "hide";
+  $("identifierFields").className = m==="recover" ? "hide" : "";
   $("forgotBtn").textContent = m==="recover" ? "رجوع لتسجيل الدخول" : "نسيت كلمة المرور؟";
 }
 $("tabLogin").onclick=function(){setMode("login")};
@@ -395,25 +412,26 @@ if(qrCode){
 
 $("submitBtn").onclick=function(){
   var identifier=$("identifier").value.trim(), password=$("password").value;
-  if(!identifier||!password){show($("authMsg"),"اكتب الإيميل أو اسم المستخدم وكلمة المرور.",false);return}
-  if(mode!=="login"&&password.length<8){show($("authMsg"),"كلمة المرور 8 أحرف على الأقل.",false);return}
   if(mode==="recover"){
     var rc=$("recoveryCode").value.trim();
     if(!rc){show($("authMsg"),"اكتب رمز الاسترجاع اللي حفظته عند التسجيل.",false);return}
+    if(password.length<8){show($("authMsg"),"كلمة المرور الجديدة 8 أحرف على الأقل.",false);return}
     $("submitBtn").disabled=true;
     api("/api/recover",{method:"POST",
-      body:JSON.stringify({identifier:identifier,recoveryCode:rc,newPassword:password})})
+      body:JSON.stringify({recoveryCode:rc,newPassword:password})})
     .then(function(r){
       $("submitBtn").disabled=false;
       if(r.status===200&&r.body.recoveryCode){
         $("authCodeText").textContent=r.body.recoveryCode;
+        $("authCodeEmail").textContent=r.body.identifier||"";
+        if(r.body.identifier)$("identifier").value=r.body.identifier;
         $("authCodeBox").style.display="block";
         $("recoveryCode").value="";
         show($("authMsg"),"تم تغيير كلمة المرور.",true);
       }else{
         var e=r.body.error||"";
         show($("authMsg"),
-          e==="invalid_recovery"?"الإيميل أو رمز الاسترجاع غير صحيح.":
+          e==="invalid_recovery"?"رمز الاسترجاع غير صحيح.":
           e==="weak_password"?"كلمة المرور الجديدة 8 أحرف على الأقل.":
           e==="rate_limited"?"محاولات كثيرة، انتظر قليلًا وحاول مرة ثانية.":
           "صار خطأ، حاول مرة ثانية.",false);
@@ -421,6 +439,8 @@ $("submitBtn").onclick=function(){
     }).catch(function(){$("submitBtn").disabled=false;show($("authMsg"),"ما قدرنا نتصل بالخادم، تأكد من الإنترنت وحاول.",false)});
     return;
   }
+  if(!identifier||!password){show($("authMsg"),"اكتب الإيميل أو اسم المستخدم وكلمة المرور.",false);return}
+  if(mode!=="login"&&password.length<8){show($("authMsg"),"كلمة المرور 8 أحرف على الأقل.",false);return}
   $("submitBtn").disabled=true;
   api(mode==="login"?"/api/login":"/api/register",{method:"POST",
     body:JSON.stringify({identifier:identifier,password:password,qrCode:qrCode||undefined,deviceName:"المتصفح"})})
@@ -745,6 +765,11 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(201 if is_register else 200, resp)
 
     def recover(self, body):
+        # The recovery code alone identifies the account: someone who forgot
+        # the email/username (and the password) only needs the code they
+        # saved at registration plus a new password. `identifier` is still
+        # accepted optionally for compatibility with older clients; when it
+        # is sent it must match the account the code belongs to.
         ident = normalize_identifier(body.get("identifier"))
         code = normalize_recovery_code(body.get("recoveryCode"))
         new_password = str(body.get("newPassword") or "")
@@ -752,15 +777,39 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json(400, {"error": "weak_password"})
         if ident and rate_limited("recover-id:" + ident, 10, 900):
             return self.send_json(429, {"error": "rate_limited"})
+        idx = recovery_index(code)
+        if idx and rate_limited("recover-code:" + idx, 10, 900):
+            return self.send_json(429, {"error": "rate_limited"})
         with _lock:
             cleanup()
             db = load_db()
-            user = db["users"].get(ident) if ident else None
-            stored = (user or {}).get("recoveryHash")
-            if not user or not stored or not code:
+            user = None
+            verified = False
+            if code and idx:
+                # New codes carry a hash index: direct lookup, then the
+                # PBKDF2 hash verifies the code before anything changes.
+                for candidate in db["users"].values():
+                    if candidate.get("recoveryIndex") == idx:
+                        user = candidate
+                        break
+                if user is None:
+                    # Codes issued before the index existed: verify against
+                    # each legacy account (rate limits above bound this).
+                    for candidate in db["users"].values():
+                        if candidate.get("recoveryIndex"):
+                            continue
+                        stored = candidate.get("recoveryHash")
+                        if stored and verify_password(code, stored):
+                            user = candidate
+                            verified = True
+                            break
+            if user is None:
                 verify_password(code or "x", _DUMMY_HASH)  # equalise timing
                 return self.send_json(401, {"error": "invalid_recovery"})
-            if not verify_password(code, stored):
+            if ident and ident != user.get("identifier"):
+                return self.send_json(401, {"error": "invalid_recovery"})
+            stored = user.get("recoveryHash")
+            if not verified and (not stored or not verify_password(code, stored)):
                 return self.send_json(401, {"error": "invalid_recovery"})
             user["passwordHash"] = hash_password(new_password)
             new_code = set_recovery_code(user)  # old code dies here
@@ -768,7 +817,9 @@ class Handler(BaseHTTPRequestHandler):
             db["sessions"] = {k: v for k, v in db["sessions"].items()
                               if v.get("userId") != user["id"]}
             save_db()
-            self.send_json(200, {"ok": True, "recoveryCode": new_code})
+            self.send_json(200, {"ok": True, "identifier": user["identifier"],
+                                 "user": public_user(user),
+                                 "recoveryCode": new_code})
 
     def recovery_code(self):
         """Signed-in user (incl. accounts made before recovery codes) mints a fresh code."""
