@@ -1,7 +1,1 @@
-{
-  "versionCode": 24,
-  "versionName": "1.0.19",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "a0955639dd96046ebd26f28bb8fb39014d772cb4745e000717a1e68c521535ab",
-  "notes": "بيتا للتجربة: حذف الشريط العلوي من الرئيسية، والعمل الكبير بالعريض فوق مع تابع المشاهدة تحته. الترجمة المحفوظة تتحمّل فورًا وكلمة التحميل تختفي نهائيًا عند الاكتمال، والأسطر القريبة تتحضّر أولًا. عدّاد الأداء صار عربيًا مع عشرة أشكال للتجربة من الإعدادات، تختار واحدًا يبقى الرسمي."
-}
+{"versionCode": 25, "versionName": "1.0.20", "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk", "sha256": "bb65689975ee5b0044eb8a875b9eb0d3183994cc801018e93a5ccba3b956e2b0", "notes": "بيتا فيصل: الاسم IPTV والأيقونة الجديدة، ٣ ألوان واجهة تجريبية من الإعدادات ← هذا الجهاز ← لون الواجهة، مزامنة الترجمة سطر بسطر جنب علامة الصوت، طاقم العمل وصفحة الممثل، الحلقات القادمة بتاريخ نزولها، وعرض التفاصيل."}
