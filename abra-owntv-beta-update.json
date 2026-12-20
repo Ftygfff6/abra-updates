@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 28,
-  "versionName": "1.0.23",
+  "versionCode": 29,
+  "versionName": "1.0.24",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "d8c112ca0275ad1d02f89b5b4935d13cec54e4c317958307ec033f521017d325",
-  "notes": "IPTV 1.0.23 beta: QR account login (option 2 screen), automatic save without a button, existing data uploads on first sign-in, stable device code in Settings > Account."
+  "sha256": "a590e136779fae0baab251039a3840b24d2965e034b8c2a2838ecece30243e2b",
+  "notes": "IPTV 1.0.24 beta: on-device-only smart translation (no external services) with parallel speed-up, developer support QR at the foot of Home, all match broadcasters at once highest quality first with no country/quality choice, work page on the work backdrop with no addon buttons or back button, focusable details, last-channel pill and top clock/date removed, perf counter at the top with date above worst frame and 12-hour clock."
 }
