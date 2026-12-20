@@ -1,0 +1,813 @@
+#!/usr/bin/env python3
+"""
+Abra IPTV accounts + QR login + sync server.
+Python 3 standard library only - no dependencies.
+
+Env:
+  HOST             bind address            (default 0.0.0.0)
+  PORT             single port             (default 8080)
+  PORTS            comma list, overrides PORT (e.g. "8080,3000,80")
+  SERVER_PORT      Altare primary port, used if PORT/PORTS unset
+  DATA_FILE        JSON database path      (default ./data.json next to this file)
+  PUBLIC_BASE_URL  e.g. https://abra-qr.go.tryaltare.ai  (for qrUrl; else from Host header)
+  QR_TTL_SECONDS   QR code lifetime        (default 300)
+"""
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs, quote
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(BASE_DIR, "data.json")
+PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or "").rstrip("/")
+QR_TTL = int(os.environ.get("QR_TTL_SECONDS") or "300")
+SESSION_TTL = 90 * 24 * 3600
+PBKDF2_ITERATIONS = 600_000
+MAX_BODY = 2_500_000          # 2.5 MB hard cap on non-sync request bodies
+MAX_SYNC_BODY = 18_000_000    # 18 MB hard cap on the PUT /api/sync request body
+MAX_SYNC_DATA = 17_000_000    # ~16 MB sync snapshot accepted (client trims above 12 MB)
+
+DEFAULT_DATA = {"playlists": [], "addons": [], "settings": {}, "continue": [], "favourites": []}
+IDENT_RE = re.compile(r"^[a-z0-9._%+\-]{3,64}(@[a-z0-9.\-]+\.[a-z]{2,})?$")
+
+_lock = threading.RLock()
+_db = None
+
+# ---------------------------------------------------------------- storage
+def load_db():
+    global _db
+    if _db is not None:
+        return _db
+    try:
+        with open(DATA_FILE, "r", encoding="utf-8") as f:
+            _db = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        _db = {"users": {}, "sessions": {}, "qr": {}}
+    for k in ("users", "sessions", "qr"):
+        _db.setdefault(k, {})
+    return _db
+
+def save_db():
+    db = load_db()
+    tmp = DATA_FILE + ".tmp"
+    os.makedirs(os.path.dirname(os.path.abspath(DATA_FILE)), exist_ok=True)
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(db, f, ensure_ascii=False)
+        f.flush()
+        os.fsync(f.fileno())
+    try:
+        os.chmod(tmp, 0o600)
+    except OSError:
+        pass
+    os.replace(tmp, DATA_FILE)
+
+def now():
+    return int(time.time())
+
+def iso(ts):
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ts))
+
+# ---------------------------------------------------------------- passwords / tokens
+def hash_password(password):
+    salt = secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, PBKDF2_ITERATIONS)
+    return "pbkdf2-sha256$%d$%s$%s" % (PBKDF2_ITERATIONS, salt.hex(), dk.hex())
+
+def verify_password(password, stored):
+    try:
+        algo, iters, salt_hex, dk_hex = stored.split("$")
+        if algo != "pbkdf2-sha256":
+            return False
+        dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"),
+                                  bytes.fromhex(salt_hex), int(iters))
+        return hmac.compare_digest(dk.hex(), dk_hex)
+    except Exception:
+        return False
+
+# A dummy hash so unknown-user logins take the same time as wrong-password ones.
+_DUMMY_HASH = hash_password(secrets.token_hex(16))
+
+def token_hash(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+# Recovery code: shown to the user exactly once, stored only as a PBKDF2 hash.
+# 16 chars from a 32-char unambiguous alphabet (no 0/O/1/I) = 80 bits.
+_RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+def new_recovery_code():
+    raw = "".join(secrets.choice(_RECOVERY_ALPHABET) for _ in range(16))
+    return "-".join(raw[i:i + 4] for i in range(0, 16, 4))
+
+def normalize_recovery_code(raw):
+    return re.sub(r"[^A-Z0-9]", "", str(raw or "").upper())
+
+def set_recovery_code(user):
+    """Generate a fresh recovery code for user, store only its hash, return plaintext once."""
+    code = new_recovery_code()
+    user["recoveryHash"] = hash_password(normalize_recovery_code(code))
+    user["recoveryUpdatedAt"] = now()
+    return code
+
+def create_session(user_id, device_name=""):
+    token = secrets.token_urlsafe(32)
+    db = load_db()
+    db["sessions"][token_hash(token)] = {
+        "userId": user_id, "deviceName": str(device_name or "")[:80],
+        "createdAt": now(), "expiresAt": now() + SESSION_TTL,
+    }
+    save_db()
+    return token
+
+def user_for_token(token):
+    if not token:
+        return None
+    db = load_db()
+    sess = db["sessions"].get(token_hash(token))
+    if not sess or sess.get("expiresAt", 0) < now():
+        return None
+    for user in db["users"].values():
+        if user["id"] == sess["userId"]:
+            return user
+    return None
+
+def normalize_identifier(raw):
+    ident = str(raw or "").strip().lower()
+    if not IDENT_RE.match(ident):
+        return None
+    return ident
+
+def public_user(user):
+    """Shape the TV/phone client expects: user:{email,name} (both non-empty)."""
+    ident = (user or {}).get("identifier") or ""
+    return {"email": ident, "name": ident.split("@")[0]}
+
+def approve_qr(code, user_id):
+    """Returns (approved: bool, error: str|None)."""
+    if not code:
+        return False, None
+    db = load_db()
+    rec = db["qr"].get(token_hash(str(code)))
+    if not rec:
+        return False, "invalid_code"
+    if rec["expiresAt"] <= now():
+        rec["status"] = "expired"
+        save_db()
+        return False, "expired_code"
+    if rec["status"] == "approved":
+        return False, "already_approved"
+    rec["status"] = "approved"
+    rec["userId"] = user_id
+    rec["approvedAt"] = now()
+    save_db()
+    return True, None
+
+def cleanup():
+    db = load_db()
+    t = now()
+    changed = False
+    for k in [k for k, v in db["qr"].items() if v.get("expiresAt", 0) < t - 3600]:
+        del db["qr"][k]; changed = True
+    for k in [k for k, v in db["sessions"].items() if v.get("expiresAt", 0) < t]:
+        del db["sessions"][k]; changed = True
+    if changed:
+        save_db()
+
+# ---------------------------------------------------------------- rate limiting
+_rate = {}
+_rate_lock = threading.Lock()
+
+def rate_limited(key, limit, window):
+    t = time.time()
+    with _rate_lock:
+        hits = [x for x in _rate.get(key, []) if t - x < window]
+        if len(hits) >= limit:
+            _rate[key] = hits
+            return True
+        hits.append(t)
+        _rate[key] = hits
+        return False
+
+# ---------------------------------------------------------------- web page (Arabic RTL, mobile)
+PAGE = r"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حساب IPTV</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#0b0b10;color:#f2f2f5}
+  .wrap{max-width:520px;margin:0 auto;padding:20px 16px 48px}
+  .logo{text-align:center;margin:18px 0 6px;font-size:30px;font-weight:800;letter-spacing:.5px}
+  .logo span{color:#e50914}
+  .sub{text-align:center;color:#9a9aa5;margin:0 0 20px;font-size:14px}
+  .card{background:#16161e;border:1px solid #262633;border-radius:16px;padding:18px}
+  .tabs{display:flex;gap:8px;margin-bottom:16px}
+  .tabs button{flex:1;padding:11px;border-radius:10px;border:1px solid #333344;background:#1d1d28;color:#cfcfd8;font-size:16px;cursor:pointer}
+  .tabs button.on{background:#e50914;border-color:#e50914;color:#fff;font-weight:700}
+  label{display:block;margin:12px 0 6px;font-size:14px;color:#c9c9d4}
+  input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #333344;background:#0f0f16;color:#fff;font-size:16px}
+  textarea{min-height:110px;direction:ltr;text-align:left;font-size:13px;line-height:1.5}
+  .btn{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:#e50914;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+  .btn.ghost{background:#262633}
+  .msg{margin-top:14px;padding:12px;border-radius:10px;font-size:14px;display:none;line-height:1.6}
+  .msg.err{display:block;background:#3a1216;color:#ffb3b8}
+  .msg.ok{display:block;background:#12351c;color:#a9e8bb}
+  .qrnote{background:#1d2436;border:1px solid #2e3d63;color:#cfe0ff;padding:12px;border-radius:10px;font-size:14px;line-height:1.7;margin-bottom:14px;display:none}
+  .hint{color:#8b8b97;font-size:12px;line-height:1.7;margin-top:6px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .who{font-weight:700;direction:ltr}
+  .hide{display:none}
+  .link{background:none;border:0;color:#ff8a91;font-size:14px;cursor:pointer;padding:10px 0 0;text-decoration:underline}
+  .codebox{background:#241a08;border:1px solid #8a6d1f;color:#ffe9b0;padding:14px;border-radius:12px;margin-top:14px;line-height:1.8;font-size:14px;display:none}
+  .codebox .code{direction:ltr;text-align:center;font-size:24px;font-weight:800;letter-spacing:2px;color:#fff;margin:8px 0;word-break:break-all}
+  .codebox .btn{margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">IPTV<span>.</span></div>
+  <p class="sub">حسابك واحد على كل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك تنحفظ وتتزامن تلقائيًا</p>
+
+  <div id="authCard" class="card">
+    <div id="qrNote" class="qrnote"></div>
+    <div class="tabs">
+      <button id="tabLogin" class="on" type="button">تسجيل الدخول</button>
+      <button id="tabRegister" type="button">حساب جديد</button>
+    </div>
+    <label>الإيميل أو اسم المستخدم</label>
+    <input id="identifier" autocomplete="username" autocapitalize="none" placeholder="name@example.com">
+    <label id="passwordLabel">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div id="recoverFields" class="hide">
+      <label>رمز الاسترجاع (اللي حفظته عند التسجيل)</label>
+      <input id="recoveryCode" autocomplete="off" autocapitalize="characters" dir="ltr" style="text-align:center;letter-spacing:2px" placeholder="XXXX-XXXX-XXXX-XXXX">
+    </div>
+    <button id="submitBtn" class="btn" type="button">دخول</button>
+    <button id="forgotBtn" class="link" type="button">نسيت كلمة المرور؟</button>
+    <div id="authCodeBox" class="codebox">
+      <div>تم تغيير كلمة المرور. هذا <b>رمز استرجاعك الجديد</b> — احفظه الحين، ما بيظهر مرة ثانية، والرمز القديم ما عاد يشتغل:</div>
+      <div class="code" id="authCodeText"></div>
+      <button id="authCodeCopy" class="btn ghost" type="button">نسخ الرمز</button>
+      <button id="authCodeDone" class="btn" type="button">حفظته، سجّل دخولي</button>
+    </div>
+    <div id="authMsg" class="msg"></div>
+    <p class="hint">إذا مسحت رمز QR من التلفزيون أو الجوال، سجّل دخولك هنا ويدخل جهازك حسابك مباشرة دون كتابة بالريموت.</p>
+  </div>
+
+  <div id="accountCard" class="card hide">
+    <div class="row"><div>الحساب: <span class="who" id="who"></span></div>
+    <button id="logoutBtn" class="btn ghost" style="width:auto;margin:0;padding:9px 16px" type="button">خروج</button></div>
+    <div id="doneNote" class="qrnote" style="margin-top:14px"></div>
+    <div id="codeBox" class="codebox">
+      <div id="codeBoxTitle"><b>رمز استرجاع حسابك</b> — احفظه في مكان آمن الحين، ما بيظهر مرة ثانية. به ترجع حسابك لو نسيت كلمة المرور:</div>
+      <div class="code" id="codeText"></div>
+      <button id="codeCopy" class="btn ghost" type="button">نسخ الرمز</button>
+      <button id="codeDone" class="btn" type="button">حفظته</button>
+    </div>
+    <label>اشتراكاتي (كل اشتراك في سطر: الاسم | الرابط)</label>
+    <textarea id="playlists" placeholder="My IPTV | http://host:port/get.php?username=...&amp;password=...&amp;type=m3u_plus"></textarea>
+    <label>إضافاتي (كل إضافة في سطر: الاسم | الرابط)</label>
+    <textarea id="addons" placeholder="Addon | https://example.com/manifest.json"></textarea>
+    <p class="hint" id="counts"></p>
+    <button id="saveBtn" class="btn" type="button">حفظ ومزامنة</button>
+    <button id="newCodeBtn" class="btn ghost" type="button">إنشاء رمز استرجاع جديد</button>
+    <p class="hint">إنشاء رمز جديد يلغي الرمز القديم. سوِّه إذا ما حفظت رمزك أو ضاع منك وأنت مسجل دخولك.</p>
+    <div id="accMsg" class="msg"></div>
+    <p class="hint">اللي تحفظه هنا يوصل أجهزتك عند المزامنة، واللي تعدّله داخل التطبيق ينحفظ في حسابك تلقائيًا.</p>
+  </div>
+</div>
+<script>
+var mode = "login";
+var params = new URLSearchParams(location.search);
+var qrCode = params.get("code") || "";
+var token = localStorage.getItem("abra_token") || "";
+var syncData = null, syncVersion = 0;
+function $(id){return document.getElementById(id)}
+function show(el,text,ok){el.textContent=text;el.className="msg "+(ok?"ok":"err")}
+function api(path,opts){
+  opts = opts || {}; opts.headers = opts.headers || {};
+  opts.headers["Content-Type"] = "application/json";
+  if(token) opts.headers["Authorization"] = "Bearer " + token;
+  return fetch(path,opts).then(function(r){
+    return r.json().catch(function(){return{}}).then(function(j){return{status:r.status,body:j}});
+  });
+}
+function setMode(m){
+  mode=m;
+  $("tabLogin").className = m==="login" ? "on" : "";
+  $("tabRegister").className = m==="register" ? "on" : "";
+  $("submitBtn").textContent = m==="login" ? "دخول" : m==="register" ? "إنشاء الحساب" : "تغيير كلمة المرور";
+  $("password").autocomplete = m==="login" ? "current-password" : "new-password";
+  $("passwordLabel").textContent = m==="recover" ? "كلمة المرور الجديدة" : "كلمة المرور";
+  $("recoverFields").className = m==="recover" ? "" : "hide";
+  $("forgotBtn").textContent = m==="recover" ? "رجوع لتسجيل الدخول" : "نسيت كلمة المرور؟";
+}
+$("tabLogin").onclick=function(){setMode("login")};
+$("tabRegister").onclick=function(){setMode("register")};
+$("forgotBtn").onclick=function(){setMode(mode==="recover"?"login":"recover")};
+function copyText(t,btn){
+  function done(){btn.textContent="اننسخ ✓";setTimeout(function(){btn.textContent="نسخ الرمز"},2000)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){})}
+}
+function showRecoveryCode(code){
+  if(!code)return;
+  $("codeText").textContent=code; $("codeBox").style.display="block";
+  $("codeBox").scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("codeCopy").onclick=function(){copyText($("codeText").textContent,this)};
+$("codeDone").onclick=function(){$("codeBox").style.display="none";$("codeText").textContent=""};
+$("authCodeCopy").onclick=function(){copyText($("authCodeText").textContent,this)};
+$("authCodeDone").onclick=function(){
+  $("authCodeBox").style.display="none";$("authCodeText").textContent="";
+  setMode("login");$("password").value="";
+  show($("authMsg"),"الحين سجّل دخولك بكلمة المرور الجديدة.",true);
+};
+
+if(qrCode){
+  api("/api/qr/info?code="+encodeURIComponent(qrCode)).then(function(r){
+    var n=$("qrNote"); n.style.display="block";
+    if(r.body.status==="pending"){
+      n.textContent="أنت تربط جهازًا بحسابك"+(r.body.deviceName?(" ("+r.body.deviceName+")"):"")+". سجّل دخولك أو أنشئ حسابًا، ويدخل الجهاز مباشرة.";
+    }else if(r.body.status==="expired"){
+      n.textContent="انتهت صلاحية رمز QR هذا. ارجع لجهازك واعرض رمزًا جديدًا ثم امسحه.";
+    }else{
+      n.textContent="هذا الرمز مستخدم أو غير صالح. اعرض رمزًا جديدًا من جهازك.";
+    }
+  });
+}
+
+$("submitBtn").onclick=function(){
+  var identifier=$("identifier").value.trim(), password=$("password").value;
+  if(!identifier||!password){show($("authMsg"),"اكتب الإيميل أو اسم المستخدم وكلمة المرور.",false);return}
+  if(mode!=="login"&&password.length<8){show($("authMsg"),"كلمة المرور 8 أحرف على الأقل.",false);return}
+  if(mode==="recover"){
+    var rc=$("recoveryCode").value.trim();
+    if(!rc){show($("authMsg"),"اكتب رمز الاسترجاع اللي حفظته عند التسجيل.",false);return}
+    $("submitBtn").disabled=true;
+    api("/api/recover",{method:"POST",
+      body:JSON.stringify({identifier:identifier,recoveryCode:rc,newPassword:password})})
+    .then(function(r){
+      $("submitBtn").disabled=false;
+      if(r.status===200&&r.body.recoveryCode){
+        $("authCodeText").textContent=r.body.recoveryCode;
+        $("authCodeBox").style.display="block";
+        $("recoveryCode").value="";
+        show($("authMsg"),"تم تغيير كلمة المرور.",true);
+      }else{
+        var e=r.body.error||"";
+        show($("authMsg"),
+          e==="invalid_recovery"?"الإيميل أو رمز الاسترجاع غير صحيح.":
+          e==="weak_password"?"كلمة المرور الجديدة 8 أحرف على الأقل.":
+          e==="rate_limited"?"محاولات كثيرة، انتظر قليلًا وحاول مرة ثانية.":
+          "صار خطأ، حاول مرة ثانية.",false);
+      }
+    }).catch(function(){$("submitBtn").disabled=false;show($("authMsg"),"ما قدرنا نتصل بالخادم، تأكد من الإنترنت وحاول.",false)});
+    return;
+  }
+  $("submitBtn").disabled=true;
+  api(mode==="login"?"/api/login":"/api/register",{method:"POST",
+    body:JSON.stringify({identifier:identifier,password:password,qrCode:qrCode||undefined,deviceName:"المتصفح"})})
+  .then(function(r){
+    $("submitBtn").disabled=false;
+    if(r.status>=200&&r.status<300&&r.body.token){
+      token=r.body.token; localStorage.setItem("abra_token",token);
+      if(qrCode){
+        if(r.body.qrApproved){$("doneNote").style.display="block";
+          $("doneNote").textContent="تم! جهازك دخل حسابك الآن. تقدر ترجع للتلفزيون.";}
+        else{$("doneNote").style.display="block";
+          $("doneNote").textContent="سجّلت دخولك، لكن رمز QR انتهى أو استُخدم. اعرض رمزًا جديدًا من الجهاز وامسحه مرة ثانية.";}
+      }
+      openAccount(r.body.identifier);
+      if(r.body.recoveryCode)showRecoveryCode(r.body.recoveryCode);
+    }else{
+      var e=r.body.error||"";
+      show($("authMsg"),
+        e==="invalid_credentials"?"الإيميل أو كلمة المرور غير صحيحة.":
+        e==="identifier_taken"?"هذا الإيميل أو الاسم مسجل من قبل — سجّل دخولك.":
+        e==="invalid_identifier"?"اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف وأرقام ونقطة وشرطة).":
+        e==="weak_password"?"كلمة المرور 8 أحرف على الأقل.":
+        e==="rate_limited"?"محاولات كثيرة، انتظر قليلًا وحاول مرة ثانية.":
+        "صار خطأ، حاول مرة ثانية.",false);
+    }
+  }).catch(function(){$("submitBtn").disabled=false;show($("authMsg"),"ما قدرنا نتصل بالخادم، تأكد من الإنترنت وحاول.",false)});
+};
+
+function itemsToText(items){
+  return (items||[]).map(function(it){
+    if(typeof it==="string") return it;
+    var keys=Object.keys(it);
+    var name=it.name||it.title||"";
+    var url=it.url||it.link||it.manifestUrl||"";
+    var simple=keys.every(function(k){return["name","title","url","link","manifestUrl"].indexOf(k)>=0});
+    if(url&&simple) return name?(name+" | "+url):url;
+    return JSON.stringify(it);
+  }).join("\n");
+}
+function textToItems(text){
+  return text.split("\n").map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+    if(l.charAt(0)==="{"){try{return JSON.parse(l)}catch(e){return l}}
+    var i=l.indexOf("|");
+    if(i>0){var name=l.slice(0,i).trim(),url=l.slice(i+1).trim();if(url)return{name:name,url:url}}
+    return{name:"",url:l};
+  });
+}
+function openAccount(identifier){
+  $("authCard").classList.add("hide"); $("accountCard").classList.remove("hide");
+  if(identifier)$("who").textContent=identifier;
+  api("/api/sync").then(function(r){
+    if(r.status===401){logout();return}
+    syncData=r.body.data||{}; syncVersion=r.body.version||0;
+    $("playlists").value=itemsToText(syncData.playlists);
+    $("addons").value=itemsToText(syncData.addons);
+    $("counts").textContent="«تابع المشاهدة»: "+((syncData.continue||[]).length)+
+      " • المفضلة: "+((syncData.favourites||[]).length)+
+      " • آخر مزامنة: "+(r.body.updatedAt||"—");
+  });
+  api("/api/me").then(function(r){if(r.body.identifier)$("who").textContent=r.body.identifier});
+}
+$("saveBtn").onclick=function(){
+  if(!syncData)syncData={};
+  syncData.playlists=textToItems($("playlists").value);
+  syncData.addons=textToItems($("addons").value);
+  $("saveBtn").disabled=true;
+  api("/api/sync",{method:"PUT",body:JSON.stringify({data:syncData,baseVersion:syncVersion})})
+  .then(function(r){
+    $("saveBtn").disabled=false;
+    if(r.status===200){syncVersion=r.body.version;show($("accMsg"),"انحفظ وتزامن مع حسابك.",true)}
+    else if(r.status===409){show($("accMsg"),"تغيّرت بياناتك من جهاز ثاني قبل حفظك. حدّثنا الصفحة بأحدث نسخة — راجعها واحفظ مرة ثانية.",false);openAccount()}
+    else show($("accMsg"),"ما انحفظ، حاول مرة ثانية.",false);
+  }).catch(function(){$("saveBtn").disabled=false;show($("accMsg"),"ما قدرنا نتصل بالخادم.",false)});
+};
+$("newCodeBtn").onclick=function(){
+  if(!confirm("إنشاء رمز استرجاع جديد يلغي رمزك القديم. متأكد؟"))return;
+  $("newCodeBtn").disabled=true;
+  api("/api/recovery-code",{method:"POST",body:"{}"}).then(function(r){
+    $("newCodeBtn").disabled=false;
+    if(r.status===200&&r.body.recoveryCode)showRecoveryCode(r.body.recoveryCode);
+    else if(r.status===401)logout();
+    else show($("accMsg"),"ما قدرنا ننشئ الرمز، حاول مرة ثانية.",false);
+  }).catch(function(){$("newCodeBtn").disabled=false;show($("accMsg"),"ما قدرنا نتصل بالخادم.",false)});
+};
+function logout(){token="";localStorage.removeItem("abra_token");
+  $("accountCard").classList.add("hide");$("authCard").classList.remove("hide")}
+$("logoutBtn").onclick=function(){api("/api/logout",{method:"POST",body:"{}"});logout()};
+if(token&&!qrCode)openAccount();
+</script>
+</body>
+</html>
+"""
+
+# ---------------------------------------------------------------- HTTP handler
+class Handler(BaseHTTPRequestHandler):
+    server_version = "AbraAccounts/1.0"
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):
+        pass  # keep logs clean; never log codes/tokens/passwords
+
+    # -- helpers
+    def client_ip(self):
+        fwd = self.headers.get("X-Forwarded-For", "")
+        if fwd:
+            return fwd.split(",")[0].strip()
+        return self.client_address[0]
+
+    def send_json(self, status, obj):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self._headers("application/json; charset=utf-8", len(body))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _headers(self, ctype, length):
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(length))
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Security-Policy",
+                         "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+                         "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'")
+        if self.headers.get("X-Forwarded-Proto", "").lower() == "https":
+            self.send_header("Strict-Transport-Security", "max-age=31536000")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, PUT, OPTIONS")
+
+    def read_json(self, max_body=MAX_BODY):
+        length = int(self.headers.get("Content-Length") or 0)
+        if length > max_body:
+            return None, (413, {"error": "too_large"})
+        raw = self.rfile.read(length) if length else b""
+        if not raw:
+            return {}, None
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except Exception:
+            return None, (400, {"error": "invalid_json"})
+        if not isinstance(data, dict):
+            return None, (400, {"error": "invalid_json"})
+        return data, None
+
+    def bearer(self):
+        auth = self.headers.get("Authorization", "")
+        return auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+
+    def base_url(self):
+        if PUBLIC_BASE_URL:
+            return PUBLIC_BASE_URL
+        host = self.headers.get("X-Forwarded-Host") or self.headers.get("Host") or "localhost"
+        proto = self.headers.get("X-Forwarded-Proto") or "http"
+        return "%s://%s" % (proto, host)
+
+    # -- routing
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._headers("text/plain", 0)
+        self.end_headers()
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        path, qs = parsed.path, parse_qs(parsed.query)
+        if path in ("/", "/index.html"):
+            body = PAGE.encode("utf-8")
+            self.send_response(200)
+            self._headers("text/html; charset=utf-8", len(body))
+            self.end_headers()
+            self.wfile.write(body)
+        elif path in ("/healthz", "/api/health"):
+            self.send_json(200, {"ok": True, "service": "abra-accounts", "time": iso(now())})
+        elif path == "/api/qr/status":
+            self.qr_status((qs.get("code") or [""])[0])
+        elif path == "/api/qr/info":
+            self.qr_info((qs.get("code") or [""])[0])
+        elif path == "/api/me":
+            with _lock:
+                user = user_for_token(self.bearer())
+            if not user:
+                return self.send_json(401, {"error": "unauthorized"})
+            self.send_json(200, {"identifier": user["identifier"], "userId": user["id"],
+                                 "user": public_user(user)})
+        elif path == "/api/sync":
+            with _lock:
+                user = user_for_token(self.bearer())
+                if not user:
+                    return self.send_json(401, {"error": "unauthorized"})
+                sync = user["sync"]
+                self.send_json(200, {"data": sync["data"], "version": sync["version"],
+                                     "updatedAt": iso(sync["updatedAt"]) if sync["updatedAt"] else None})
+        else:
+            self.send_json(404, {"error": "not_found"})
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        ip = self.client_ip()
+        if path in ("/api/register", "/api/login"):
+            if rate_limited("auth:" + ip, 30, 300):
+                return self.send_json(429, {"error": "rate_limited"})
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            self.auth(path == "/api/register", body)
+        elif path == "/api/recover":
+            if rate_limited("recover:" + ip, 10, 300):
+                return self.send_json(429, {"error": "rate_limited"})
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            self.recover(body)
+        elif path == "/api/recovery-code":
+            if rate_limited("recovery-code:" + ip, 20, 300):
+                return self.send_json(429, {"error": "rate_limited"})
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            self.recovery_code()
+        elif path == "/api/qr/start":
+            if rate_limited("qrstart:" + ip, 60, 300):
+                return self.send_json(429, {"error": "rate_limited"})
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            self.qr_start(body)
+        elif path == "/api/logout":
+            body, err = self.read_json()
+            if err:
+                return self.send_json(*err)
+            with _lock:
+                db = load_db()
+                db["sessions"].pop(token_hash(self.bearer()), None)
+                save_db()
+            self.send_json(200, {"ok": True})
+        else:
+            self.send_json(404, {"error": "not_found"})
+
+    def do_PUT(self):
+        path = urlparse(self.path).path
+        if path != "/api/sync":
+            return self.send_json(404, {"error": "not_found"})
+        if rate_limited("sync:" + self.client_ip(), 600, 300):
+            return self.send_json(429, {"error": "rate_limited"})
+        body, err = self.read_json(MAX_SYNC_BODY)
+        if err:
+            return self.send_json(*err)
+        data = body.get("data")
+        base_version = body.get("baseVersion")
+        if not isinstance(data, dict) or not isinstance(base_version, int):
+            return self.send_json(400, {"error": "invalid_sync_payload"})
+        if len(json.dumps(data, ensure_ascii=False).encode("utf-8")) > MAX_SYNC_DATA:
+            return self.send_json(413, {"error": "too_large"})
+        with _lock:
+            user = user_for_token(self.bearer())
+            if not user:
+                return self.send_json(401, {"error": "unauthorized"})
+            sync = user["sync"]
+            if base_version != sync["version"]:
+                return self.send_json(409, {"error": "version_conflict",
+                                            "version": sync["version"],
+                                            "updatedAt": iso(sync["updatedAt"]) if sync["updatedAt"] else None})
+            sync["data"] = data
+            sync["version"] += 1
+            sync["updatedAt"] = now()
+            save_db()
+            self.send_json(200, {"version": sync["version"], "updatedAt": iso(sync["updatedAt"])})
+
+    # -- endpoints
+    def auth(self, is_register, body):
+        ident = normalize_identifier(body.get("identifier"))
+        password = str(body.get("password") or "")
+        if not ident:
+            return self.send_json(400, {"error": "invalid_identifier"})
+        if len(password) < 8 or len(password) > 256:
+            return self.send_json(400, {"error": "weak_password"})
+        with _lock:
+            cleanup()
+            db = load_db()
+            user = db["users"].get(ident)
+            recovery_code = None
+            if is_register:
+                if user:
+                    return self.send_json(409, {"error": "identifier_taken"})
+                user = {
+                    "id": secrets.token_hex(16),
+                    "identifier": ident,
+                    "passwordHash": hash_password(password),
+                    "createdAt": now(),
+                    "sync": {"data": json.loads(json.dumps(DEFAULT_DATA)),
+                             "version": 0, "updatedAt": 0},
+                }
+                recovery_code = set_recovery_code(user)
+                db["users"][ident] = user
+                save_db()
+            else:
+                if not user:
+                    verify_password(password, _DUMMY_HASH)  # equalise timing
+                    return self.send_json(401, {"error": "invalid_credentials"})
+                if not verify_password(password, user["passwordHash"]):
+                    return self.send_json(401, {"error": "invalid_credentials"})
+            qr_approved, qr_error = approve_qr(body.get("qrCode"), user["id"])
+            token = create_session(user["id"], body.get("deviceName") or "web")
+            resp = {"token": token, "identifier": ident, "userId": user["id"],
+                    "user": public_user(user), "qrApproved": qr_approved}
+            if qr_error:
+                resp["qrError"] = qr_error
+            if recovery_code:
+                resp["recoveryCode"] = recovery_code  # shown once; only its hash is stored
+            self.send_json(201 if is_register else 200, resp)
+
+    def recover(self, body):
+        ident = normalize_identifier(body.get("identifier"))
+        code = normalize_recovery_code(body.get("recoveryCode"))
+        new_password = str(body.get("newPassword") or "")
+        if len(new_password) < 8 or len(new_password) > 256:
+            return self.send_json(400, {"error": "weak_password"})
+        if ident and rate_limited("recover-id:" + ident, 10, 900):
+            return self.send_json(429, {"error": "rate_limited"})
+        with _lock:
+            cleanup()
+            db = load_db()
+            user = db["users"].get(ident) if ident else None
+            stored = (user or {}).get("recoveryHash")
+            if not user or not stored or not code:
+                verify_password(code or "x", _DUMMY_HASH)  # equalise timing
+                return self.send_json(401, {"error": "invalid_recovery"})
+            if not verify_password(code, stored):
+                return self.send_json(401, {"error": "invalid_recovery"})
+            user["passwordHash"] = hash_password(new_password)
+            new_code = set_recovery_code(user)  # old code dies here
+            # A password reset signs every device out.
+            db["sessions"] = {k: v for k, v in db["sessions"].items()
+                              if v.get("userId") != user["id"]}
+            save_db()
+            self.send_json(200, {"ok": True, "recoveryCode": new_code})
+
+    def recovery_code(self):
+        """Signed-in user (incl. accounts made before recovery codes) mints a fresh code."""
+        with _lock:
+            user = user_for_token(self.bearer())
+            if not user:
+                return self.send_json(401, {"error": "unauthorized"})
+            code = set_recovery_code(user)
+            save_db()
+            self.send_json(200, {"ok": True, "recoveryCode": code})
+
+    def qr_start(self, body):
+        code = secrets.token_urlsafe(24)
+        with _lock:
+            cleanup()
+            db = load_db()
+            db["qr"][token_hash(code)] = {
+                "deviceName": str(body.get("deviceName") or "")[:80],
+                "status": "pending", "createdAt": now(),
+                "expiresAt": now() + QR_TTL, "userId": None, "claimed": False,
+            }
+            save_db()
+        self.send_json(201, {
+            "code": code,
+            "qrUrl": "%s/?code=%s" % (self.base_url(), quote(code)),
+            "expiresIn": QR_TTL,
+        })
+
+    def _qr_record(self, code):
+        if not code:
+            return None
+        return load_db()["qr"].get(token_hash(str(code)))
+
+    def qr_info(self, code):
+        with _lock:
+            rec = self._qr_record(code)
+            if not rec:
+                return self.send_json(404, {"status": "invalid"})
+            if rec["expiresAt"] <= now() and rec["status"] == "pending":
+                return self.send_json(200, {"status": "expired", "deviceName": rec["deviceName"]})
+            self.send_json(200, {"status": rec["status"], "deviceName": rec["deviceName"],
+                                 "expiresIn": max(0, rec["expiresAt"] - now())})
+
+    def qr_status(self, code):
+        if rate_limited("qrstatus:" + self.client_ip(), 600, 300):
+            return self.send_json(429, {"error": "rate_limited"})
+        with _lock:
+            rec = self._qr_record(code)
+            if not rec:
+                return self.send_json(404, {"status": "invalid"})
+            if rec["status"] == "pending" and rec["expiresAt"] <= now():
+                rec["status"] = "expired"
+                save_db()
+                return self.send_json(200, {"status": "expired"})
+            if rec["status"] == "expired":
+                return self.send_json(200, {"status": "expired"})
+            if rec["status"] == "pending":
+                return self.send_json(200, {"status": "pending",
+                                            "expiresIn": max(0, rec["expiresAt"] - now())})
+            # approved: mint the device token exactly once
+            if rec.get("claimed"):
+                return self.send_json(200, {"status": "approved"})
+            rec["claimed"] = True
+            save_db()
+            user = next((u for u in load_db()["users"].values() if u["id"] == rec["userId"]), None)
+            token = create_session(rec["userId"], rec["deviceName"] or "device")
+            self.send_json(200, {"status": "approved", "token": token,
+                                 "identifier": user["identifier"] if user else None,
+                                 "user": public_user(user)})
+
+def main():
+    host = os.environ.get("HOST") or "0.0.0.0"
+    ports_env = os.environ.get("PORTS") or os.environ.get("PORT") or os.environ.get("SERVER_PORT") or "8080"
+    ports = []
+    for p in str(ports_env).split(","):
+        p = p.strip()
+        if p.isdigit() and 1 <= int(p) <= 65535 and int(p) not in ports:
+            ports.append(int(p))
+    if not ports:
+        ports = [8080]
+    with _lock:
+        load_db()
+        save_db()
+    servers = []
+    for port in ports:
+        try:
+            srv = ThreadingHTTPServer((host, port), Handler)
+        except OSError as e:
+            print("abra-accounts: could not bind %s:%d (%s), skipping" % (host, port, e), flush=True)
+            continue
+        servers.append(srv)
+        print("abra-accounts listening on http://%s:%d" % (host, port), flush=True)
+    if not servers:
+        raise SystemExit("abra-accounts: no port could be bound")
+    for srv in servers[1:]:
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        servers[0].serve_forever()
+    except KeyboardInterrupt:
+        pass
+
+if __name__ == "__main__":
+    main()
