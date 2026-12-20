@@ -1,0 +1,204 @@
+#!/bin/bash
+# Abra IPTV accounts/QR server - one-paste installer for the Altare console (abra-qr sandbox).
+# Paste this WHOLE file into the console terminal and press Enter. No passwords are asked.
+# Altare sandboxes have no systemd: the server runs under nohup with an auto-restart loop.
+# After a sandbox restart/reinstall, run once:  bash /root/abra-accounts/start.sh
+set -u
+DIR="/root/abra-accounts"
+[ -w /root ] || DIR="$HOME/abra-accounts"
+mkdir -p "$DIR"
+echo "== Abra accounts server: installing into $DIR"
+
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "python3 not found, installing..."
+  (apt-get update && apt-get install -y python3) || (apk add --no-cache python3) || { echo "ERROR: could not install python3"; exit 1; }
+fi
+python3 --version
+
+# --- write server.py (gzip+base64 embedded, stdlib only, no dependencies) ---
+python3 - "$DIR/server.py" <<'PYEOF'
+import base64, gzip, sys
+blob = """
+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
+"""
+open(sys.argv[1], "wb").write(gzip.decompress(base64.b64decode(blob)))
+print("server.py written")
+PYEOF
+
+# --- write start.sh (also used after any sandbox restart) ---
+cat > "$DIR/start.sh" <<'STARTEOF'
+#!/bin/bash
+DIR="$(cd "$(dirname "$0")" && pwd)"
+# stop previous instance if any
+[ -f "$DIR/server.pid" ] && kill "$(cat "$DIR/server.pid")" 2>/dev/null
+pkill -f "$DIR/server.py" 2>/dev/null
+sleep 1
+export PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://abra-qr.go.tryaltare.ai}"
+export DATA_FILE="$DIR/data.json"
+# Ports: Altare's allocated port if the console gave one (SERVER_PORT/PORT),
+# plus common web ports so an HTTPS name pointing at any of them works.
+PORTS="${ABRA_PORTS:-8080,3000,8000,5000,80}"
+[ -n "${SERVER_PORT:-}" ] && PORTS="$SERVER_PORT,$PORTS"
+[ -n "${PORT:-}" ] && [ "${PORT:-}" != "8080" ] && PORTS="$PORT,$PORTS"
+export PORTS
+# auto-restart loop (no systemd in Altare sandboxes)
+nohup bash -c 'while true; do python3 "'"$DIR"'/server.py"; echo "abra-accounts exited, restarting in 2s"; sleep 2; done' >> "$DIR/server.log" 2>&1 &
+echo $! > "$DIR/server.pid"
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 1
+  if python3 -c "import urllib.request,sys; print(urllib.request.urlopen('http://127.0.0.1:8080/healthz',timeout=3).read().decode())" 2>/dev/null; then
+    echo "ABRA_QR_READY ports=$PORTS dir=$DIR"
+    echo "Local health OK. Public link: https://abra-qr.go.tryaltare.ai"
+    echo "If that link does not open: in Altare console open abra-qr -> Network -> add a port,"
+    echo "add an HTTPS name for that port, then run:  ABRA_PORTS=<that-port> bash $DIR/start.sh"
+    exit 0
+  fi
+done
+echo "ERROR: server did not answer on 127.0.0.1:8080 - last log lines:"
+tail -20 "$DIR/server.log"
+exit 1
+STARTEOF
+chmod +x "$DIR/start.sh"
+
+# --- systemd unit if this machine actually has systemd (Altare sandbox: it does not) ---
+if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
+  cat > /etc/systemd/system/abra-accounts.service <<UNITEOF
+[Unit]
+Description=Abra IPTV accounts/QR server
+After=network.target
+[Service]
+ExecStart=/bin/bash $DIR/start.sh
+Restart=always
+[Install]
+WantedBy=multi-user.target
+UNITEOF
+  systemctl daemon-reload && systemctl enable abra-accounts >/dev/null 2>&1 || true
+  echo "systemd unit installed (abra-accounts)"
+fi
+
+echo "== port-related environment seen by the installer:"
+env | grep -iE '^(PORT|SERVER_PORT|ALTARE)' || echo "(none - using common ports 8080,3000,8000,5000,80)"
+bash "$DIR/start.sh"
