@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 37,
-  "versionName": "1.0.32",
+  "versionCode": 38,
+  "versionName": "1.0.33",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "35b95882741014ac67918504ae9225853bf2bf9511b5daa3a390d81b691bc034",
-  "notes": "IPTV 1.0.32 beta (same version as public): no Home flash back from episodes and episodes Back goes straight Home, Cinemeta category in Movies and Series, trailer in the big Home preview box, small two-line performance counter, developer support in the left rail only."
+  "sha256": "b737e1c6146d2f9065abf318a1cc87ecfa9eb845ca2b75449f1470615f83a288",
+  "notes": "IPTV 1.0.33 beta: Series/Movies right panel follows focus at once (no black empty panel), Cinemeta grid has a right preview/details panel in the same page, trending rows come from the Cinemeta catalogue, hero trailer starts immediately clean without overlay texts, larger two-line performance counter."
 }
