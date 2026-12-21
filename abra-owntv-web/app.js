@@ -973,10 +973,10 @@ attachStream = function (el, url, isMini) {
   if (/\.m3u8(\?|$)/i.test(url) && !nativeHls && window.Hls && Hls.isSupported()) {
     const h = new Hls({ maxBufferLength: 30 });
     if (isMini) miniHls = h; else hls = h;
-    h.loadSource(url); h.attachMedia(el);
+    h.loadSource(window.abra.proxyUrl ? window.abra.proxyUrl(url) : url); h.attachMedia(el);
     return h;
   }
-  el.src = url;
+  el.src = window.abra.proxyUrl ? window.abra.proxyUrl(url) : url;
   return null;
 };
 // No FFmpeg in a browser: say so plainly instead of looping.
