@@ -25,7 +25,8 @@ import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs, quote
+from urllib.parse import urlparse, parse_qs, quote, urljoin, unquote
+import base64, ipaddress, socket, ssl, urllib.request, urllib.error
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.environ.get("DATA_FILE") or os.path.join(BASE_DIR, "data.json")
@@ -674,6 +675,61 @@ if(token&&!qrCode)openAccount();
 </html>
 """
 
+
+# ---------------------------------------------------------------- http proxy
+# Faisal's order: accept ANY public http/https link the signed-in user adds
+# (playlist/stream/audio/subtitle), no allowlist. Only internal-network
+# targets are blocked. Access needs a short-lived signed token minted for a
+# signed-in account, so this is not an open public proxy.
+PROXY_TTL = 6 * 3600
+PROXY_MAX_TEXT = 20_000_000
+PROXY_MAX_STREAM = 300_000_000
+
+def _proxy_secret():
+    db = load_db()
+    if not db.get("proxySecret"):
+        db["proxySecret"] = secrets.token_hex(32); save_db()
+    return db["proxySecret"].encode()
+
+def mint_proxy_token(user_id):
+    exp = now() + PROXY_TTL
+    msg = "%d.%s" % (exp, user_id)
+    sig = hmac.new(_proxy_secret(), msg.encode(), hashlib.sha256).hexdigest()[:40]
+    return msg + "." + sig, exp
+
+def valid_proxy_token(tok):
+    try:
+        exp, user_id, sig = tok.split(".", 2)
+        if int(exp) < now(): return False
+        want = hmac.new(_proxy_secret(), ("%s.%s" % (exp, user_id)).encode(),
+                        hashlib.sha256).hexdigest()[:40]
+        return hmac.compare_digest(sig, want)
+    except Exception:
+        return False
+
+def public_url_ok(url):
+    """Any public http/https URL; block loopback/private/link-local/reserved."""
+    try:
+        u = urlparse(url)
+        if u.scheme not in ("http", "https") or not u.hostname: return False
+        host = u.hostname.lower()
+        if host in ("localhost",) or host.endswith((".local", ".internal", ".lan")):
+            return False
+        infos = socket.getaddrinfo(host, u.port or (443 if u.scheme == "https" else 80),
+                                   proto=socket.IPPROTO_TCP)
+        if not infos: return False
+        for info in infos:
+            ip = ipaddress.ip_address(info[4][0])
+            if (ip.is_private or ip.is_loopback or ip.is_link_local or
+                ip.is_multicast or ip.is_reserved or ip.is_unspecified):
+                return False
+        return True
+    except Exception:
+        return False
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k): return None
+
 # ---------------------------------------------------------------- HTTP handler
 class Handler(BaseHTTPRequestHandler):
     server_version = "AbraAccounts/1.0"
@@ -747,7 +803,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path, qs = parsed.path, parse_qs(parsed.query)
-        if path == "/app" or path.startswith("/app/"):
+        if path == "/proxy":
+            self.proxy(qs)
+        elif path == "/app" or path.startswith("/app/"):
             self.serve_web_app(path)
         elif path in ("/", "/index.html"):
             body = PAGE.encode("utf-8")
@@ -878,6 +936,14 @@ class Handler(BaseHTTPRequestHandler):
             if err:
                 return self.send_json(*err)
             self.qr_start(body)
+        elif path == "/api/proxy-token":
+            body, err = self.read_json()
+            if err: return self.send_json(*err)
+            with _lock:
+                user = user_for_token(self.bearer())
+                if not user: return self.send_json(401, {"error": "unauthorized"})
+                tok, exp = mint_proxy_token(user["id"])
+            self.send_json(200, {"token": tok, "expiresAt": exp})
         elif path == "/api/logout":
             body, err = self.read_json()
             if err:
@@ -919,6 +985,83 @@ class Handler(BaseHTTPRequestHandler):
             sync["updatedAt"] = now()
             save_db()
             self.send_json(200, {"version": sync["version"], "updatedAt": iso(sync["updatedAt"])})
+
+
+    def proxy(self, qs):
+        url = (qs.get("u") or [""])[0]
+        tok = (qs.get("t") or [""])[0]
+        if not valid_proxy_token(tok):
+            return self.send_json(401, {"error": "proxy_unauthorized"})
+        if rate_limited("proxy:" + tok.split(".")[1][:16], 3000, 300):
+            return self.send_json(429, {"error": "rate_limited"})
+        opener = urllib.request.build_opener(_NoRedirect)
+        for _hop in range(6):
+            if not public_url_ok(url):
+                return self.send_json(403, {"error": "blocked_target"})
+            headers = {"User-Agent": self.headers.get("User-Agent") or "Mozilla/5.0",
+                       "Accept": "*/*"}
+            if self.headers.get("Range"): headers["Range"] = self.headers["Range"]
+            req = urllib.request.Request(url, headers=headers)
+            try:
+                resp = opener.open(req, timeout=25)
+            except urllib.error.HTTPError as e:
+                if e.code in (301, 302, 303, 307, 308) and e.headers.get("Location"):
+                    url = urljoin(url, e.headers["Location"]); continue
+                resp = e
+            except Exception:
+                return self.send_json(502, {"error": "upstream_unreachable"})
+            break
+        else:
+            return self.send_json(502, {"error": "too_many_redirects"})
+        ctype = resp.headers.get("Content-Type") or "application/octet-stream"
+        is_playlist = ("mpegurl" in ctype or urlparse(url).path.lower().endswith((".m3u8", ".m3u")))
+        try:
+            if is_playlist or resp.status != 200:
+                body = resp.read(PROXY_MAX_TEXT + 1)
+                if len(body) > PROXY_MAX_TEXT:
+                    return self.send_json(413, {"error": "too_large"})
+                if is_playlist and body.lstrip().startswith(b"#EXTM3U"):
+                    text = body.decode("utf-8", "replace")
+                    out = []
+                    for line in text.splitlines():
+                        st = line.strip()
+                        if st and not st.startswith("#"):
+                            absu = urljoin(url, st)
+                            line = self.base_url() + "/proxy?t=%s&u=%s" % (quote(tok, safe=""), quote(absu, safe=""))
+                        elif 'URI="' in line:
+                            def _rw(m):
+                                return 'URI="' + self.base_url() + '/proxy?t=%s&u=%s"' % (quote(tok, safe=""),
+                                        quote(urljoin(url, m.group(1)), safe=""))
+                            line = re.sub(r'URI="([^"]+)"', _rw, line)
+                        out.append(line)
+                    body = ("\n".join(out) + "\n").encode()
+                    ctype = "application/vnd.apple.mpegurl"
+                self.send_response(resp.status)
+                self._headers(ctype, len(body))
+                self.end_headers(); self.wfile.write(body); return
+            # stream (segments/audio/video/subtitles): chunked pass-through
+            length = resp.headers.get("Content-Length")
+            self.send_response(resp.status)
+            self.send_header("Content-Type", ctype)
+            if length and int(length) <= PROXY_MAX_STREAM:
+                self.send_header("Content-Length", length)
+            if resp.headers.get("Content-Range"):
+                self.send_header("Content-Range", resp.headers["Content-Range"])
+            self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            sent = 0
+            while sent <= PROXY_MAX_STREAM:
+                chunk = resp.read(262144)
+                if not chunk: break
+                sent += len(chunk); self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        finally:
+            try: resp.close()
+            except Exception: pass
 
     # -- endpoints
     def auth(self, is_register, body):
