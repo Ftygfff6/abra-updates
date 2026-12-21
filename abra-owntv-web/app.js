@@ -127,7 +127,7 @@ function recordContinue(url, title, work) {
   const prev = continueWatching.find(x => x.key === key);
   const entry = {
     key, title, type: isWork ? work.type : 'channel', id: isWork ? work.id : '',
-    url: isWork ? '' : url,
+    url: url || (prev && prev.url) || '',
     poster: isWork ? (work.poster || lastPoster || (prev && prev.poster) || '') : ((prev && prev.poster) || ''),
     position: (prev && prev.position) || 0, duration: (prev && prev.duration) || 0, at: Date.now()
   };
@@ -156,7 +156,8 @@ function continueHtml() {
 function bindContinue(root) {
   root.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => {
     const e = continueWatching.find(x => x.key === b.dataset.cont); if (!e) return;
-    if (e.type === 'movie' || e.type === 'series') showStreams(e.type, e.id, e.title);
+    if ((e.type === 'movie' || e.type === 'series') && e.url) play(e.url, e.title, {type:e.type,id:e.id,poster:e.poster});
+    else if (e.type === 'movie' || e.type === 'series') showStreams(e.type, e.id, e.title);
     else if (e.url) play(e.url, e.title, null);
   });
   root.querySelectorAll('[data-cont-del]').forEach(b => b.onclick = () => {
@@ -241,7 +242,7 @@ async function catalogRows(el, typeFilter) {
 }
 
 function viewHome() {
-  content.innerHTML = `<div class="hero"><div class="kicker">أبرا OwnTV</div><h2>الرئيسية</h2>
+  content.innerHTML = `<div class="hero"><div class="kicker">IPTV</div><h2>الرئيسية</h2>
     <p class="empty">نفس الشاشة: قوائمك وإضافاتك والترجمة الذكية على الجهاز دون حد يومي، وكل الصوتيات.</p>
     <div class="chips"><button class="chip" onclick="show('live')">البث التلفزيوني المباشر (${playlists.length} قائمة)</button>
     <button class="chip" onclick="show('addons')">إضافات المحتوى (${addons.filter(a => a.enabled).length} مفعّلة)</button>
