@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 38,
-  "versionName": "1.0.33",
+  "versionCode": 39,
+  "versionName": "1.0.34",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "b737e1c6146d2f9065abf318a1cc87ecfa9eb845ca2b75449f1470615f83a288",
-  "notes": "IPTV 1.0.33 beta: Series/Movies right panel follows focus at once (no black empty panel), Cinemeta grid has a right preview/details panel in the same page, trending rows come from the Cinemeta catalogue, hero trailer starts immediately clean without overlay texts, larger two-line performance counter."
+  "sha256": "7434f25b576ddfeeed5e63852e02e12ca85304c06dad929bc86b3a271efe151b",
+  "notes": "IPTV 1.0.34 beta: subscription Now Trending removed from Home entirely (hero and rows are Cinemeta only, no library-loading banner, no Home-settings toggle); freeze/stop auto-restart protection stopped entirely - no frozen watchdog rebuild/reconnect and no commentary guard auto-resume, a stopped picture stays stopped until you press, and an explicit pause holds until a second press while commentary keeps playing. Rest of 1.0.33 unchanged."
 }
