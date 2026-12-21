@@ -12,12 +12,12 @@ import pathlib
 d = pathlib.Path(__file__).parent
 html = (d / "index.template.html").read_text()
 css = (d / "styles.css").read_text()
-html = html.replace('<link rel="stylesheet" href="./styles.css?v=1.1.3">',
+html = html.replace('<link rel="stylesheet" href="./styles.css?v=1.1.4">',
                     "<style>\n" + css + "\n</style>")
 for name in ("shim", "app", "account"):
     js = (d / (name + ".js")).read_text()
     assert "</script" not in js
-    html = html.replace('<script src="./%s.js?v=1.1.3"></script>' % name,
+    html = html.replace('<script src="./%s.js?v=1.1.4"></script>' % name,
                         "<script>\n" + js + "\n</script>")
 assert "./styles.css" not in html and "./app.js" not in html
 (d / "index.html").write_text(html)
