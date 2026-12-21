@@ -1,6 +1,6 @@
 'use strict';
-const CACHE = 'abra-owntv-web-v1.0.1';
-const ASSETS = ['./index.html', './styles.css', './app.js', './shim.js', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'iptv-web-v1.1.0';
+const ASSETS = ['./index.html', './styles.css', './app.js', './account.js', './shim.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
