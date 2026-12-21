@@ -55,7 +55,7 @@
   window.abra = {
     fetchText: async u => (await fetchChecked(u)).text(),
     fetchJson: async u => (await fetchChecked(u)).json(),
-    version: async () => '1.1.0 ويب',
+    version: async () => '1.1.1 ويب',
     openExternal: async u => { window.open(u, '_blank'); },
     pickFile: filters => pick((filters?.[0]?.extensions || []).map(e => '.' + e).join(',') || '*/*', false),
     pickMedia: () => pick('video/*,audio/*,.mkv,.ts,.m3u8', true),
@@ -82,6 +82,6 @@
   };
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.1.1').catch(() => {}));
   }
 })();
