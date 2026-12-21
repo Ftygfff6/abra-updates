@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 34,
-  "versionName": "1.0.29",
+  "versionCode": 35,
+  "versionName": "1.0.30",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "16a96c415e60f82d0d974bbfb1f92d0d648917ac0196ce9f38d4c2931e3523b3",
-  "notes": "IPTV 1.0.29 beta: continue watching resumes the saved source directly; live translation fixed (decoded PCM guaranteed, model validated and re-extracted if broken) and fully isolated from films/series; smart subtitle auto-balance up to a minute with multi-window confidence; AI statistics page with real counters."
+  "sha256": "5ba865c1023f708c1c32d89b8d4432869804fd571b3b932cc1f2baebc104b0fb",
+  "notes": "IPTV 1.0.30 beta: frozen channel auto-restarts on a fresh decoder and surface (no green blocks after zapping), mini picture actually shows the second channel, commentary fully isolated so the picture never stops, live translation hardened (decoded PCM guaranteed, clean PCM ungated, longer wait, recogniser refresh, microphone alternate)."
 }
