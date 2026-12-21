@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 36,
-  "versionName": "1.0.31",
+  "versionCode": 37,
+  "versionName": "1.0.32",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "fec74771d66cc19be30c30c8996fa6664a9d4706909d1c53c915fedfd0cee8df",
-  "notes": "IPTV 1.0.31 beta: account mandatory (no guest entry), sign-out at the end of the left rail with Yes/No confirmation returning to QR, loading gate until account sync completes and IPTV playlists load on entry, full sync repair (subscriptions/addons/settings/continue/favourites/saved audios/five slots) with server read-back save confirmation."
+  "sha256": "35b95882741014ac67918504ae9225853bf2bf9511b5daa3a390d81b691bc034",
+  "notes": "IPTV 1.0.32 beta (same version as public): no Home flash back from episodes and episodes Back goes straight Home, Cinemeta category in Movies and Series, trailer in the big Home preview box, small two-line performance counter, developer support in the left rail only."
 }
