@@ -4,7 +4,7 @@
 
 # IPTV — TV App (Android TV)
 
-**أحدث إصدار / Latest version: 1.0.22**
+**أحدث إصدار / Latest version: 1.0.32**
 
 ## التثبيت / Installation
 
@@ -13,7 +13,7 @@
 1. افتح تطبيق **Downloader** على الشاشة.
 2. اكتب الكود: **3479244**
 3. نزّل التطبيق وثبّته. إذا طلبت الشاشة السماح بالتثبيت من Downloader فعّل السماح ثم أكمل.
-4. افتح التطبيق وأدخل قائمتك بنفسك (Xtream أو M3U). لا توجد قنوات أو قوائم جاهزة داخل التطبيق.
+4. افتح التطبيق وامسح QR بجوالك وسجّل/ادخل بحسابك، ثم أدخل قائمتك بنفسك (Xtream أو M3U). لا توجد قنوات أو قوائم جاهزة داخل التطبيق.
 5. التحديثات بعد ذلك من داخل التطبيق نفسه، والكود **3479244** ثابت وينزّل أحدث إصدار دائمًا.
 
 ### English
@@ -21,28 +21,30 @@
 1. Open the **Downloader** app on your TV.
 2. Enter the code: **3479244**
 3. Download and install the app. If the TV asks to allow installs from Downloader, allow it and continue.
-4. Open the app and add your own playlist (Xtream or M3U). No channels or playlists are built in.
+4. Open the app, scan the QR with your phone and register/sign in, then add your own playlist (Xtream or M3U). No channels or playlists are built in.
 5. Future updates come from inside the app, and code **3479244** is fixed and always downloads the latest version.
 
 ---
 
-## الجديد في 1.0.22 / What's new in 1.0.22
+## الجديد في 1.0.32 / What's new in 1.0.32
 
 ### بالعربية
 
-- الاسم **IPTV** والأيقونة الجديدة (أسهم لليمين، الأخير أحمر) في كل مكان.
-- إصلاح قناة التحديث: التحديث يصل من داخل التطبيق بزر واحد.
-- صفحة العمل على خلفية سوداء صافية: المواسم والحلقات فوق، تحتها طاقم العمل بصور دائرية وشخصياتهم من TMDB، ثم «عرض التفاصيل» مع جهة الإنتاج/المنصة بشعارها على مستطيل أبيض.
-- لوحة «مزامنة الترجمة سطر بسطر» صغيرة أعلى الشاشة: تأخير يسار/تقديم يمين بنصف ثانية حتى ±١٠ ثوانٍ، «الترجمة كاملة» وتصفير، والإزاحة محفوظة لكل حلقة بعينها وترجع عند إعادة فتحها.
-- حلقات قادمة بتاريخ نزولها، وعدّاد أداء لا يتداخل مع الساعة.
+- حساب واحد لكل أجهزتك: الدخول بمسح QR وتسجيل/دخول بالإيميل، وكل شيء (القوائم، الإضافات، الإعدادات، تابع المشاهدة، صوتياتي المحفوظة، قنواتي الخمس) ينحفظ وينتقل بين أجهزتك تلقائيًا. تسجيل الخروج آخر القائمة اليسار.
+- الرجوع من الحلقة للحلقات مباشرة دون وميض الرئيسية، والرجوع من الحلقات للرئيسية على طول.
+- خيار **Cinemeta** في تصنيفات الأفلام والمسلسلات تحت سجل المشاهدة: محتوى الإضافات أفلامًا فقط أو مسلسلات فقط.
+- إعلان العمل يشتغل في المربع الكبير فوق عند الوقوف على عمل شائع في الرئيسية (إن توفر إعلانه).
+- عدّاد أداء مستطيل صغير بسطرين، و«دعم المطوّر» في القائمة اليسار فقط.
+- ترجمة بث مباشر، موازنة ترجمة تلقائية، إحصائيات الذكاء، وكل مزايا الإصدارات السابقة.
 
 ### English
 
-- Renamed **IPTV** with the new icon everywhere.
-- Update channel fixed: updates arrive from inside the app with one button.
-- Work page on pure black: seasons and episodes first, then the cast with circular TMDB photos and characters, then details with the production company/platform logo on a white rectangle.
-- Small subtitle-sync panel at the top: delay left / advance right in half-second steps up to ±10s, full subtitle list and reset; the offset is saved per exact episode and returns on reopen.
-- Upcoming episodes with release dates; performance counter clear of the clock.
+- One account for all your devices: QR sign-in with email, and everything (playlists, addons, settings, continue watching, saved audios, My Five Channels) saves and syncs automatically. Sign-out is last in the left rail.
+- Back from an episode lands on episodes with no Home flash; Back from episodes goes straight Home.
+- **Cinemeta** category in Movies and Series under History: addon content, movies only or series only.
+- A title's trailer plays in the big preview box when you rest on a popular title on Home (when a trailer is available).
+- Small two-line performance counter rectangle; developer support lives in the left rail only.
+- Live-channel translation, automatic subtitle balancing, AI statistics, and all previous features.
 
 ---
 
@@ -81,4 +83,4 @@
 ## روابط / Links
 
 - كود Downloader / Downloader code: **3479244**
-- أحدث إصدار / Latest release: https://github.com/Ftygfff6/abra-updates/releases/tag/abra-owntv-v1.0.22
+- أحدث إصدار / Latest release: https://github.com/Ftygfff6/abra-updates/releases/tag/abra-owntv-v1.0.32
