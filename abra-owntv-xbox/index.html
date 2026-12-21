@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPTV — Xbox</title>
+<meta name="theme-color" content="#05080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IPTV">
+<link rel="manifest" href="./manifest.webmanifest?v=1.0.0-xbox">
+<link rel="apple-touch-icon" href="./icon.svg?v=1.0.0-xbox">
+<link rel="icon" href="./icon.svg?v=1.0.0-xbox">
+<style>
+/* Abra OwnTV PC 1.0.2 — same Stage look as the TV app: dark page #05080a, glass
+   #121a1e, text #f1f5f3, muted #a7b3ae, teal accent, floating left rail capsule
+   that widens to 280px with names, LTR so arrows/mouse match the TV direction. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#05080a;color:#f1f5f3;font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 16px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.12)}
+button:focus-visible,.row:focus-visible,.card:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid #e50914;outline-offset:2px}
+button.primary{background:#e50914;color:#fff;border-color:#e50914;font-weight:700}
+input{font:inherit;color:#f1f5f3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;width:100%}
+.hidden{display:none!important}
+#app{display:flex;height:100vh}
+#rail{position:fixed;left:24px;top:50%;transform:translateY(-50%);z-index:30;width:84px;max-height:94vh;overflow:hidden;
+  display:flex;flex-direction:column;gap:4px;padding:14px 10px;border-radius:28px;
+  background:rgba(18,26,30,.88);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);
+  box-shadow:0 18px 50px rgba(0,0,0,.55);transition:width .32s ease}
+#rail:hover,#rail:focus-within{width:280px}
+#rail .logo{display:flex;align-items:baseline;gap:8px;padding:4px 12px 12px;white-space:nowrap}
+.logo-mark{color:#e50914;font-weight:800;font-size:22px}
+.logo-sub{color:#a7b3ae;font-weight:600}
+#rail .nav{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-radius:16px;
+  padding:11px 14px;color:#c4cfca;white-space:nowrap}
+#rail .nav .ico{font-size:19px;width:26px;text-align:center;flex:0 0 26px}
+#rail .nav:hover{background:rgba(255,255,255,.08);color:#f1f5f3}
+#rail .nav.active{background:rgba(229,9,20,.16);color:#e50914}
+.rail-label{opacity:0;transition:opacity .2s}
+#rail:hover .rail-label,#rail:focus-within .rail-label{opacity:1}
+.rail-sep{height:1px;background:rgba(255,255,255,.10);margin:8px 10px}
+.rail-foot{margin-top:auto}
+#ver{color:#6d7a75;font-size:12px;padding:6px 14px;white-space:nowrap}
+#main{flex:1;margin-left:132px;padding:28px 36px 40px;overflow-y:auto}
+#status{color:#e50914;min-height:22px;margin-bottom:6px}
+h2{font-size:34px;margin:6px 0 18px}
+h3{font-size:21px;margin:26px 0 12px}
+h4{margin:14px 0 8px;color:#a7b3ae}
+.empty{color:#a7b3ae;line-height:1.9;max-width:760px}
+.meta{color:#a7b3ae;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border-radius:999px;padding:8px 16px}
+.chip.active{background:#e50914;color:#fff;border-color:#e50914;font-weight:700}
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;
+  background:rgba(255,255,255,.045);border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
+.row:hover,.row.focused{background:rgba(229,9,20,.13);border-color:rgba(229,9,20,.45)}
+.row.selected{background:rgba(229,9,20,.20);border-color:#e50914}
+.row img.logo{width:44px;height:32px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
+.card{background:rgba(255,255,255,.045);border:1px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;padding:0;text-align:left}
+.card:hover,.card.focused{border-color:rgba(229,9,20,.55)}
+.card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
+.card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-card{position:relative;background:rgba(255,255,255,.045);border:1px solid transparent;border-radius:16px;overflow:hidden}
+.cont-card:hover{border-color:rgba(229,9,20,.55)}
+.cont-card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
+.cont-card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cont-main{width:100%;background:transparent;border:0;padding:0;text-align:left;cursor:pointer}
+.cont-del{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;background:rgba(5,8,10,.72);color:#f1f5f3}
+.cont-bar{height:4px;margin:0 12px 12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.cont-bar span{display:block;height:100%;background:#e50914}
+.hero{border-radius:24px;padding:34px;background:linear-gradient(120deg,#2b0d0d,#121a1e 65%);border:1px solid rgba(229,9,20,.25);margin-bottom:8px}
+.hero .kicker{color:#e50914;font-weight:700}
+.hero h2{margin:8px 0}
+.live-cols{display:grid;grid-template-columns:250px 1fr 340px;gap:18px;align-items:start}
+.col{background:rgba(18,26,30,.72);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:14px;max-height:calc(100vh - 210px);overflow-y:auto}
+.col h4{margin-top:2px}
+.preview{text-align:center}
+.preview img{max-width:180px;max-height:120px;object-fit:contain;margin:18px auto;display:block}
+.preview .pname{font-size:24px;font-weight:700;margin:8px 0}
+.seasons{justify-content:flex-end}
+.five-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.slot{background:rgba(18,26,30,.8);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:18px}
+.slot .num{color:#e50914;font-weight:800;font-size:20px}
+.reorder-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
+.check{color:#e50914;font-weight:800;min-width:18px}
+#playerWrap{position:fixed;inset:0;background:#000;z-index:50}
+#video{width:100%;height:100%;background:#000}
+#miniVideo{position:absolute;top:22px;right:22px;width:340px;aspect-ratio:16/9;background:#000;border-radius:14px;
+  border:2px solid rgba(229,9,20,.65);box-shadow:0 14px 40px rgba(0,0,0,.6);z-index:3}
+#subOverlay{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:30px;font-weight:700;color:#fff;
+  text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none;direction:rtl;padding:0 8%}
+#playerTop{position:absolute;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;padding:16px 22px;
+  background:linear-gradient(rgba(0,0,0,.65),transparent);z-index:4}
+#nowTitle{font-weight:700;font-size:19px}
+#subProgress{color:#e50914}
+#capsule{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:center;
+  padding:10px 12px;border-radius:999px;background:rgba(18,26,30,.88);backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 44px rgba(0,0,0,.55);max-width:96vw;flex-wrap:wrap;justify-content:center}
+#capsule button{border-radius:999px;padding:8px 14px}
+#commDelay{color:#e50914;font-weight:700;min-width:64px;text-align:center}
+#subsMenu{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;width:min(560px,92vw);max-height:62vh;overflow-y:auto;
+  background:rgba(10,15,18,.96);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 18px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:center;justify-content:center}
+#modalCard{background:#121a1e;border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:26px;width:min(620px,92vw);max-height:86vh;overflow-y:auto}
+#modalCard label{display:block;color:#a7b3ae;margin:14px 0 6px}
+@media (max-width:1100px){.live-cols{grid-template-columns:210px 1fr}.preview{display:none}}
+
+/* --- iPhone/iPad touch layout: same rail/menus, sized for touch --- */
+#rail{touch-action:manipulation}
+#rail .nav{min-height:48px}
+button,.chip,.row{min-height:44px}
+@media (max-width:900px){
+  #rail{left:8px;width:64px;padding:10px 6px;border-radius:22px}
+  #rail:hover{width:64px}
+  #rail:focus-within{width:240px}
+  #main{margin-left:84px;padding:18px 14px 32px}
+  h2{font-size:26px}
+  .live-cols{grid-template-columns:1fr}
+  .preview{display:block}
+  .col{max-height:none}
+  .reorder-cols{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+  #miniVideo{width:min(46vw,300px);top:64px;right:10px}
+  #subOverlay{font-size:22px;bottom:150px}
+  #capsule{bottom:12px;border-radius:24px}
+  .hero{padding:20px}
+}
+@media (min-width:901px) and (max-width:1200px){
+  #main{margin-left:112px;padding:22px}
+  .live-cols{grid-template-columns:220px 1fr 280px}
+}
+
+#acctOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch}#acctOverlay .card2{background:#111;border:1px solid #333;border-radius:20px;padding:20px 26px;max-width:430px;width:100%;margin:auto}#acctOverlay input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}#acctOverlay button{width:100%;padding:13px;border-radius:12px;margin-top:8px}
+
+/* --- Xbox site: TV-sized, controller-first (same look, own site) --- */
+#rail{width:280px}
+#rail .rail-label{opacity:1}
+#main{margin-left:340px;font-size:19px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.row{padding:16px 20px}
+body.pad-mode .pad-focus{outline:3px solid #e50914!important;outline-offset:2px;
+  box-shadow:0 0 0 5px rgba(229,9,20,.35),0 10px 28px rgba(0,0,0,.5);position:relative;z-index:2}
+body.pad-mode .row.pad-focus,body.pad-mode .card.pad-focus{background:rgba(229,9,20,.16)}
+body.pad-mode #rail .nav.pad-focus{background:rgba(229,9,20,.22);color:#fff}
+
+</style></head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="القائمة الرئيسية">
+    <div class="logo"><img src="./icon.svg?v=1.0.0-xbox" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
+    <button data-view="search" class="nav"><span class="ico">⌕</span><span class="rail-label">بحث</span></button>
+    <button data-view="home" class="nav active"><span class="ico">⌂</span><span class="rail-label">الرئيسية</span></button>
+    <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث التلفزيوني المباشر</span></button>
+    <button data-view="sports" class="nav"><span class="ico">⚽</span><span class="rail-label">الرياضة</span></button>
+    <button data-view="epg" class="nav"><span class="ico">☰</span><span class="rail-label">دليل البرامج</span></button>
+    <button data-view="movies" class="nav"><span class="ico">🎬</span><span class="rail-label">أفلام</span></button>
+    <button data-view="series" class="nav"><span class="ico">▤</span><span class="rail-label">مسلسلات</span></button>
+    <button data-view="downloads" class="nav"><span class="ico">⬇</span><span class="rail-label">التنزيلات</span></button>
+    <button data-view="files" class="nav"><span class="ico">🗀</span><span class="rail-label">الملفات</span></button>
+    <div class="rail-sep"></div>
+    <button data-view="reorder" class="nav"><span class="ico">⇅</span><span class="rail-label">ترتيب القوائم والقنوات</span></button>
+    <button data-view="addons" class="nav"><span class="ico">⊞</span><span class="rail-label">إضافات المحتوى</span></button>
+    <button data-view="five" class="nav"><span class="ico">⑤</span><span class="rail-label">قنواتي الخمس</span></button>
+    <div class="rail-foot">
+      <button data-view="more" class="nav"><span class="ico">•••</span><span class="rail-label">المزيد</span></button>
+      <div id="ver" class="rail-label"></div>
+    </div>
+  </nav>
+  <main id="main">
+    <div id="status"></div>
+    <section id="content" tabindex="-1"></section>
+  </main>
+</div>
+
+<div id="playerWrap" class="hidden">
+  <video id="video" controls autoplay playsinline></video>
+  <video id="miniVideo" class="hidden" autoplay playsinline></video>
+  <div id="subOverlay"></div>
+  <div id="playerTop">
+    <button id="backBtn">رجوع للرئيسية</button>
+    <span id="nowTitle"></span>
+    <span id="subProgress"></span>
+  </div>
+  <div id="capsule">
+    <button id="commentaryBtn">التعليق</button>
+    <button id="commPause" class="hidden">إيقاف الصوت</button>
+    <span id="commDelay" class="hidden"></span>
+    <button data-comm-shift="-10" class="commShift hidden">تأخير 10</button>
+    <button data-comm-shift="-5" class="commShift hidden">تأخير 5</button>
+    <button data-comm-shift="-1" class="commShift hidden">تأخير 1</button>
+    <button data-comm-shift="1" class="commShift hidden">تقديم 1</button>
+    <button data-comm-shift="5" class="commShift hidden">تقديم 5</button>
+    <button data-comm-shift="10" class="commShift hidden">تقديم 10</button>
+    <button id="commCancel" class="hidden">إلغاء التعليق</button>
+    <button id="audioBtn">تأخير صوت القناة +٥</button>
+    <span id="ownDelay" class="hidden"></span>
+    <button id="ownDelayMinus" class="hidden">−٠٫٥</button>
+    <button id="ownDelayPlus" class="hidden">+٠٫٥</button>
+    <button id="ownDelayReset" class="hidden">تصفير التأخير</button>
+    <button id="subsBtn">الترجمات</button>
+  </div>
+  <div id="subsMenu" class="hidden"></div>
+</div>
+
+<div id="modal" class="hidden"><div id="modalCard"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script>
+'use strict';
+/* Abra OwnTV Web (iPhone/iPad PWA) — browser shim replacing Electron IPC.
+   Everything stays on the device: playlists/addons/translations in localStorage.
+   Playlists and stream addons are the user's own; only the public Cinemeta
+   catalog/meta (no streams, no keys) is shown on the home page. */
+(function () {
+  let progressCb = null;
+  let translatorPromise = null;
+
+  // Any http link the user added goes through Faisal's server proxy (https),
+  // so Safari mixed-content never blocks playlists/streams/audio/subtitles.
+  const PROXY_BASE = 'https://abra-qr-a96k.go.altare.global';
+  async function proxyToken() {
+    const exp = +(localStorage.getItem('abra_proxy_exp') || 0);
+    const tok = localStorage.getItem('abra_proxy_token') || '';
+    if (tok && exp > Date.now() / 1000 + 300) return tok;
+    const auth = localStorage.getItem('abra_token') || '';
+    if (!auth) return '';
+    try {
+      const r = await fetch(PROXY_BASE + '/api/proxy-token', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth }, body: '{}' });
+      if (!r.ok) return '';
+      const b = await r.json();
+      localStorage.setItem('abra_proxy_token', b.token);
+      localStorage.setItem('abra_proxy_exp', b.expiresAt);
+      return b.token;
+    } catch { return ''; }
+  }
+  function proxyUrlSync(url) {
+    if (!/^http:\/\//i.test(url) || location.protocol !== 'https:') return url;
+    const tok = localStorage.getItem('abra_proxy_token') || '';
+    return tok ? PROXY_BASE + '/proxy?t=' + encodeURIComponent(tok) + '&u=' + encodeURIComponent(url) : url;
+  }
+  async function fetchChecked(url) {
+    let r;
+    try {
+      let u = url;
+      if (/^http:\/\//i.test(url) && location.protocol === 'https:') {
+        await proxyToken(); u = proxyUrlSync(url);
+        if (u === url) throw new Error('سجّل دخولك بحسابك عشان تشتغل روابط http عبر سيرفرك');
+      }
+      r = await fetch(u, { cache: 'no-store' });
+    } catch (e) {
+      if (e.message && e.message.includes('سجّل دخولك')) throw e;
+      // https source refusing the browser (CORS): retry through the proxy
+      try {
+        await proxyToken();
+        const tok = localStorage.getItem('abra_proxy_token') || '';
+        if (!tok) throw e;
+        r = await fetch(PROXY_BASE + '/proxy?t=' + encodeURIComponent(tok) + '&u=' + encodeURIComponent(url), { cache: 'no-store' });
+      } catch { throw new Error('تعذّر الاتصال بالمصدر حتى عبر سيرفرك — تأكد من الرابط'); }
+    }
+    if (!r.ok) throw new Error('رد المصدر بخطأ ' + r.status);
+    return r;
+  }
+  proxyToken();
+  function pick(accept, asMedia) {
+    return new Promise(resolve => {
+      const inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = accept; inp.style.display = 'none';
+      document.body.appendChild(inp);
+      inp.onchange = async () => {
+        const f = inp.files && inp.files[0]; inp.remove();
+        if (!f) return resolve(null);
+        if (asMedia) return resolve({ name: f.name, path: URL.createObjectURL(f) });
+        resolve({ name: f.name, text: await f.text() });
+      };
+      inp.oncancel = () => { inp.remove(); resolve(null); };
+      inp.click();
+    });
+  }
+  const tStore = {
+    all() { try { return JSON.parse(localStorage.getItem('translatedSubs')) || {}; } catch { return {}; } },
+    save(o) { localStorage.setItem('translatedSubs', JSON.stringify(o)); }
+  };
+  async function getTranslator() {
+    if (!translatorPromise) {
+      translatorPromise = (async () => {
+        const mod = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.3.3/dist/transformers.min.js');
+        mod.env.allowLocalModels = false;
+        const pipe = await mod.pipeline('translation', 'Xenova/opus-mt-en-ar', {
+          progress_callback: p => { if (progressCb) progressCb(p); }
+        });
+        localStorage.setItem('modelReady', '1');
+        return pipe;
+      })().catch(e => { translatorPromise = null; throw e; });
+    }
+    return translatorPromise;
+  }
+
+  window.abra = {
+    proxyUrl: proxyUrlSync,
+    fetchText: async u => (await fetchChecked(u)).text(),
+    fetchJson: async u => (await fetchChecked(u)).json(),
+    version: async () => '1.0.0 Xbox',
+    openExternal: async u => { window.open(u, '_blank'); },
+    pickFile: filters => pick((filters?.[0]?.extensions || []).map(e => '.' + e).join(',') || '*/*', false),
+    pickMedia: () => pick('video/*,audio/*,.mkv,.ts,.m3u8', true),
+    saveTranslated: async (key, label, srt) => {
+      const o = tStore.all(); o[key] = { key, label, srt, at: Date.now() }; tStore.save(o);
+    },
+    listTranslated: async () => Object.values(tStore.all()).map(({ key, label, at }) => ({ key, label, at })),
+    readTranslated: async key => (tStore.all()[key] || {}).srt || null,
+    translateBatch: async texts => {
+      const pipe = await getTranslator();
+      const out = [];
+      for (const t of texts) {
+        if (!t || !/[A-Za-z]/.test(t)) { out.push(t); continue; }
+        const r = await pipe(t);
+        out.push((Array.isArray(r) ? r[0] : r)?.translation_text || '');
+      }
+      return out;
+    },
+    modelReady: async () => localStorage.getItem('modelReady') === '1',
+    downloadAndRun: async () => { location.reload(); },
+    ffmpegAvailable: async () => false,
+    ffmpegStreamUrl: async () => { throw new Error('صيغة/صوت ما يدعمه Edge على Xbox هنا'); },
+    onModelProgress: cb => { progressCb = cb; }
+  };
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.0.0-xbox').catch(() => {}));
+  }
+})();
+
+</script>
+<script>
+'use strict';
+/* Abra OwnTV PC 1.0.2 — same menus, order and shape as the TV app (Stage rail on
+   the left in TV order, lists left / preview right, seasons on top, subtitle slot
+   «إنجليزي ← عربي» then «من الإضافات», bottom commentary capsule), mouse +
+   keyboard. All Abra features: own playlists/addons only, smart translation
+   on-device, all-audio FFmpeg, five slots, reorder, saved audios. */
+const $ = s => document.querySelector(s);
+const content = $('#content'), statusEl = $('#status');
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+};
+let playlists = store.get('playlists', []);
+let addons = store.get('addons', []);
+let savedAudios = store.get('savedAudios', []);       // {id,name,url}
+let fiveSlots = store.get('fiveSlots', [null, null, null, null, null]); // {name,url}
+let order = store.get('order', { playlists: [], groups: {}, channels: {} });
+let channelsCache = {};
+let view = 'home', currentWork = null, hls = null, miniHls = null;
+let liveState = { plId: null, group: null, channel: null };
+
+function setStatus(t) { statusEl.textContent = t || ''; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function modal(html) { $('#modalCard').innerHTML = html; $('#modal').classList.remove('hidden'); }
+function closeModal() { $('#modal').classList.add('hidden'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+function applyOrder(items, keys, keyOf) {
+  if (!keys || !keys.length) return items;
+  const rank = new Map(keys.map((k, i) => [k, i]));
+  return [...items].sort((a, b) => (rank.get(keyOf(a)) ?? 1e9) - (rank.get(keyOf(b)) ?? 1e9));
+}
+function orderedPlaylists() { return applyOrder(playlists, order.playlists, p => p.id); }
+
+// ---------- Playlists (Live TV) ----------
+async function loadPlaylist(pl) {
+  if (channelsCache[pl.id]) return channelsCache[pl.id];
+  setStatus('جارٍ تحميل ' + pl.name + '…');
+  let chans = [];
+  if (pl.type === 'm3u') {
+    const text = pl.text || await window.abra.fetchText(pl.url);
+    chans = parseM3U(text);
+  } else {
+    const base = pl.host.replace(/\/$/, '');
+    const api = `${base}/player_api.php?username=${encodeURIComponent(pl.user)}&password=${encodeURIComponent(pl.pass)}`;
+    const [cats, streams] = await Promise.all([
+      window.abra.fetchJson(api + '&action=get_live_categories').catch(() => []),
+      window.abra.fetchJson(api + '&action=get_live_streams')
+    ]);
+    const catName = {}; (cats || []).forEach(c => catName[c.category_id] = c.category_name);
+    chans = (streams || []).map(s => ({
+      name: s.name, group: catName[s.category_id] || 'عام', logo: s.stream_icon || '',
+      url: `${base}/live/${encodeURIComponent(pl.user)}/${encodeURIComponent(pl.pass)}/${s.stream_id}.m3u8`
+    }));
+  }
+  chans = applyOrder(chans, order.channels[pl.id], c => c.name + '|' + c.url);
+  channelsCache[pl.id] = chans; setStatus('');
+  return chans;
+}
+function parseM3U(text) {
+  const out = []; let cur = null;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.startsWith('#EXTINF')) {
+      const name = line.split(',').slice(1).join(',').trim();
+      const group = (line.match(/group-title="([^"]*)"/) || [])[1] || 'عام';
+      const logo = (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '';
+      cur = { name, group, logo };
+    } else if (cur && line.trim() && !line.startsWith('#')) { cur.url = line.trim(); out.push(cur); cur = null; }
+  }
+  return out;
+}
+async function allChannels() {
+  const out = [];
+  for (const pl of orderedPlaylists()) {
+    try { (await loadPlaylist(pl)).forEach(c => out.push({ ...c, _pl: pl.name })); } catch {}
+  }
+  return out;
+}
+
+// ---------- Addons ----------
+const addonBase = a => a.manifestUrl.replace(/\/manifest\.json.*$/, '');
+function hasResource(a, res, type) {
+  return (a.manifest.resources || []).some(r => typeof r === 'string' ? r === res : (r.name === res && (!r.types || r.types.includes(type))));
+}
+async function addonCatalog(a, cat, search) {
+  let url = `${addonBase(a)}/catalog/${cat.type}/${cat.id}`;
+  if (search) url += `/search=${encodeURIComponent(search)}`;
+  url += '.json';
+  const j = await window.abra.fetchJson(url);
+  return (j.metas || []).map(m => ({ ...m, _addon: a.name, _addonId: a.id }));
+}
+async function addonMeta(a, type, id) {
+  const j = await window.abra.fetchJson(`${addonBase(a)}/meta/${type}/${encodeURIComponent(id)}.json`);
+  return j.meta;
+}
+async function addonStreams(a, type, id) {
+  const j = await window.abra.fetchJson(`${addonBase(a)}/stream/${type}/${encodeURIComponent(id)}.json`);
+  return (j.streams || []).map(s => ({ ...s, _addon: a.name }));
+}
+async function addonSubtitles(a, type, id) {
+  const j = await window.abra.fetchJson(`${addonBase(a)}/subtitles/${type}/${encodeURIComponent(id)}.json`);
+  return (j.subtitles || []).map(s => ({ ...s, _addon: a.name }));
+}
+function streamSize(s) {
+  const v = s.behaviorHints && s.behaviorHints.videoSize;
+  if (v) return fmtSize(v);
+  const m = String((s.title || '') + ' ' + (s.description || '') + ' ' + (s.name || '')).match(/(\d+(?:\.\d+)?)\s*(GB|MB|GiB|MiB)/i);
+  return m ? m[1] + ' ' + m[2].toUpperCase().replace('IB', 'B') : 'الحجم غير معروف';
+}
+function fmtSize(b) { return b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : Math.round(b / 1e6) + ' MB'; }
+
+// ---------- الرئيسية: «تابع المشاهدة» واحد + كتالوج Cinemeta فقط تحته ----------
+// Cinemeta كتالوج وبيانات فقط (catalog/meta، دون مصادر تشغيل ودون مفاتيح)؛
+// المصادر تبقى من إضافات المستخدم التي يضيفها بنفسه. لا يُحفظ كإضافة مستخدم
+// ولا يظهر إلا في الرئيسية تحت «تابع المشاهدة».
+const CINEMETA = { id: 'cinemeta', name: 'Cinemeta', manifestUrl: 'https://v3-cinemeta.strem.io/manifest.json', enabled: true, manifest: null };
+// صف واحد يجمع كل الأنواع وكل القوائم: أفلام ومسلسلات وقنوات/بث، الأحدث أولًا.
+// لا صفوف منفصلة للأفلام أو المسلسلات. يُحفظ على الجهاز فقط (localStorage).
+let continueWatching = store.get('continueWatching', []);
+let lastPoster = '';
+let pendingContinue = null;
+function saveContinue() { store.set('continueWatching', continueWatching.slice(0, 30)); }
+function recordContinue(url, title, work) {
+  if (!title) return;
+  const isWork = !!(work && work.type && work.id);
+  if (!isWork && (!url || /^(blob:|file:)/i.test(url))) return;
+  const key = isWork ? `work:${work.type}:${work.id}` : `ch:${url}`;
+  const prev = continueWatching.find(x => x.key === key);
+  const entry = {
+    key, title, type: isWork ? work.type : 'channel', id: isWork ? work.id : '',
+    url: url || (prev && prev.url) || '',
+    poster: isWork ? (work.poster || lastPoster || (prev && prev.poster) || '') : ((prev && prev.poster) || ''),
+    position: (prev && prev.position) || 0, duration: (prev && prev.duration) || 0, at: Date.now()
+  };
+  continueWatching = [entry, ...continueWatching.filter(x => x.key !== key)].slice(0, 30);
+  saveContinue();
+}
+function fmtPos(s) {
+  s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+function continueHtml() {
+  if (!continueWatching.length)
+    return '<p class="empty">لسّا ما فيه شيء هنا. أي فيلم أو مسلسل أو قناة من أي قائمة تشغّلها بتظهر هنا في صف واحد.</p>';
+  const items = [...continueWatching].sort((a, b) => b.at - a.at).slice(0, 24);
+  return `<div class="grid">${items.map(e => {
+    const pct = e.duration > 0 && e.position > 0 ? Math.min(100, Math.round(e.position / e.duration * 100)) : 0;
+    const kind = e.type === 'movie' ? 'فيلم' : e.type === 'series' ? 'مسلسل' : 'قناة / بث';
+    const pos = e.position > 15 ? ` · توقفت عند ${fmtPos(e.position)}` : '';
+    return `<div class="cont-card"><button class="cont-main" data-cont="${esc(e.key)}">
+      ${e.poster ? `<img src="${esc(e.poster)}" loading="lazy">` : '<img>'}
+      <div class="t">${esc(e.title)}</div><div class="s">${kind}${pos}</div>
+      ${pct ? `<div class="cont-bar"><span style="width:${pct}%"></span></div>` : ''}</button>
+      <button class="cont-del" data-cont-del="${esc(e.key)}" aria-label="حذف من تابع المشاهدة">✕</button></div>`;
+  }).join('')}</div>`;
+}
+function bindContinue(root) {
+  root.querySelectorAll('[data-cont]').forEach(b => b.onclick = () => {
+    const e = continueWatching.find(x => x.key === b.dataset.cont); if (!e) return;
+    if ((e.type === 'movie' || e.type === 'series') && e.url) play(e.url, e.title, {type:e.type,id:e.id,poster:e.poster});
+    else if (e.type === 'movie' || e.type === 'series') showStreams(e.type, e.id, e.title);
+    else if (e.url) play(e.url, e.title, null);
+  });
+  root.querySelectorAll('[data-cont-del]').forEach(b => b.onclick = () => {
+    continueWatching = continueWatching.filter(x => x.key !== b.dataset.contDel);
+    saveContinue(); viewHome();
+  });
+}
+async function cinemetaRows(el) {
+  el.innerHTML = '<p class="empty">جارٍ جلب كتالوج Cinemeta…</p>';
+  try {
+    if (!CINEMETA.manifest) CINEMETA.manifest = await window.abra.fetchJson(CINEMETA.manifestUrl);
+    // الكتالوجات التي لا تتطلب مدخلًا إلزاميًا فقط (رائجة/مميزة أفلام ومسلسلات).
+    const cats = (CINEMETA.manifest.catalogs || []).filter(c => !(c.extraRequired && c.extraRequired.length));
+    let html = '';
+    for (const cat of cats) {
+      try {
+        const metas = await addonCatalog(CINEMETA, cat);
+        if (!metas.length) continue;
+        const label = (cat.type === 'movie' ? 'أفلام' : 'مسلسلات') + ' — ' +
+          (cat.name === 'Popular' ? 'رائجة' : cat.name === 'Featured' ? 'مميزة' : cat.name || cat.id);
+        html += `<h3>${esc(label)} · Cinemeta</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`;
+      } catch {}
+    }
+    if (!document.body.contains(el)) return;
+    el.innerHTML = html || '<p class="empty">ما وصل كتالوج Cinemeta الآن — حدّث الصفحة أو جرّب بعد شوي.</p>';
+    bindCards(el);
+  } catch (e) {
+    if (document.body.contains(el))
+      el.innerHTML = `<p class="empty">تعذّر جلب كتالوج Cinemeta (${esc(e.message)}). الصفحة https، فالمتصفح يمنع روابط http والمصادر التي لا تسمح بـ CORS.</p>`;
+  }
+}
+
+// ---------- Shell: rail in TV order ----------
+const VIEWS = {
+  search: viewSearch, home: viewHome, live: () => viewLive(), sports: viewSports, epg: viewEpg,
+  movies: () => viewCatalogType('movie', 'أفلام'), series: () => viewCatalogType('series', 'مسلسلات'),
+  downloads: viewDownloads, files: viewFiles, reorder: viewReorder, addons: viewAddons,
+  five: viewFive, more: viewMore
+};
+document.querySelectorAll('.nav').forEach(b => b.onclick = () => show(b.dataset.view));
+function show(v) {
+  view = v;
+  document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  VIEWS[v]();
+  const first = content.querySelector('.row,.card,button,input');
+  if (first && v !== 'search') first.focus?.();
+}
+document.addEventListener('keydown', e => {
+  if (!$('#playerWrap').classList.contains('hidden')) {
+    if (e.key === 'Escape') $('#backBtn').click();
+    return;
+  }
+  if (e.target.tagName === 'INPUT') { if (e.key === 'Escape') e.target.blur(); return; }
+  const items = [...content.querySelectorAll('.row,.card,.chip,button')].filter(el => el.offsetParent);
+  const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); (items[i + 1] || items[0])?.focus(); }
+  else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); (items[i - 1] || items[items.length - 1])?.focus(); }
+  else if (e.key === 'Enter' && i >= 0) { e.preventDefault(); items[i].click(); }
+  else if (e.key === '/') { e.preventDefault(); show('search'); }
+});
+
+function cardHtml(m) {
+  return `<button class="card" data-type="${esc(m.type)}" data-id="${esc(m.id)}" data-addon="${esc(m._addonId)}">
+    ${m.poster ? `<img src="${esc(m.poster)}" loading="lazy">` : '<img>'}
+    <div class="t">${esc(m.name)}</div><div class="s">${esc(m.releaseInfo || m.year || '')} · من إضافة: ${esc(m._addon)}</div></button>`;
+}
+function bindCards(root) {
+  root.querySelectorAll('.card').forEach(c => c.onclick = () => openWork(c.dataset.addon, c.dataset.type, c.dataset.id));
+}
+async function catalogRows(el, typeFilter) {
+  for (const a of addons.filter(x => x.enabled)) {
+    for (const cat of (a.manifest.catalogs || [])) {
+      if (typeFilter && cat.type !== typeFilter) continue;
+      try {
+        const metas = await addonCatalog(a, cat);
+        if (!metas.length || !document.body.contains(el)) continue;
+        el.insertAdjacentHTML('beforeend', `<h3>${esc(cat.name || cat.id)} — ${esc(a.name)}</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`);
+        bindCards(el);
+      } catch {}
+    }
+  }
+}
+
+function viewHome() {
+  content.innerHTML = `<div class="hero"><div class="kicker">IPTV</div><h2>الرئيسية</h2>
+    <p class="empty">نفس الشاشة: قوائمك وإضافاتك والترجمة الذكية على الجهاز دون حد يومي، وكل الصوتيات.</p>
+    <div class="chips"><button class="chip" onclick="show('live')">البث التلفزيوني المباشر (${playlists.length} قائمة)</button>
+    <button class="chip" onclick="show('addons')">إضافات المحتوى (${addons.filter(a => a.enabled).length} مفعّلة)</button>
+    <button class="chip" onclick="show('five')">قنواتي الخمس</button></div></div>
+    <h3>تابع المشاهدة</h3><div id="continueRow">${continueHtml()}</div>
+    <div id="homeCats"></div>
+    <p class="empty" style="margin-top:22px">حدود الويب صريحة: هذه صفحة https، فأي قائمة أو مصدر http يُمنع في المتصفح، وأي مصدر لا يسمح بـ CORS قد لا يشتغل هنا رغم أنه يشتغل في الشاشة. كتالوج Cinemeta أعلاه للعرض والبيانات فقط دون مصادر تشغيل — المصادر من إضافاتك التي تضيفها بنفسك.</p>`;
+  bindContinue($('#continueRow'));
+  cinemetaRows($('#homeCats'));
+}
+function viewSearch() {
+  content.innerHTML = `<h2>بحث</h2><input id="searchBox" type="search" placeholder="ابحث عن قناة أو فيلم أو مسلسل…">
+    <div id="searchBody"><p class="empty">البحث يشمل قنواتك وإضافاتك معًا.</p></div>`;
+  const box = $('#searchBox'); box.focus();
+  let timer;
+  box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => doSearch(box.value.trim()), 350); });
+}
+async function doSearch(q) {
+  const body = $('#searchBody'); if (!body || q.length < 2) return;
+  body.innerHTML = '<p class="empty">جارٍ البحث…</p>';
+  let html = '';
+  const chans = (await allChannels()).filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 40);
+  if (chans.length) html += `<h3>قنوات</h3><div class="rows">${chans.map(c =>
+    `<button class="row" data-url="${esc(c.url)}" data-name="${esc(c.name)}"><span>${esc(c.name)}</span><span class="meta">${esc(c.group)} · ${esc(c._pl)}</span></button>`).join('')}</div>`;
+  body.innerHTML = html || '<p class="empty">جارٍ بحث الإضافات…</p>';
+  bindChannelRows(body);
+  for (const a of addons.filter(x => x.enabled)) {
+    for (const cat of (a.manifest.catalogs || [])) {
+      const searchable = (cat.extra || []).some(x => x.name === 'search') || (cat.extraSupported || []).includes('search');
+      if (!searchable) continue;
+      try {
+        const metas = await addonCatalog(a, cat, q);
+        if (!metas.length) continue;
+        body.insertAdjacentHTML('beforeend', `<h3>${esc(cat.name || cat.id)} — من إضافة: ${esc(a.name)}</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`);
+        bindCards(body);
+      } catch {}
+    }
+  }
+  if (!body.querySelector('.row,.card')) body.innerHTML = '<p class="empty">ما فيه نتائج في قوائمك وإضافاتك.</p>';
+}
+function bindChannelRows(root) {
+  root.querySelectorAll('[data-url]').forEach(r => r.onclick = () => play(r.dataset.url, r.dataset.name, null));
+}
+
+// ---------- Live: categories left, channels middle, preview right ----------
+async function viewLive(sportOnly) {
+  const pls = orderedPlaylists();
+  content.innerHTML = `<h2>${sportOnly ? 'الرياضة' : 'البث التلفزيوني المباشر'}</h2>
+    <div class="chips"><button class="chip" id="addPl">+ إضافة قائمة</button>
+    ${pls.map(p => `<button class="chip" data-pl="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+    <div id="liveBody"><p class="empty">${pls.length ? 'اختر قائمة.' : 'ما عندك قوائم بعد. أضف قائمتك بنفسك: Xtream (هوست واسم وكلمة مرور) أو رابط M3U أو ملف.'}</p></div>`;
+  $('#addPl').onclick = addPlaylistModal;
+  content.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => openPlaylist(b.dataset.pl, sportOnly));
+  if (pls.length) openPlaylist(liveState.plId && pls.some(p => p.id === liveState.plId) ? liveState.plId : pls[0].id, sportOnly);
+}
+async function openPlaylist(id, sportOnly) {
+  const pl = playlists.find(p => p.id === id); if (!pl) return;
+  liveState.plId = id;
+  content.querySelectorAll('[data-pl]').forEach(b => b.classList.toggle('active', b.dataset.pl === id));
+  const body = $('#liveBody'); body.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  try {
+    let chans = await loadPlaylist(pl);
+    if (sportOnly) {
+      const sport = chans.filter(c => /sport|رياض|bein|ssc|alkass|الكاس/i.test(c.group + ' ' + c.name));
+      if (sport.length) chans = sport;
+    }
+    let groups = [...new Set(chans.map(c => c.group))];
+    groups = applyOrder(groups, order.groups[pl.id], g => g);
+    body.innerHTML = `<div class="live-cols">
+      <div class="col"><h4>الأقسام</h4><div class="rows" id="groupRows">
+        ${groups.map(g => `<button class="row" data-g="${esc(g)}"><span>${esc(g)}</span><span class="meta">${chans.filter(c => c.group === g).length}</span></button>`).join('')}
+      </div></div>
+      <div class="col"><h4>القنوات</h4><input id="chanSearch" type="search" placeholder="ابحث في القنوات…" style="margin-bottom:10px">
+        <div class="rows" id="chanRows"></div></div>
+      <div class="col preview" id="preview"><p class="empty">اختر قناة للمعاينة، واضغط تشغيل أو Enter.</p></div>
+    </div>`;
+    const renderChans = list => {
+      $('#chanRows').innerHTML = list.slice(0, 600).map(c => `
+        <button class="row" data-url="${esc(c.url)}" data-name="${esc(c.name)}" data-group="${esc(c.group)}" data-logo="${esc(c.logo || '')}">
+          ${c.logo ? `<img class="logo" src="${esc(c.logo)}" loading="lazy" onerror="this.remove()">` : ''}
+          <span style="flex:1">${esc(c.name)}</span><span class="meta">${esc(c.group)}</span></button>`).join('')
+        || '<p class="empty">ما فيه قنوات هنا.</p>';
+      $('#chanRows').querySelectorAll('.row').forEach(r => {
+        r.onclick = () => previewChannel(r.dataset);
+        r.ondblclick = () => play(r.dataset.url, r.dataset.name, null);
+        r.onkeydown = e => { if (e.key === 'Enter') play(r.dataset.url, r.dataset.name, null); };
+      });
+    };
+    const renderGroup = g => {
+      liveState.group = g;
+      body.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('selected', x.dataset.g === g));
+      renderChans(chans.filter(c => c.group === g));
+    };
+    body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => renderGroup(b.dataset.g));
+    $('#chanSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      if (q.length < 1) return renderGroup(liveState.group || groups[0]);
+      renderChans(chans.filter(c => c.name.toLowerCase().includes(q)));
+    });
+    if (groups.length) renderGroup(groups.includes(liveState.group) ? liveState.group : groups[0]);
+  } catch (e) { body.innerHTML = `<p class="empty">تعذّر تحميل القائمة: ${esc(e.message)}</p>`; }
+}
+function previewChannel(d) {
+  liveState.channel = d;
+  const p = $('#preview'); if (!p) return;
+  p.innerHTML = `${d.logo ? `<img src="${esc(d.logo)}" onerror="this.remove()">` : ''}
+    <div class="pname">${esc(d.name)}</div><p class="meta">${esc(d.group || '')}</p>
+    <div class="chips" style="justify-content:center"><button class="chip active" id="pvPlay">تشغيل</button>
+    <button class="chip" id="pvFive">حفظ في قنواتي الخمس</button></div>`;
+  $('#pvPlay').onclick = () => play(d.url, d.name, null);
+  $('#pvFive').onclick = () => saveToFive(d.name, d.url);
+}
+function addPlaylistModal() {
+  modal(`<h2>إضافة قائمة</h2>
+    <label>الاسم</label><input type="text" id="plName" placeholder="قائمتي">
+    <label>النوع</label><div class="chips">
+      <button class="chip active" data-t="xtream">Xtream</button><button class="chip" data-t="m3u">M3U</button></div>
+    <div id="xtreamFields"><label>الهوست</label><input type="url" id="plHost" placeholder="http://host:port">
+    <label>اسم المستخدم</label><input type="text" id="plUser"><label>كلمة المرور</label><input type="password" id="plPass"></div>
+    <div id="m3uFields" class="hidden"><label>رابط M3U</label><input type="url" id="plUrl">
+    <button id="plFile">أو اختر ملف M3U من الجهاز</button></div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="primary" id="plSave">حفظ</button>
+    <button onclick="closeModal()">إلغاء</button></div>`);
+  let type = 'xtream', fileText = null;
+  document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+    type = b.dataset.t;
+    document.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('active', x === b));
+    $('#xtreamFields').classList.toggle('hidden', type !== 'xtream');
+    $('#m3uFields').classList.toggle('hidden', type !== 'm3u');
+  });
+  $('#plFile').onclick = async () => { const f = await window.abra.pickFile([{ name: 'M3U', extensions: ['m3u', 'm3u8', 'txt'] }]); if (f) { fileText = f.text; $('#plName').value = $('#plName').value || f.name; setStatus('اخترت الملف: ' + f.name); } };
+  $('#plSave').onclick = () => {
+    const pl = { id: 'pl' + Date.now(), name: $('#plName').value.trim() || 'قائمة', type };
+    if (type === 'xtream') { pl.host = $('#plHost').value.trim(); pl.user = $('#plUser').value.trim(); pl.pass = $('#plPass').value; }
+    else { pl.url = $('#plUrl').value.trim(); if (fileText) pl.text = fileText; }
+    playlists.push(pl); store.set('playlists', playlists); closeModal(); show('live');
+  };
+}
+function viewSports() { viewLive(true); }
+function viewEpg() {
+  content.innerHTML = `<h2>دليل البرامج</h2>
+    <p class="empty">دليل البرامج في نسخة المتصفح تعتمد على دليل قائمتك نفسها، ونسختك الحالية ما تقرأ ملف دليل منفصل بعد.
+    قنواتك كلها في «البث التلفزيوني المباشر» بأقسامها ومعاينتها.</p>
+    <button class="primary" onclick="show('live')">افتح البث التلفزيوني المباشر</button>`;
+}
+async function viewDownloads() {
+  const saved = await window.abra.listTranslated().catch(() => []);
+  content.innerHTML = `<h2>التنزيلات</h2>
+    <p class="empty">ترجماتك الذكية المحفوظة على جهازك (${saved.length}) — تظهر أيضًا تحت «من الإضافات» ببطاقة «تمت ترجمتها عن طريق الترجمة الذكية».</p>
+    <div class="rows">${saved.map(s => `<div class="row"><span>${esc(s.label || s.key)}</span><span class="meta">${new Date(s.at).toLocaleDateString('ar')}</span></div>`).join('') || '<p class="empty">ما فيه ترجمات محفوظة بعد.</p>'}</div>`;
+}
+function viewFiles() {
+  content.innerHTML = `<h2>الملفات</h2>
+    <p class="empty">شغّل ملفًا من جهازك — الصيغ والصوتيات بقدر ما يدعم متصفح آبل (MP4/HLS وAAC غالبًا؛ MKV وDTS وTrueHD غالبًا لا).</p>
+    <div class="chips"><button class="chip active" id="pickMedia">اختر ملف فيديو أو صوت</button>
+    <button class="chip" id="pickAudioList">استيراد ملف صوتيات (M3U)</button></div>
+    <h3>صوتياتي المحفوظة (${savedAudios.length})</h3>
+    <div class="rows">${savedAudios.map(a => `<button class="row" data-audio="${esc(a.id)}"><span>${esc(a.name)}</span><span class="meta">تشغيل</span></button>`).join('') || '<p class="empty">ما فيه صوتيات محفوظة بعد.</p>'}</div>`;
+  $('#pickMedia').onclick = async () => {
+    const f = await window.abra.pickMedia();
+    if (f) play(f.path, f.name, null);
+  };
+  $('#pickAudioList').onclick = importAudioFile;
+  content.querySelectorAll('[data-audio]').forEach(b => b.onclick = () => {
+    const a = savedAudios.find(x => x.id === b.dataset.audio);
+    if (a) play(a.url, a.name, null);
+  });
+}
+async function importAudioFile() {
+  const f = await window.abra.pickFile([{ name: 'Audio list', extensions: ['m3u', 'm3u8', 'txt'] }]);
+  if (!f) return;
+  const items = parseM3U(f.text);
+  let added = 0;
+  for (const it of items) {
+    if (!savedAudios.some(a => a.url === it.url)) { savedAudios.push({ id: 'au' + Date.now() + added, name: it.name, url: it.url }); added++; }
+  }
+  store.set('savedAudios', savedAudios);
+  setStatus(`حُفظت ${added} صوتية في «صوتياتي المحفوظة»`);
+  if (view === 'files') viewFiles();
+}
+
+// ---------- Movies / Series / work / streams ----------
+function viewCatalogType(type, title) {
+  content.innerHTML = `<h2>${title}</h2><div id="catRows"></div>
+    <p class="empty" id="catEmpty">جارٍ جلب كتالوجات إضافاتك…</p>`;
+  catalogRows($('#catRows'), type).then(() => {
+    const e = $('#catEmpty');
+    if (e) e.textContent = $('#catRows').children.length ? '' :
+      'ما فيه كتالوجات من إضافاتك لهذا القسم — أضف إضافاتك من «إضافات المحتوى».';
+  });
+}
+async function openWork(addonId, type, id) {
+  const a = addonId === 'cinemeta' ? CINEMETA
+    : addons.find(x => x.id === addonId) || addons.find(x => x.enabled && hasResource(x, 'meta', type));
+  content.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  try {
+    const meta = a ? await addonMeta(a, type, id) : null;
+    if (!meta) throw new Error('ما وصلت بيانات العمل');
+    currentWork = { type, id, title: meta.name, poster: meta.poster || '' };
+    lastPoster = meta.poster || '';
+    let html = `<h2>${esc(meta.name)}</h2><p class="empty">${esc(meta.description || '')}</p>`;
+    if (type === 'series' && meta.videos && meta.videos.length) {
+      const seasons = [...new Set(meta.videos.map(v => v.season))].sort((x, y) => x - y);
+      const first = seasons.find(s => s > 0) ?? seasons[0];
+      html += `<div class="chips seasons">${seasons.map(s =>
+        `<button class="chip${s === first ? ' active' : ''}" data-season="${s}">${s === 0 ? 'الحلقات الخاصة' : 'الموسم ' + s}</button>`).join('')}</div>
+        <div class="rows" id="epRows"></div>`;
+      content.innerHTML = html;
+      const renderEps = s => {
+        $('#epRows').innerHTML = meta.videos.filter(v => v.season === s)
+          .sort((x, y) => x.episode - y.episode)
+          .map(v => `<button class="row" data-ep="${esc(v.id)}"><span>الحلقة ${v.episode} — ${esc(v.title || v.name || '')}</span><span class="meta">${esc((v.released || '').slice(0, 10))}</span></button>`).join('');
+        $('#epRows').querySelectorAll('[data-ep]').forEach(r => r.onclick = () => showStreams(type, r.dataset.ep, meta.name));
+      };
+      content.querySelectorAll('[data-season]').forEach(b => b.onclick = () => {
+        content.querySelectorAll('[data-season]').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); renderEps(+b.dataset.season);
+      });
+      renderEps(first);
+    } else {
+      html += `<button class="primary" id="movieStreams">المصادر</button><div class="rows" id="streamRows" style="margin-top:14px"></div>`;
+      content.innerHTML = html;
+      $('#movieStreams').onclick = () => showStreams(type, id, meta.name, $('#streamRows'));
+    }
+  } catch (e) { content.innerHTML = `<p class="empty">تعذّر فتح العمل: ${esc(e.message)}</p>`; }
+}
+async function showStreams(type, id, title, target) {
+  const el = target || content;
+  if (!target) el.innerHTML = `<h2>${esc(title)}</h2><p class="empty">جارٍ جلب المصادر…</p>`;
+  else el.innerHTML = '<p class="empty">جارٍ جلب المصادر…</p>';
+  let all = [];
+  for (const a of addons.filter(x => x.enabled && hasResource(x, 'stream', type))) {
+    try { all.push(...await addonStreams(a, type, id)); } catch {}
+  }
+  const playable = all.filter(s => s.url);
+  const rows = playable.map((s, i) => `
+    <button class="row" data-i="${i}"><span>${esc(s.name || s.title || 'مصدر')}<br><span class="meta">${esc((s.title || s.description || '').split('\n')[0])}</span></span>
+    <span class="meta">${esc(streamSize(s))} · ${esc(s._addon)}</span></button>`).join('');
+  const html = rows || '<p class="empty">ما فيه مصادر من إضافاتك لهذا العمل. كتالوج Cinemeta للعرض والبيانات فقط — أضف إضافات مصادر من «إضافات المحتوى».</p>';
+  if (!target) el.innerHTML = `<h2>${esc(title)}</h2><div class="rows">${html}</div>`;
+  else el.innerHTML = html;
+  el.querySelectorAll('[data-i]').forEach(r => r.onclick = () => {
+    const s = playable[+r.dataset.i];
+    currentWork = { type, id, title };
+    play(s.url, title, { type, id, poster: lastPoster });
+  });
+}
+function viewAddons() {
+  content.innerHTML = `<h2>إضافات المحتوى</h2>
+    <button class="primary" id="addAddon">+ إضافة برابط manifest</button>
+    <div class="rows" style="margin-top:16px">${addons.map(a => `
+      <div class="row"><span>${esc(a.name)} <span class="meta">${esc(new URL(a.manifestUrl).host)}</span></span>
+      <span><button data-toggle="${a.id}">${a.enabled ? 'تعطيل' : 'تفعيل'}</button>
+      <button data-del="${a.id}">حذف</button></span></div>`).join('') ||
+      '<p class="empty">ما عندك إضافات بعد. الصق رابط manifest الإضافة التي تختارها بنفسك — لا إضافات مدمجة.</p>'}</div>
+    <div id="addonCats"></div>`;
+  $('#addAddon').onclick = () => {
+    modal(`<h2>إضافة محتوى</h2>
+      <label>رابط manifest</label><input type="url" id="adUrl" placeholder="https://…/manifest.json">
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="primary" id="adSave">إضافة</button>
+      <button onclick="closeModal()">إلغاء</button></div><p class="empty" id="adErr"></p>`);
+    $('#adSave').onclick = async () => {
+      try {
+        const url = $('#adUrl').value.trim();
+        const manifest = await window.abra.fetchJson(url);
+        addons.push({ id: 'ad' + Date.now(), name: manifest.name || 'إضافة', manifestUrl: url, manifest, enabled: true });
+        store.set('addons', addons); closeModal(); viewAddons();
+      } catch (e) { $('#adErr').textContent = 'تعذّرت الإضافة: ' + e.message; }
+    };
+  };
+  content.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const a = addons.find(x => x.id === b.dataset.toggle); a.enabled = !a.enabled; store.set('addons', addons); viewAddons(); });
+  content.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { addons = addons.filter(x => x.id !== b.dataset.del); store.set('addons', addons); viewAddons(); });
+  catalogRows($('#addonCats'));
+}
+
+// ---------- قنواتي الخمس ----------
+function saveToFive(name, url) {
+  const i = fiveSlots.findIndex(s => !s);
+  if (i < 0) { setStatus('قنواتي الخمس ممتلئة — احذف وحدة أولًا من «قنواتي الخمس»'); return; }
+  fiveSlots[i] = { name, url };
+  store.set('fiveSlots', fiveSlots);
+  setStatus(`حُفظت «${name}» في الخانة ${i + 1} من قنواتي الخمس`);
+}
+function viewFive() {
+  content.innerHTML = `<h2>قنواتي الخمس</h2>
+    <p class="empty">خمس خانات فارغة تملأها بنفسك برابط مباشر أو من قنواتك — لا روابط مدمجة. تشتغل رئيسية أو مصغّرة تعليق فوق قناة ثانية.</p>
+    <div class="five-grid">${fiveSlots.map((s, i) => `
+      <div class="slot"><div class="num">${i + 1}</div>
+      ${s ? `<div class="pname" style="font-size:19px;font-weight:700;margin:8px 0">${esc(s.name)}</div>
+        <div class="chips"><button class="chip active" data-five-play="${i}">تشغيل</button>
+        <button class="chip" data-five-del="${i}">حذف</button></div>`
+      : `<p class="empty">فارغة</p><div class="chips"><button class="chip" data-five-fill="${i}">املأها برابط</button></div>`}
+      </div>`).join('')}</div>`;
+  content.querySelectorAll('[data-five-play]').forEach(b => b.onclick = () => {
+    const s = fiveSlots[+b.dataset.fivePlay]; if (s) play(s.url, s.name, null);
+  });
+  content.querySelectorAll('[data-five-del]').forEach(b => b.onclick = () => {
+    fiveSlots[+b.dataset.fiveDel] = null; store.set('fiveSlots', fiveSlots); viewFive();
+  });
+  content.querySelectorAll('[data-five-fill]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.fiveFill;
+    modal(`<h2>الخانة ${i + 1}</h2><label>الاسم</label><input id="fiveName">
+      <label>رابط القناة المباشر</label><input id="fiveUrl" type="url">
+      <div style="display:flex;gap:10px;margin-top:14px"><button class="primary" id="fiveSave">حفظ</button>
+      <button onclick="closeModal()">إلغاء</button></div>`);
+    $('#fiveSave').onclick = () => {
+      fiveSlots[i] = { name: $('#fiveName').value.trim() || 'قناة ' + (i + 1), url: $('#fiveUrl').value.trim() };
+      store.set('fiveSlots', fiveSlots); closeModal(); viewFive();
+    };
+  });
+}
+
+// ---------- ترتيب القوائم والقنوات (أعلى/أسفل/أعلى شيء/أسفل شيء، تحديد متعدد) ----------
+function moveSelected(list, selectedIdx, mode) {
+  const sel = [...selectedIdx].sort((a, b) => a - b);
+  if (!sel.length) return list;
+  const items = sel.map(i => list[i]);
+  const rest = list.filter((_, i) => !selectedIdx.has(i));
+  if (mode === 'top') return [...items, ...rest];
+  if (mode === 'bottom') return [...rest, ...items];
+  if (mode === 'up') {
+    const at = Math.max(0, sel[0] - 1);
+    return [...rest.slice(0, at), ...items, ...rest.slice(at)];
+  }
+  const at = Math.min(rest.length, sel[0] + 1);
+  return [...rest.slice(0, at), ...items, ...rest.slice(at)];
+}
+async function viewReorder() {
+  const pls = orderedPlaylists();
+  content.innerHTML = `<h2>ترتيب القوائم والقنوات</h2>
+    <p class="empty">حدّد واحدًا أو أكثر (Ctrl+نقر) ثم حرّكهم معًا: أعلى، أسفل، أعلى شيء، أسفل شيء. يُحفظ فورًا.</p>
+    <div class="reorder-cols">
+      <div class="col"><h4>القوائم</h4><div class="rows" id="roPlaylists"></div>
+        <div class="chips" data-ro-btns="playlists"></div></div>
+      <div class="col"><h4>الأقسام</h4><div class="rows" id="roGroups"></div>
+        <div class="chips" data-ro-btns="groups"></div></div>
+      <div class="col"><h4>القنوات</h4><div class="rows" id="roChannels"></div>
+        <div class="chips" data-ro-btns="channels"></div></div>
+    </div>`;
+  const state = { plId: pls[0]?.id, group: null, sel: { playlists: new Set(), groups: new Set(), channels: new Set() } };
+  const btns = key => ['up:أعلى', 'down:أسفل', 'top:أعلى شيء', 'bottom:أسفل شيء']
+    .map(x => { const [m, l] = x.split(':'); return `<button class="chip" data-ro="${key}:${m}">${l}</button>`; }).join('');
+  content.querySelectorAll('[data-ro-btns]').forEach(el => el.innerHTML = btns(el.dataset.roBtns));
+  async function render() {
+    const plsNow = orderedPlaylists();
+    $('#roPlaylists').innerHTML = plsNow.map((p, i) =>
+      `<button class="row${state.sel.playlists.has(i) ? ' selected' : ''}" data-ro-pl="${i}"><span class="check">${state.sel.playlists.has(i) ? '✓' : ''}</span><span style="flex:1">${esc(p.name)}</span></button>`).join('')
+      || '<p class="empty">ما عندك قوائم بعد.</p>';
+    $('#roPlaylists').querySelectorAll('[data-ro-pl]').forEach(r => r.onclick = e => {
+      const i = +r.dataset.roPl;
+      if (e.ctrlKey || e.metaKey) state.sel.playlists.has(i) ? state.sel.playlists.delete(i) : state.sel.playlists.add(i);
+      else { state.plId = plsNow[i].id; state.sel.playlists = new Set([i]); state.group = null; }
+      render();
+    });
+    const pl = playlists.find(p => p.id === state.plId);
+    if (!pl) { $('#roGroups').innerHTML = ''; $('#roChannels').innerHTML = ''; return; }
+    const chans = await loadPlaylist(pl).catch(() => []);
+    let groups = applyOrder([...new Set(chans.map(c => c.group))], order.groups[pl.id], g => g);
+    if (!state.group || !groups.includes(state.group)) state.group = groups[0];
+    $('#roGroups').innerHTML = groups.map((g, i) =>
+      `<button class="row${state.sel.groups.has(i) ? ' selected' : ''}" data-ro-g="${i}"><span class="check">${state.sel.groups.has(i) ? '✓' : ''}</span><span style="flex:1">${esc(g)}</span></button>`).join('');
+    $('#roGroups').querySelectorAll('[data-ro-g]').forEach(r => r.onclick = e => {
+      const i = +r.dataset.roG;
+      if (e.ctrlKey || e.metaKey) state.sel.groups.has(i) ? state.sel.groups.delete(i) : state.sel.groups.add(i);
+      else { state.group = groups[i]; state.sel.groups = new Set([i]); }
+      render();
+    });
+    const groupChans = chans.filter(c => c.group === state.group);
+    $('#roChannels').innerHTML = groupChans.slice(0, 400).map((c, i) =>
+      `<button class="row${state.sel.channels.has(i) ? ' selected' : ''}" data-ro-c="${i}"><span class="check">${state.sel.channels.has(i) ? '✓' : ''}</span><span style="flex:1">${esc(c.name)}</span></button>`).join('');
+    $('#roChannels').querySelectorAll('[data-ro-c]').forEach(r => r.onclick = e => {
+      const i = +r.dataset.roC;
+      if (e.ctrlKey || e.metaKey) state.sel.channels.has(i) ? state.sel.channels.delete(i) : state.sel.channels.add(i);
+      else state.sel.channels = new Set([i]);
+      render();
+    });
+    content.querySelectorAll('[data-ro]').forEach(b => b.onclick = async () => {
+      const [key, mode] = b.dataset.ro.split(':');
+      if (key === 'playlists') {
+        order.playlists = moveSelected(plsNow.map(p => p.id), state.sel.playlists, mode);
+      } else if (key === 'groups') {
+        order.groups[pl.id] = moveSelected(groups, state.sel.groups, mode);
+      } else {
+        const all = chans.map(c => c.name + '|' + c.url);
+        const groupKeys = groupChans.map(c => c.name + '|' + c.url);
+        const moved = moveSelected(groupKeys, state.sel.channels, mode);
+        let gi = 0;
+        order.channels[pl.id] = all.map(k => groupKeys.includes(k) ? moved[gi++] : k);
+        delete channelsCache[pl.id];
+      }
+      store.set('order', order);
+      state.sel[key] = new Set();
+      render();
+    });
+  }
+  render();
+}
+
+// ---------- المزيد / الإعدادات ----------
+function viewMore() {
+  content.innerHTML = `<h2>المزيد</h2><div class="rows">
+    <div class="row"><span>الإصدار</span><span class="meta" id="setVer"></span></div>
+    <button class="row" id="updateBtn2"><span>التحقق من التحديثات</span><span class="meta">من داخل التطبيق</span></button>
+    <div class="row"><span>الصوتيات في المتصفح</span><span class="meta" id="ffmpegState">جارٍ الفحص…</span></div>
+    <div class="row"><span>الترجمة الذكية على الجهاز</span><span class="meta" id="modelState">جارٍ الفحص…</span></div>
+    <button class="row" onclick="show('live')"><span>القوائم والمصادر</span><span class="meta">${playlists.length} قائمة</span></button>
+    <button class="row" onclick="show('addons')"><span>إضافات المحتوى</span><span class="meta">${addons.length} إضافة</span></button>
+    <button class="row" onclick="show('reorder')"><span>ترتيب القوائم والقنوات</span><span class="meta">أعلى / أسفل / أعلى شيء / أسفل شيء</span></button>
+    <button class="row" onclick="show('five')"><span>قنواتي الخمس</span><span class="meta">${fiveSlots.filter(Boolean).length} من 5</span></button>
+    <div class="row"><span>صوتياتي المحفوظة</span><span class="meta">${savedAudios.length} صوتية</span></div>
+    </div>
+    <p class="empty">بياناتك (قوائمك وإضافاتك وترجماتك المحفوظة) تبقى على جهازك في المتصفح. للإضافة للشاشة الرئيسية: زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية».</p>`;
+  window.abra.version().then(v => { const e = $('#setVer'); if (e) e.textContent = v; });
+  window.abra.modelReady().then(r => { const e = $('#modelState'); if (e) e.textContent = r ? 'النموذج منزّل وجاهز — دون حد يومي' : 'ينزّل مرة واحدة عند أول ترجمة ذكية'; });
+  window.abra.ffmpegAvailable().then(r => { const e = $('#ffmpegState'); if (e) e.textContent = r ? 'جاهز — AAC/AC3/DTS/TrueHD/FLAC/Opus وكل الصيغ' : 'بقدر ما يدعم سفاري: AAC/MP3 غالبًا، DTS/TrueHD لا'; });
+  $('#updateBtn2').onclick = checkUpdate;
+}
+
+// ---------- Player + commentary capsule + subtitles ----------
+const video = $('#video'), mini = $('#miniVideo'), overlay = $('#subOverlay');
+let cues = [], lastArabic = '';
+let currentUrl = null, ffmpegMode = false, silentTimer = null;
+let commentary = null; // {name,url,offset}
+const NEEDS_FFMPEG = /\.(mkv|avi|wmv|flv|ts|m2ts|mts|vob|ogv)(\?|$)/i;
+function attachStream(el, url, isMini) {
+  if (/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) {
+    const h = new Hls({ maxBufferLength: 30 });
+    if (isMini) miniHls = h; else hls = h;
+    h.loadSource(url); h.attachMedia(el);
+    return h;
+  }
+  el.src = /^[a-zA-Z]:\\/.test(url) ? 'file:///' + url.replace(/\\/g, '/') : url;
+  return null;
+}
+function play(url, title, work) {
+  currentWork = work ? { ...work, title } : null;
+  currentUrl = url; ffmpegMode = false;
+  stopCommentary(false);
+  $('#playerWrap').classList.remove('hidden');
+  $('#nowTitle').textContent = title || '';
+  cues = []; lastArabic = ''; overlay.textContent = ''; $('#subProgress').textContent = '';
+  if (hls) { hls.destroy(); hls = null; }
+  clearTimeout(silentTimer);
+  video.muted = false;
+  if (NEEDS_FFMPEG.test(url)) { playViaFfmpeg(0); return; }
+  const h = attachStream(video, url, false);
+  if (h) h.on(Hls.Events.ERROR, (_e, d) => { if (d && d.fatal && !ffmpegMode) playViaFfmpeg(0); });
+  video.play().catch(() => {});
+  armSilentAudioCheck();
+}
+function armSilentAudioCheck() {
+  clearTimeout(silentTimer);
+  silentTimer = setTimeout(() => {
+    if (ffmpegMode || commentary || video.paused || video.ended || video.muted) return;
+    const decoded = video.webkitAudioDecodedByteCount;
+    if (typeof decoded === 'number' && decoded === 0 && video.currentTime > 2) playViaFfmpeg(video.currentTime);
+  }, 7000);
+}
+async function playViaFfmpeg(startSec) {
+  if (!currentUrl) return;
+  ffmpegMode = true;
+  clearTimeout(silentTimer);
+  if (hls) { hls.destroy(); hls = null; }
+  setSubProgress('تشغيل بالصوتيات في المتصفح…');
+  try {
+    video.src = await window.abra.ffmpegStreamUrl(currentUrl, startSec || 0);
+    await video.play().catch(() => {});
+    setSubProgress('');
+  } catch (e) { setSubProgress('تعذّر التشغيل في المتصفح: ' + e.message); }
+}
+video.addEventListener('error', () => { if (currentUrl && !ffmpegMode) playViaFfmpeg(video.currentTime || 0); }, true);
+$('#audioBtn').onclick = () => { if (currentUrl && !ffmpegMode) playViaFfmpeg(video.currentTime || 0); };
+$('#backBtn').onclick = () => {
+  currentUrl = null; ffmpegMode = false; clearTimeout(silentTimer);
+  stopCommentary(false);
+  video.pause(); video.removeAttribute('src'); video.load();
+  if (hls) { hls.destroy(); hls = null; }
+  $('#playerWrap').classList.add('hidden'); $('#subsMenu').classList.add('hidden');
+  show('home');
+};
+video.addEventListener('timeupdate', () => {
+  if (!cues.length) return;
+  const t = video.currentTime;
+  const c = cues.find(x => t >= x.start && t <= x.end);
+  if (c && c.ar) { lastArabic = c.ar; overlay.textContent = c.ar; }
+  else if (c && !c.ar) overlay.textContent = lastArabic;
+  else if (!cues.some(x => Math.abs(x.start - t) < 1.2)) { overlay.textContent = ''; lastArabic = ''; }
+});
+
+// Commentary: second channel/audio as top-right mini, main muted until cancelled.
+function setCommUi(on) {
+  ['#commPause', '#commDelay', '#commCancel'].forEach(s => $(s).classList.toggle('hidden', !on));
+  document.querySelectorAll('.commShift').forEach(b => b.classList.toggle('hidden', !on));
+  mini.classList.toggle('hidden', !on);
+}
+function startCommentary(name, url) {
+  commentary = { name, url, offset: 0 };
+  if (miniHls) { miniHls.destroy(); miniHls = null; }
+  attachStream(mini, url, true);
+  mini.muted = false;
+  video.muted = true; // كتم نهائي للرئيسية لين يلغي التعليق بنفسه
+  mini.play().catch(() => {});
+  setCommUi(true);
+  updateCommDelay();
+  setSubProgress('التعليق: ' + name);
+}
+function stopCommentary(restore = true) {
+  commentary = null;
+  mini.pause(); mini.removeAttribute('src'); mini.load();
+  if (miniHls) { miniHls.destroy(); miniHls = null; }
+  setCommUi(false);
+  if (restore) video.muted = false;
+}
+function updateCommDelay() {
+  $('#commDelay').textContent = commentary ? (commentary.offset > 0 ? '+' : '') + commentary.offset.toFixed(0) + 'ث' : '';
+}
+$('#commCancel').onclick = () => { stopCommentary(true); setSubProgress(''); };
+$('#commPause').onclick = () => {
+  if (mini.paused) { mini.play().catch(() => {}); $('#commPause').textContent = 'إيقاف الصوت'; }
+  else { mini.pause(); $('#commPause').textContent = 'تشغيل الصوت'; }
+};
+document.querySelectorAll('.commShift').forEach(b => b.onclick = () => {
+  if (!commentary) return;
+  const d = +b.dataset.commShift;
+  commentary.offset += d;
+  try { mini.currentTime = Math.max(0, mini.currentTime + d); } catch {}
+  updateCommDelay();
+});
+$('#commentaryBtn').onclick = async () => {
+  modal(`<h2>التعليق</h2>
+    <div class="chips"><button class="chip active" data-ctab="saved">صوتياتي المحفوظة</button>
+    <button class="chip" data-ctab="channel">من قناة</button>
+    <button class="chip" data-ctab="five">قنواتي الخمس</button>
+    <button class="chip" data-ctab="link">رابط مباشر</button></div>
+    <div id="commBody"></div>`);
+  const body = $('#commBody');
+  const renderSaved = () => {
+    body.innerHTML = `<div class="chips"><button class="chip" id="commImport">استيراد ملف صوتيات</button></div>
+      <div class="rows">${savedAudios.map(a => `<button class="row" data-comm="${esc(a.id)}"><span>${esc(a.name)}</span><span class="meta">اختيار كتعليق</span></button>`).join('')
+      || '<p class="empty">ما فيه صوتيات محفوظة — استورد ملفًا وكل صوتياته تُحفظ هنا.</p>'}</div>`;
+    $('#commImport').onclick = async () => { await importAudioFile(); renderSaved(); };
+    body.querySelectorAll('[data-comm]').forEach(r => r.onclick = () => {
+      const a = savedAudios.find(x => x.id === r.dataset.comm);
+      if (a) { closeModal(); startCommentary(a.name, a.url); }
+    });
+  };
+  const renderChannel = async () => {
+    body.innerHTML = '<input id="commSearch" type="search" placeholder="ابحث عن قناة التعليق…"><div class="rows" id="commChans" style="margin-top:10px"></div>';
+    const chans = await allChannels();
+    const draw = list => {
+      $('#commChans').innerHTML = list.slice(0, 200).map((c, i) =>
+        `<button class="row" data-ci="${i}"><span>${esc(c.name)}</span><span class="meta">اختيار كصوتية · ${esc(c._pl)}</span></button>`).join('');
+      $('#commChans').querySelectorAll('[data-ci]').forEach(r => r.onclick = () => {
+        const c = list[+r.dataset.ci]; closeModal(); startCommentary(c.name, c.url);
+      });
+    };
+    draw(chans.slice(0, 200));
+    $('#commSearch').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase();
+      draw(q ? chans.filter(c => c.name.toLowerCase().includes(q)) : chans.slice(0, 200));
+    });
+  };
+  const renderFive = () => {
+    body.innerHTML = `<div class="rows">${fiveSlots.map((s, i) => s
+      ? `<button class="row" data-five-comm="${i}"><span>${i + 1} — ${esc(s.name)}</span><span class="meta">اختيار كتعليق</span></button>`
+      : `<div class="row"><span>${i + 1} — فارغة</span></div>`).join('')}</div>`;
+    body.querySelectorAll('[data-five-comm]').forEach(r => r.onclick = () => {
+      const s = fiveSlots[+r.dataset.fiveComm]; if (s) { closeModal(); startCommentary(s.name, s.url); }
+    });
+  };
+  const renderLink = () => {
+    body.innerHTML = `<label>الاسم</label><input id="commName"><label>رابط الصوتية أو القناة</label><input id="commUrl" type="url">
+      <div style="margin-top:14px"><button class="primary" id="commGo">تشغيل كتعليق</button></div>`;
+    $('#commGo').onclick = () => {
+      const url = $('#commUrl').value.trim(); if (!url) return;
+      closeModal(); startCommentary($('#commName').value.trim() || 'تعليق', url);
+    };
+  };
+  const tabs = { saved: renderSaved, channel: renderChannel, five: renderFive, link: renderLink };
+  document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => {
+    document.querySelectorAll('[data-ctab]').forEach(x => x.classList.toggle('active', x === b));
+    tabs[b.dataset.ctab]();
+  });
+  renderSaved();
+};
+
+$('#subsBtn').onclick = async () => {
+  const menu = $('#subsMenu');
+  if (!menu.classList.contains('hidden')) { menu.classList.add('hidden'); return; }
+  menu.innerHTML = '<p class="empty">جارٍ جلب الترجمات…</p>'; menu.classList.remove('hidden');
+  menu.innerHTML = `<h4>إنجليزي ← عربي</h4>
+    <button class="row" id="embeddedEn"><span>إنجليزي ← عربي (مدمجة إن وجدت)</span></button>
+    <button class="row" id="localEn" style="margin-top:6px"><span>ملف ترجمة إنجليزي من الجهاز ← عربي</span></button>
+    <h4>من الإضافات</h4><div id="addonSubs">جارٍ الجلب…</div>`;
+  $('#embeddedEn').onclick = embeddedEnglish;
+  $('#localEn').onclick = async () => {
+    const f = await window.abra.pickFile([{ name: 'Subtitles', extensions: ['srt', 'vtt'] }]);
+    if (f) smartTranslate(parseSubs(f.text), 'local:' + f.name, f.name);
+  };
+  const box = $('#addonSubs');
+  if (!currentWork) { box.innerHTML = '<p class="empty">ترجمات الإضافات تظهر عند التشغيل من الإضافات. للقنوات والقوائم استخدم «إنجليزي ← عربي» أو ملفًا من الجهاز.</p>'; return; }
+  let subs = [];
+  for (const a of addons.filter(x => x.enabled && hasResource(x, 'subtitles', currentWork.type))) {
+    try { subs.push(...await addonSubtitles(a, currentWork.type, currentWork.id)); } catch {}
+  }
+  const saved = (await window.abra.listTranslated()).filter(s => s.key.startsWith(currentWork.type + ':' + currentWork.id));
+  let rows = saved.map(s => `<button class="row" data-saved="${esc(s.key)}"><span>العربية — تمت ترجمتها عن طريق الترجمة الذكية</span><span class="meta">${esc(s.label || '')}</span></button>`).join('');
+  rows += subs.map((s, i) => {
+    const lang = (s.lang || '').toLowerCase();
+    const en = lang.startsWith('en') || lang === 'eng';
+    return `<button class="row" data-sub="${i}" style="${en ? '' : 'opacity:.45'}"><span>${esc(s.lang || '?')} — ${esc(s._addon)}</span>
+      <span class="meta">${en ? 'اختيار للترجمة الذكية' : 'الإنجليزية فقط للترجمة الذكية'}</span></button>`;
+  }).join('');
+  box.innerHTML = rows || '<p class="empty">إضافاتك ما رجّعت ترجمات لهذا العمل، أو ما عندك إضافة ترجمات مفعّلة.</p>';
+  box.querySelectorAll('[data-saved]').forEach(r => r.onclick = async () => {
+    const srt = await window.abra.readTranslated(r.dataset.saved);
+    if (srt) { cues = parseSubs(srt).map(c => ({ ...c, ar: c.text })); $('#subsMenu').classList.add('hidden'); setSubProgress('ترجمة محفوظة جاهزة'); }
+  });
+  box.querySelectorAll('[data-sub]').forEach(r => r.onclick = async () => {
+    const s = subs[+r.dataset.sub];
+    const lang = (s.lang || '').toLowerCase();
+    if (!(lang.startsWith('en') || lang === 'eng')) return;
+    setSubProgress('جارٍ قراءة ملف الترجمة الإنجليزي كاملًا…');
+    try {
+      const text = await window.abra.fetchText(s.url);
+      smartTranslate(parseSubs(text), `${currentWork.type}:${currentWork.id}:${s.id || s.url}`, s._addon);
+    } catch (e) { setSubProgress('تعذّرت قراءة ملف الترجمة: ' + e.message); }
+  });
+};
+function embeddedEnglish() {
+  const tracks = [...video.textTracks].filter(t => (t.language || '').startsWith('en'));
+  if (!tracks.length || !tracks[0].cues || !tracks[0].cues.length) {
+    setSubProgress('ما فيه ترجمة إنجليزية مدمجة يقدر المشغّل يقراها هنا — اختر إنجليزية من «من الإضافات».');
+    return;
+  }
+  const list = [...tracks[0].cues].map(c => ({ start: c.startTime, end: c.endTime, text: c.text.replace(/<[^>]+>/g, '') }));
+  smartTranslate(list, 'embedded:' + (currentWork ? currentWork.id : $('#nowTitle').textContent), 'مدمجة');
+}
+function parseSubs(text) {
+  const out = [];
+  const blocks = text.replace(/\r/g, '').split(/\n\n+/);
+  for (const b of blocks) {
+    const lines = b.split('\n').filter(Boolean);
+    const ti = lines.findIndex(l => l.includes('-->'));
+    if (ti < 0) continue;
+    const [a, z] = lines[ti].split('-->').map(s => s.trim());
+    const toSec = s => { const p = s.replace(',', '.').split(':').map(Number); return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1]; };
+    const txt = lines.slice(ti + 1).join(' ').replace(/<[^>]+>/g, '').replace(/\{[^}]+\}/g, '').trim();
+    if (txt) out.push({ start: toSec(a), end: toSec(z.split(' ')[0]), text: txt });
+  }
+  return out.sort((x, y) => x.start - y.start);
+}
+function cleanLine(t) {
+  return t.replace(/\[[^\]]*\]/g, '').replace(/\([^)]*\)/g, '').replace(/♪/g, '')
+    .replace(/^[A-Z][A-Z .'-]{1,30}:\s*/, '').trim();
+}
+function setSubProgress(t) { $('#subProgress').textContent = t; }
+window.abra.onModelProgress(p => {
+  if (p && p.status === 'progress' && p.total) setSubProgress(`جارٍ تنزيل نموذج الترجمة على الجهاز مرة واحدة… ${Math.round(p.loaded / p.total * 100)}%`);
+});
+let translating = false;
+async function smartTranslate(list, key, label) {
+  if (!list.length) { setSubProgress('ملف الترجمة فاضي أو صيغته غير مدعومة.'); return; }
+  $('#subsMenu').classList.add('hidden');
+  cues = list.map(c => ({ ...c, ar: '' })); lastArabic = '';
+  const cache = store.get('transCache', {});
+  let done = 0;
+  cues.forEach(c => { const hit = cache[cleanLine(c.text)]; if (hit) { c.ar = hit; done++; } });
+  setSubProgress(`الترجمة الذكية على الجهاز: ${Math.round(done / cues.length * 100)}%`);
+  if (translating) return; translating = true;
+  try {
+    while (true) {
+      const now = video.currentTime || 0;
+      const pending = cues.filter(c => !c.ar)
+        .sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now)).slice(0, 24);
+      if (!pending.length) break;
+      const texts = pending.map(c => cleanLine(c.text) || c.text);
+      const out = await window.abra.translateBatch(texts);
+      pending.forEach((c, i) => { c.ar = out[i] || ''; if (c.ar) cache[texts[i]] = c.ar; });
+      done = cues.filter(c => c.ar).length;
+      setSubProgress(`الترجمة الذكية على الجهاز: ${Math.round(done / cues.length * 100)}%`);
+      const keys = Object.keys(cache);
+      if (keys.length > 30000) keys.slice(0, keys.length - 30000).forEach(k => delete cache[k]);
+      store.set('transCache', cache);
+    }
+    setSubProgress('اكتملت الترجمة الذكية على الجهاز — دون حد يومي');
+    const srt = cues.map((c, i) => `${i + 1}\n${fmtTime(c.start)} --> ${fmtTime(c.end)}\n${c.ar || c.text}\n`).join('\n');
+    await window.abra.saveTranslated(key, label, srt);
+  } catch (e) {
+    setSubProgress('تعذّرت الترجمة على الجهاز: ' + e.message + ' — تأكد من النت لأول تنزيل للنموذج فقط.');
+  } finally { translating = false; }
+}
+function fmtTime(s) {
+  const h = String(Math.floor(s / 3600)).padStart(2, '0'), m = String(Math.floor(s % 3600 / 60)).padStart(2, '0'),
+    sec = (s % 60).toFixed(3).padStart(6, '0').replace('.', ',');
+  return `${h}:${m}:${sec}`;
+}
+
+// ---------- Update ----------
+const MANIFEST = 'https://raw.githubusercontent.com/Ftygfff6/abra-updates/main/abra-owntv-pc-update.json';
+async function checkUpdate() {
+  setStatus('جارٍ التحقق من التحديثات…');
+  try {
+    const [m, v] = await Promise.all([window.abra.fetchJson(MANIFEST + '?t=' + Date.now()), window.abra.version()]);
+    const newer = m.versionName && m.versionName !== v;
+    setStatus(newer ? `فيه تحديث ${m.versionName}` : 'أنت على أحدث إصدار ' + v);
+    if (newer) {
+      modal(`<h2>تحديث ${esc(m.versionName)}</h2><p class="empty">${esc(m.notes || '')}</p>
+        <div style="display:flex;gap:10px"><button class="primary" id="doUpdate">تحديث الآن</button>
+        <button onclick="closeModal()">لاحقًا</button></div>`);
+      $('#doUpdate').onclick = async () => {
+        setStatus('جارٍ تنزيل التحديث…');
+        try { await window.abra.downloadAndRun(m.downloadUrl || m.apkUrl); setStatus('بدأ مثبّت التحديث'); }
+        catch (e) { setStatus('تعذّر التحديث: ' + e.message); }
+        closeModal();
+      };
+    }
+  } catch (e) { setStatus('تعذّر التحقق من التحديثات'); }
+}
+
+window.abra.version().then(v => $('#ver').textContent = 'الإصدار ' + v);
+show('home');
+
+/* ---------- Xbox Edge adaptations ---------- */
+// Edge on Xbox: hls.js (MSE) first for HLS, native as fallback.
+attachStream = function (el, url, isMini) {
+  if (/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) {
+    const h = new Hls({ maxBufferLength: 30 });
+    if (isMini) miniHls = h; else hls = h;
+    h.loadSource(window.abra.proxyUrl ? window.abra.proxyUrl(url) : url); h.attachMedia(el);
+    return h;
+  }
+  el.src = window.abra.proxyUrl ? window.abra.proxyUrl(url) : url;
+  return null;
+};
+// No FFmpeg in Edge: try the container natively once (Edge plays some
+// MKV/TS), and if that fails say so plainly instead of looping.
+playViaFfmpeg = async function () {
+  ffmpegMode = true; clearTimeout(silentTimer);
+  if (!currentUrl) return;
+  setSubProgress('جارٍ تجربة هذه الصيغة في مشغل Xbox…');
+  video.src = window.abra.proxyUrl ? window.abra.proxyUrl(currentUrl) : currentUrl;
+  const fail = () => setSubProgress('هذه الصيغة أو الصوتية ما يدعمها Edge على Xbox (مثل بعض MKV أو DTS/TrueHD) — جرّب مصدرًا MP4/HLS بصوت AAC أو AC3.');
+  video.addEventListener('error', fail, { once: true });
+  video.addEventListener('playing', () => { video.removeEventListener('error', fail); setSubProgress(''); }, { once: true });
+  video.play().catch(fail);
+};
+checkUpdate = async function () {
+  setStatus('جارٍ تحديث النسخة…');
+  if ('serviceWorker' in navigator) {
+    const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+    if (reg) await reg.update().catch(() => {});
+  }
+  location.reload();
+};
+
+// تأخير صوت القناة نفسها (+٥ مقترح إذا المعلّق متقدم على الصورة)، يُحفظ لكل قناة.
+// In Safari this needs WebAudio, which only works when the stream allows CORS;
+// we check first so a non-CORS stream is never silenced.
+let ownDelaySec = 0, audioCtx = null, delayNode = null, mediaSrc = null;
+function ownDelayKey() { return 'ownDelay:' + ($('#nowTitle').textContent || currentUrl || ''); }
+function showOwnDelay() {
+  const on = ownDelaySec > 0;
+  ['#ownDelay', '#ownDelayMinus', '#ownDelayPlus', '#ownDelayReset']
+    .forEach(s => $(s).classList.toggle('hidden', !on));
+  $('#ownDelay').textContent = on ? 'تأخير الصوت ' + ownDelaySec.toFixed(1) + 'ث' : '';
+}
+async function setOwnDelay(sec) {
+  sec = Math.max(0, Math.min(15, sec));
+  if (!currentUrl) return;
+  if (sec > 0 && !mediaSrc) {
+    setSubProgress('جارٍ فحص سماح المصدر بتأخير الصوت…');
+    let corsOk = false;
+    try { const r = await fetch(currentUrl, { mode: 'cors', cache: 'no-store' }); corsOk = r.ok || r.type === 'cors'; } catch {}
+    if (!corsOk) {
+      setSubProgress('هذا المصدر ما يسمح بتأخير صوت القناة في Edge (CORS) — الصوت بقى كما هو دون كتم.');
+      return;
+    }
+    try {
+      const pos = video.currentTime || 0, wasPaused = video.paused;
+      video.crossOrigin = 'anonymous';
+      if (hls) { hls.destroy(); hls = null; }
+      attachStream(video, currentUrl, false);
+      video.addEventListener('loadedmetadata', () => { try { video.currentTime = pos; } catch {} }, { once: true });
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      mediaSrc = audioCtx.createMediaElementSource(video);
+      delayNode = audioCtx.createDelay(15);
+      mediaSrc.connect(delayNode); delayNode.connect(audioCtx.destination);
+      if (!wasPaused) video.play().catch(() => {});
+    } catch (e) {
+      setSubProgress('تعذّر تأخير الصوت في Edge: ' + e.message);
+      return;
+    }
+  }
+  ownDelaySec = sec;
+  if (delayNode) delayNode.delayTime.value = sec;
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  store.set(ownDelayKey(), sec);
+  showOwnDelay();
+  setSubProgress(sec > 0
+    ? 'صوت القناة متأخر ' + sec.toFixed(1) + ' ثانية عن الصورة — أول ' + sec.toFixed(0) + ' ثوانٍ سكوت ثم يتواصل مطابقًا، وانحفظ لهذه القناة.'
+    : 'صُفّر تأخير صوت القناة.');
+}
+$('#audioBtn').onclick = () => setOwnDelay(5);
+$('#ownDelayMinus').onclick = () => setOwnDelay(ownDelaySec - 0.5);
+$('#ownDelayPlus').onclick = () => setOwnDelay(ownDelaySec + 0.5);
+$('#ownDelayReset').onclick = () => setOwnDelay(0);
+const _origPlay = play;
+play = function (url, title, work) {
+  pendingContinue = { url, title, work };
+  _origPlay(url, title, work);
+  // استئناف من موضع التوقف المحفوظ لنفس العمل (أفلام/مسلسلات) إن وُجد.
+  if (work && work.type && work.id) {
+    const e = continueWatching.find(x => x.key === `work:${work.type}:${work.id}`);
+    if (e && e.position > 15 && !(e.duration > 0 && e.position > e.duration - 30)) {
+      video.addEventListener('loadedmetadata', () => {
+        if (currentUrl === url && video.currentTime < 5) { try { video.currentTime = e.position; } catch {} }
+      }, { once: true });
+    }
+  }
+  ownDelaySec = 0; if (delayNode) delayNode.delayTime.value = 0;
+  const saved = store.get('ownDelay:' + (title || url || ''), 0);
+  showOwnDelay();
+  if (saved > 0) setTimeout(() => { if (currentUrl === url) setOwnDelay(saved); }, 800);
+};
+
+// «تابع المشاهدة»: يُسجَّل عند بدء التشغيل الفعلي، ويُحفظ موضع التوقف دوريًا،
+// ويُحذف العمل عند انتهائه. صف واحد لكل الأنواع والقوائم.
+video.addEventListener('playing', () => {
+  if (pendingContinue && pendingContinue.url === currentUrl)
+    recordContinue(pendingContinue.url, pendingContinue.title, pendingContinue.work);
+});
+let lastPosSave = 0;
+video.addEventListener('timeupdate', () => {
+  const now = Date.now();
+  if (now - lastPosSave < 5000 || !currentUrl) return;
+  lastPosSave = now;
+  const e = continueWatching.find(x => currentWork
+    ? x.key === `work:${currentWork.type}:${currentWork.id}` : x.url === currentUrl);
+  if (!e) return;
+  e.position = video.currentTime || 0;
+  if (video.duration && isFinite(video.duration)) e.duration = video.duration;
+  e.at = now;
+  saveContinue();
+});
+video.addEventListener('ended', () => {
+  if (!currentWork) return;
+  continueWatching = continueWatching.filter(x => x.key !== `work:${currentWork.type}:${currentWork.id}`);
+  saveContinue();
+});
+
+</script>
+<script>
+'use strict';
+/* IPTV Web account sync — Faisal's own accounts server.
+   First sign-in uploads this browser's existing subscriptions/addons/
+   settings/continue automatically; another device downloads them.
+   Merge is union-only and unknown server keys (TV coreBackupB64 etc.)
+   are preserved untouched. No embedded user data. */
+(function () {
+  const API = 'https://abra-qr-a96k.go.altare.global';
+  let token = localStorage.getItem('abra_token') || '';
+  let identifier = localStorage.getItem('abra_identifier') || '';
+  let baseVersion = +(localStorage.getItem('abra_sync_version') || 0);
+  let remoteData = null, pushing = false, pushTimer = null, applying = false;
+
+  async function api(path, opts) {
+    const r = await fetch(API + path, Object.assign({}, opts, {
+      headers: Object.assign({ 'Content-Type': 'application/json' },
+        token ? { Authorization: 'Bearer ' + token } : {}, (opts && opts.headers) || {})
+    }));
+    let body = {}; try { body = await r.json(); } catch {}
+    return { status: r.status, body };
+  }
+  const keyOfSource = s => [String(s.type || '').toUpperCase(), s.url || s.host || '', s.username || s.user || ''].join('|').toLowerCase();
+  function localSources() {
+    return playlists.map(p => p.type === 'xtream'
+      ? { name: p.name, type: 'XTREAM', url: p.host || '', username: p.user || '', password: p.pass || '' }
+      : { name: p.name, type: 'M3U', url: p.url || '' });
+  }
+  function sourceToPlaylist(s, i) {
+    if (String(s.type).toUpperCase() === 'XTREAM' && s.username)
+      return { id: 'plsrv' + i + '_' + Math.abs([...keyOfSource(s)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)),
+        name: s.name || 'اشتراك', type: 'xtream', host: s.url || '', user: s.username || '', pass: s.password || '' };
+    return { id: 'plsrv' + i + '_' + Math.abs([...keyOfSource(s)].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)),
+      name: s.name || 'قائمة', type: 'm3u', url: s.url || '' };
+  }
+  function unionBy(local, remote, keyFn) {
+    const out = [...local], seen = new Set(local.map(keyFn));
+    for (const r of remote || []) if (!seen.has(keyFn(r))) { out.push(r); seen.add(keyFn(r)); }
+    return out;
+  }
+  function applyRemote(data) {
+    applying = true;
+    try {
+      const remoteSources = data.sources || [];
+      const have = new Set(playlists.map(p => keyOfSource(localSources()[playlists.indexOf(p)] || p)));
+      remoteSources.forEach((s, i) => { if (!have.has(keyOfSource(s))) playlists.push(sourceToPlaylist(s, i)); });
+      // addons: TV shape {manifestUrl,name,enabled,...} -> web needs manifest; fetch lazily below
+      for (const a of data.addons || []) {
+        if (a.manifestUrl && !addons.some(x => x.manifestUrl === a.manifestUrl))
+          addons.push({ id: a.id || ('ad' + Math.random().toString(36).slice(2)), name: a.name || 'إضافة',
+            manifestUrl: a.manifestUrl, manifest: a.manifest || { resources: a.resources || [], catalogs: a.catalogs || [] },
+            enabled: a.enabled !== false });
+      }
+      for (const c of data.continue || []) {
+        const key = c.key || (c.type && c.id ? `work:${c.type}:${c.id}` : c.url ? 'ch:' + c.url : '');
+        if (!key || continueWatching.some(x => x.key === key)) continue;
+        continueWatching.push({ key, title: c.title || c.name || '', type: c.type || 'channel', id: c.id || '',
+          url: c.url || '', poster: c.poster || '', position: c.position || (c.positionMs ? c.positionMs / 1000 : 0),
+          duration: c.duration || (c.durationMs ? c.durationMs / 1000 : 0), at: c.at || c.updatedAt || Date.now() });
+      }
+      continueWatching.sort((a, b) => b.at - a.at);
+      const web = (data.settings && data.settings.web) || {};
+      if (web.savedAudios) savedAudios = unionBy(savedAudios, web.savedAudios, a => a.url);
+      if (web.fiveSlots) fiveSlots = fiveSlots.map((s, i) => s || web.fiveSlots[i] || null);
+      if (web.order && !order.playlists.length) order = web.order;
+      store.set('playlists', playlists); store.set('addons', addons);
+      store.set('continueWatching', continueWatching); store.set('savedAudios', savedAudios);
+      store.set('fiveSlots', fiveSlots); store.set('order', order);
+      // refresh manifests for addons that arrived without one
+      addons.filter(a => !a.manifest || !a.manifest.catalogs || !a.manifest.catalogs.length)
+        .forEach(a => window.abra.fetchJson(a.manifestUrl).then(m => { a.manifest = m; a.name = a.name || m.name; store.set('addons', addons); }).catch(() => {}));
+    } finally { applying = false; }
+  }
+  function snapshot() {
+    const data = Object.assign({}, remoteData || {}); // preserve TV keys untouched
+    const sources = unionBy(localSources(), (remoteData && remoteData.sources) || [], keyOfSource);
+    data.sources = sources;
+    data.playlists = sources.map(s => ({ name: s.name, url: s.url }));
+    data.addons = unionBy(addons.map(a => ({ id: a.id, name: a.name, manifestUrl: a.manifestUrl, enabled: a.enabled,
+      resources: (a.manifest && a.manifest.resources) || [], catalogs: (a.manifest && a.manifest.catalogs) || [] })),
+      (remoteData && remoteData.addons) || [], a => a.manifestUrl);
+    data.continue = unionBy(continueWatching, (remoteData && remoteData.continue) || [],
+      c => c.key || (c.type + ':' + c.id));
+    data.settings = Object.assign({}, data.settings || {}, { web: { savedAudios, fiveSlots, order } });
+    data.deviceName = 'IPTV Xbox (Edge)';
+    data.updatedAt = Date.now();
+    return data;
+  }
+  async function pull() {
+    const r = await api('/api/sync');
+    if (r.status === 401) { token = ''; localStorage.removeItem('abra_token'); return false; }
+    if (r.status !== 200) return false;
+    remoteData = r.body.data || {}; baseVersion = r.body.version || 0;
+    localStorage.setItem('abra_sync_version', baseVersion);
+    applyRemote(remoteData);
+    return true;
+  }
+  async function push() {
+    if (!token || pushing) return;
+    pushing = true;
+    try {
+      let r = await api('/api/sync', { method: 'PUT', body: JSON.stringify({ data: snapshot(), baseVersion }) });
+      if (r.status === 409) { await pull(); r = await api('/api/sync', { method: 'PUT', body: JSON.stringify({ data: snapshot(), baseVersion }) }); }
+      if (r.status === 200) {
+        baseVersion = r.body.version; localStorage.setItem('abra_sync_version', baseVersion);
+        remoteData = snapshot(); setStatus('تم الحفظ في حسابك');
+      }
+    } catch { setStatus('محفوظ على الجهاز، ويُرفع لحسابك عند رجوع النت'); }
+    pushing = false;
+  }
+  function schedulePush() {
+    if (!token || applying) return;
+    clearTimeout(pushTimer); pushTimer = setTimeout(push, 1500);
+  }
+  const origSet = store.set.bind(store);
+  store.set = function (k, v) {
+    origSet(k, v);
+    if (['playlists', 'addons', 'continueWatching', 'savedAudios', 'fiveSlots', 'order'].includes(k)) schedulePush();
+  };
+
+  function overlay(html) {
+    let el = document.getElementById('acctOverlay');
+    if (!el) { el = document.createElement('div'); el.id = 'acctOverlay'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="card2">' + html + '</div>'; el.style.display = 'flex';
+    return el;
+  }
+  function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
+  function authScreen(mode) {
+    mode = mode || 'login';
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.0.0-xbox" style="width:52px;height:52px;border-radius:16px">
+      <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
+      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
+      <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
+      <p class="empty" id="acErr"></p>
+      <button class="primary" id="acGo">${mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</button>
+      <button id="acSwitch">${mode === 'login' ? 'حساب جديد' : 'عندي حساب'}</button>`);
+    el.querySelector('#acSwitch').onclick = () => authScreen(mode === 'login' ? 'register' : 'login');
+    el.querySelector('#acPass').addEventListener('keydown', e => { if (e.key === 'Enter') el.querySelector('#acGo').click(); });
+    el.querySelector('#acGo').onclick = async () => {
+      const id = el.querySelector('#acId').value.trim(), pass = el.querySelector('#acPass').value;
+      const err = el.querySelector('#acErr');
+      try {
+        const r = await api(mode === 'login' ? '/api/login' : '/api/register',
+          { method: 'POST', body: JSON.stringify({ identifier: id, password: pass, deviceName: 'IPTV Xbox (Edge)' }) });
+        if (r.status !== 200 && r.status !== 201) {
+          err.textContent = r.body.error === 'identifier_taken' ? 'هذا الحساب موجود — سجّل دخولك.'
+            : r.body.error === 'weak_password' ? 'كلمة المرور 8 أحرف على الأقل.'
+            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة.'; return;
+        }
+        token = r.body.token; identifier = id;
+        localStorage.setItem('abra_token', token); localStorage.setItem('abra_identifier', id);
+        localStorage.removeItem('abra_guest');
+        if (r.body.recoveryCode) localStorage.setItem('abra_recovery', r.body.recoveryCode);
+        await pull(); await push(); // first sign-in uploads this browser complete, merged
+        hideOverlay(); show('home');
+        setStatus('دخلت حسابك وتزامنت بياناتك');
+        if (r.body.recoveryCode) modal(`<h2>رمز الاسترجاع</h2><p class="empty">احفظه — به وحده تسترجع حسابك لو نسيت إيميلك وكلمة المرور:</p><h3 style="direction:ltr;text-align:center">${esc(r.body.recoveryCode)}</h3><button class="primary" onclick="closeModal()">حفظته</button>`);
+      } catch { err.textContent = 'ما قدرنا نتصل بسيرفر الحسابات.'; }
+    };
+  }
+  window.abraAccount = { authScreen, push, pull,
+    get identifier() { return identifier; }, get signedIn() { return !!token; } };
+
+  const origMore = viewMore;
+  viewMore = function () {
+    origMore();
+    const rows = content.querySelector('.rows');
+    if (!rows) return;
+    const rec = localStorage.getItem('abra_recovery') || '';
+    rows.insertAdjacentHTML('afterbegin',
+      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'يلزم تسجيل الدخول'}</span></div>
+       ${rec ? `<div class="row"><span>رمز الاسترجاع</span><span class="meta" style="direction:ltr">${esc(rec)}</span></div>` : ''}
+       <button class="row" id="acctBtn"><span>${token ? 'تسجيل الخروج' : 'تسجيل الدخول / حساب جديد'}</span><span class="meta">حساب واحد لكل أجهزتك</span></button>
+       <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
+    document.getElementById('acctBtn').onclick = async () => {
+      if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
+        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier'); authScreen('login'); }
+      else authScreen('login');
+    };
+    document.getElementById('supportBtn').onclick = () =>
+      window.open('https://www.paypal.com/ncp/payment/B4PETYDX8UAZG', '_blank');
+  };
+  VIEWS.more = viewMore;
+
+  localStorage.removeItem('abra_guest'); // account is required — no guest entry
+  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } else if (!token) authScreen('login'); }); }
+  else authScreen('login');
+})();
+
+</script>
+<script>
+'use strict';
+/* IPTV Web — Xbox controller (Gamepad API) for Microsoft Edge on Xbox.
+   Same page, same design, same account/sync: this only adds controller
+   navigation. D-pad / left stick move one step per press (moderate repeat
+   while held), A activates, B goes back inside the app. Touch, mouse and
+   keyboard keep working; arrow keys use the same spatial movement. */
+(function () {
+  var BTN = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, VIEW: 8, MENU: 9,
+              UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+  var DEAD = 0.55;            // left-stick threshold
+  var REPEAT_DELAY = 380;     // ms before a held direction repeats
+  var REPEAT_EVERY = 140;     // ms between repeats (no double/triple jumps)
+  var padMode = false;
+  var reclaimUntil = 0;
+  var prevButtons = [];
+  var heldDir = null, heldSince = 0, lastMoveAt = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function visible(el) {
+    if (!el || el.disabled) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    var r = el.getBoundingClientRect();
+    if (!r || r.width === 0 || r.height === 0) return false;
+    var s = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (s && (s.display === 'none' || s.visibility === 'hidden')) return false;
+    for (var p = el.parentElement || el.parent; p; p = p.parentElement || p.parent) {
+      if (p.classList && p.classList.contains('hidden')) return false;
+      if (p.style && p.style.display === 'none') return false;
+    }
+    return true;
+  }
+  function isShown(el) {
+    return !!el && !(el.classList && el.classList.contains('hidden')) &&
+      (!el.style || el.style.display !== 'none');
+  }
+  /* The active scope: login overlay > modal > subtitles menu > player >
+     the whole app (rail + content). Focus never leaves the top layer. */
+  function scope() {
+    var acct = $('acctOverlay');
+    if (acct && isShown(acct)) return acct;
+    var modal = $('modal');
+    if (modal && isShown(modal)) return modal;
+    var player = $('playerWrap');
+    if (player && isShown(player)) {
+      var subs = $('subsMenu');
+      if (subs && isShown(subs)) return subs;
+      return player;
+    }
+    return document.body;
+  }
+  function candidates() {
+    var root = scope();
+    var list = root.querySelectorAll('button, input, select, textarea, a[href], [tabindex]');
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el.id === 'content') continue;
+      if (el.getAttribute && el.getAttribute('tabindex') === '-1' &&
+          !/BUTTON|INPUT|SELECT|TEXTAREA|A/.test(el.tagName)) continue;
+      if (visible(el)) out.push(el);
+    }
+    return out;
+  }
+  function focusEl(el) {
+    if (!el) return false;
+    document.body.classList.add('pad-mode');
+    var old = document.querySelectorAll('.pad-focus');
+    for (var i = 0; i < old.length; i++) old[i].classList.remove('pad-focus');
+    el.classList.add('pad-focus');
+    el.focus({ preventScroll: true });
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    return true;
+  }
+  function firstCandidate() {
+    var list = candidates();
+    if (!list.length) return null;
+    var root = scope();
+    if (root === document.body) {
+      var content = $('content');
+      for (var i = 0; i < list.length; i++)
+        if (content && content.contains(list[i])) return list[i];
+    }
+    return list[0];
+  }
+  function ensureFocus() {
+    var list = candidates();
+    if (list.indexOf(document.activeElement) >= 0) {
+      if (!document.activeElement.classList.contains('pad-focus'))
+        focusEl(document.activeElement);
+      return true;
+    }
+    return focusEl(firstCandidate());
+  }
+  /* Spatial move: nearest centre in that direction, LTR — right goes
+     right, left goes left, whatever the Arabic labels say. */
+  function move(dir) {
+    padMode = true;
+    reclaimUntil = Date.now() + 1500;
+    var list = candidates();
+    if (!list.length) return false;
+    var cur = document.activeElement;
+    if (list.indexOf(cur) < 0) return focusEl(firstCandidate());
+    var r = cur.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var best = null, bestScore = Infinity;
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      if (el === cur) continue;
+      var b = el.getBoundingClientRect();
+      var dx = (b.left + b.width / 2) - cx;
+      var dy = (b.top + b.height / 2) - cy;
+      var primary, secondary;
+      if (dir === 'right') { if (dx <= 4) continue; primary = dx; secondary = Math.abs(dy); }
+      else if (dir === 'left') { if (dx >= -4) continue; primary = -dx; secondary = Math.abs(dy); }
+      else if (dir === 'down') { if (dy <= 4) continue; primary = dy; secondary = Math.abs(dx); }
+      else { if (dy >= -4) continue; primary = -dy; secondary = Math.abs(dx); }
+      var score = primary + secondary * 2.5;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    if (best) return focusEl(best);
+    /* At the edge: keep focus where it is (never disappears). From the
+       content, Left returns to the rail even if geometry is odd. */
+    if (dir === 'left' && scope() === document.body) {
+      var rail = $('rail');
+      var nav = rail && (rail.querySelector('.nav.active') || rail.querySelector('.nav'));
+      if (nav && visible(nav) && cur !== nav) return focusEl(nav);
+    }
+    return false;
+  }
+  function playerOpen() { var p = $('playerWrap'); return p && isShown(p); }
+  function togglePlay() {
+    var v = $('video');
+    if (!v) return;
+    if (v.paused || v.ended) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    else v.pause();
+  }
+  function seek(sec) {
+    var v = $('video');
+    if (!v || !isFinite(v.duration) || !v.duration) return; // live: nothing to seek
+    try { v.currentTime = Math.max(0, Math.min(v.duration, (v.currentTime || 0) + sec)); } catch (e) {}
+  }
+  function afterAction() {
+    reclaimUntil = Date.now() + 1500;
+    setTimeout(function () { if (padMode) ensureFocus(); }, 60);
+    setTimeout(function () { if (padMode) ensureFocus(); }, 350);
+  }
+  function activate() {
+    padMode = true;
+    var el = document.activeElement;
+    if (playerOpen() && (!el || candidates().indexOf(el) < 0)) { togglePlay(); return; }
+    if (!el || candidates().indexOf(el) < 0) { ensureFocus(); return; }
+    el.click(); // input click opens the Xbox on-screen keyboard in Edge
+    afterAction();
+  }
+  function back() {
+    padMode = true;
+    var subs = $('subsMenu');
+    if (playerOpen() && subs && isShown(subs)) { subs.classList.add('hidden'); afterAction(); return; }
+    var modal = $('modal');
+    if (modal && isShown(modal)) {
+      if (typeof closeModal === 'function') closeModal(); else modal.classList.add('hidden');
+      afterAction(); return;
+    }
+    if (playerOpen()) { var b = $('backBtn'); if (b) b.click(); afterAction(); return; }
+    var acct = $('acctOverlay');
+    if (acct && isShown(acct)) { ensureFocus(); return; } // account is required
+    var el = document.activeElement;
+    if (el && /INPUT|TEXTAREA/.test(el.tagName)) { el.blur(); ensureFocus(); return; }
+    if (typeof view !== 'undefined' && view !== 'home' && typeof show === 'function') {
+      show('home'); afterAction(); return;
+    }
+    var rail = $('rail');
+    var nav = rail && (rail.querySelector('.nav.active') || rail.querySelector('.nav'));
+    if (nav) focusEl(nav);
+  }
+  function switchSection(step) {
+    var navs = document.querySelectorAll('#rail .nav');
+    var list = [];
+    for (var i = 0; i < navs.length; i++) if (visible(navs[i])) list.push(navs[i]);
+    if (!list.length) return;
+    var idx = 0;
+    for (var j = 0; j < list.length; j++)
+      if (list[j].classList.contains('active')) idx = j;
+    var next = list[Math.max(0, Math.min(list.length - 1, idx + step))];
+    next.click();
+    afterAction();
+  }
+  function scrollPage(step) {
+    var main = $('main');
+    if (main) main.scrollBy({ top: step * Math.max(200, main.clientHeight * 0.8), behavior: 'smooth' });
+  }
+  function press(btn) {
+    padMode = true;
+    reclaimUntil = Date.now() + 1500;
+    if (btn === BTN.A) activate();
+    else if (btn === BTN.B) back();
+    else if (btn === BTN.X) {
+      if (playerOpen()) togglePlay();
+      else if (typeof show === 'function') { show('search'); afterAction(); }
+    } else if (btn === BTN.Y) {
+      if (playerOpen()) { var s = $('subsBtn'); if (s) s.click(); afterAction(); }
+      else {
+        var rail = $('rail');
+        var nav = rail && (rail.querySelector('.nav.active') || rail.querySelector('.nav'));
+        if (nav) focusEl(nav);
+      }
+    } else if (btn === BTN.LB) { if (playerOpen()) seek(-10); else switchSection(-1); }
+    else if (btn === BTN.RB) { if (playerOpen()) seek(10); else switchSection(1); }
+    else if (btn === BTN.LT) { if (playerOpen()) seek(-60); else scrollPage(-1); }
+    else if (btn === BTN.RT) { if (playerOpen()) seek(60); else scrollPage(1); }
+    else if (btn === BTN.MENU) {
+      if (playerOpen()) { var c = $('commentaryBtn'); if (c && visible(c)) focusEl(c); }
+      else {
+        var rail2 = $('rail');
+        var nav2 = rail2 && (rail2.querySelector('.nav.active') || rail2.querySelector('.nav'));
+        if (nav2) focusEl(nav2);
+      }
+    } else if (btn === BTN.VIEW) {
+      if (!playerOpen() && typeof show === 'function') { show('home'); afterAction(); }
+    }
+  }
+  function directionOf(pad) {
+    if (!pad) return null;
+    var b = pad.buttons || [];
+    if (b[BTN.UP] && b[BTN.UP].pressed) return 'up';
+    if (b[BTN.DOWN] && b[BTN.DOWN].pressed) return 'down';
+    if (b[BTN.LEFT] && b[BTN.LEFT].pressed) return 'left';
+    if (b[BTN.RIGHT] && b[BTN.RIGHT].pressed) return 'right';
+    var x = (pad.axes && pad.axes[0]) || 0;
+    var y = (pad.axes && pad.axes[1]) || 0;
+    if (Math.abs(x) < DEAD && Math.abs(y) < DEAD) return null;
+    if (Math.abs(x) >= Math.abs(y)) return x > 0 ? 'right' : 'left';
+    return y > 0 ? 'down' : 'up';
+  }
+  /* One poll step; separated from rAF so it can be simulated in tests. */
+  function pollOnce(pad, now) {
+    now = now || Date.now();
+    if (!pad) { heldDir = null; prevButtons = []; return; }
+    var buttons = pad.buttons || [];
+    for (var i = 0; i < buttons.length; i++) {
+      var pressed = !!(buttons[i] && buttons[i].pressed);
+      if (pressed && !prevButtons[i] && i < BTN.UP) press(i);
+      prevButtons[i] = pressed;
+    }
+    var dir = directionOf(pad);
+    if (dir !== heldDir) {
+      heldDir = dir; heldSince = now;
+      if (dir) { move(dir); lastMoveAt = now; }
+    } else if (dir && now - heldSince >= REPEAT_DELAY && now - lastMoveAt >= REPEAT_EVERY) {
+      move(dir); lastMoveAt = now;
+    }
+    if (padMode && now < reclaimUntil) {
+      var list = candidates();
+      if (list.length && list.indexOf(document.activeElement) < 0) ensureFocus();
+    }
+  }
+  function loop() {
+    var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    var pad = null;
+    for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+    pollOnce(pad, Date.now());
+    requestAnimationFrame(loop);
+  }
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('gamepadconnected', function () {
+      padMode = true; reclaimUntil = Date.now() + 1500; ensureFocus();
+    });
+    /* Arrow keys share the same spatial movement (capture phase, so the
+       older linear handler in app.js never double-moves). Typing in a
+       field is untouched except Escape/Enter handled by the app itself. */
+    document.addEventListener('keydown', function (e) {
+      var tag = e.target && e.target.tagName;
+      var typing = /INPUT|TEXTAREA|SELECT/.test(tag || '');
+      var dirs = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+      if (dirs[e.key] && !typing) {
+        e.preventDefault(); e.stopPropagation(); padMode = true; move(dirs[e.key]);
+      } else if (e.key === 'Escape' && !typing) {
+        e.preventDefault(); e.stopPropagation(); padMode = true; back();
+      } else if (e.key === 'Enter' && !typing && playerOpen()) {
+        e.preventDefault(); e.stopPropagation(); padMode = true; activate();
+      }
+    }, true);
+    if (navigator.getGamepads && typeof requestAnimationFrame === 'function')
+      requestAnimationFrame(loop);
+  }
+  window.abraGamepad = { move: move, activate: activate, back: back, press: press,
+                         pollOnce: pollOnce, candidates: candidates, ensureFocus: ensureFocus,
+                         BTN: BTN };
+})();
+
+</script>
+</body></html>
