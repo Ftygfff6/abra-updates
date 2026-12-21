@@ -126,16 +126,14 @@
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.3" style="width:52px;height:52px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.4" style="width:52px;height:52px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
       <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
       <p class="empty" id="acErr"></p>
       <button class="primary" id="acGo">${mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</button>
-      <button id="acSwitch">${mode === 'login' ? 'حساب جديد' : 'عندي حساب'}</button>
-      <button id="acGuest">الدخول دون حساب</button>`);
+      <button id="acSwitch">${mode === 'login' ? 'حساب جديد' : 'عندي حساب'}</button>`);
     el.querySelector('#acSwitch').onclick = () => authScreen(mode === 'login' ? 'register' : 'login');
-    el.querySelector('#acGuest').onclick = () => { localStorage.setItem('abra_guest', '1'); hideOverlay(); };
     el.querySelector('#acPass').addEventListener('keydown', e => { if (e.key === 'Enter') el.querySelector('#acGo').click(); });
     el.querySelector('#acGo').onclick = async () => {
       const id = el.querySelector('#acId').value.trim(), pass = el.querySelector('#acPass').value;
@@ -146,7 +144,7 @@
         if (r.status !== 200 && r.status !== 201) {
           err.textContent = r.body.error === 'identifier_taken' ? 'هذا الحساب موجود — سجّل دخولك.'
             : r.body.error === 'weak_password' ? 'كلمة المرور 8 أحرف على الأقل.'
-            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة — أو ادخل دون حساب تحت.'; return;
+            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة.'; return;
         }
         token = r.body.token; identifier = id;
         localStorage.setItem('abra_token', token); localStorage.setItem('abra_identifier', id);
@@ -169,13 +167,13 @@
     if (!rows) return;
     const rec = localStorage.getItem('abra_recovery') || '';
     rows.insertAdjacentHTML('afterbegin',
-      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'دون حساب'}</span></div>
+      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'يلزم تسجيل الدخول'}</span></div>
        ${rec ? `<div class="row"><span>رمز الاسترجاع</span><span class="meta" style="direction:ltr">${esc(rec)}</span></div>` : ''}
        <button class="row" id="acctBtn"><span>${token ? 'تسجيل الخروج' : 'تسجيل الدخول / حساب جديد'}</span><span class="meta">حساب واحد لكل أجهزتك</span></button>
        <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
     document.getElementById('acctBtn').onclick = async () => {
       if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
-        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier'); viewMore(); }
+        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier'); authScreen('login'); }
       else authScreen('login');
     };
     document.getElementById('supportBtn').onclick = () =>
@@ -183,6 +181,7 @@
   };
   VIEWS.more = viewMore;
 
-  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } }); }
-  else if (!localStorage.getItem('abra_guest')) authScreen('login');
+  localStorage.removeItem('abra_guest'); // account is required — no guest entry
+  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } else if (!token) authScreen('login'); }); }
+  else authScreen('login');
 })();
