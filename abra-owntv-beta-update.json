@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 33,
-  "versionName": "1.0.28",
+  "versionCode": 34,
+  "versionName": "1.0.29",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "b1e70964a182c7b4ae85951778a465e0ab10db59ea6a56ddf250e38ff4e1e4df",
-  "notes": "IPTV 1.0.28 beta: live translation from the channel sound itself immediately, speech model bundled and prepared before the press, ready subtitles only race in parallel, automatic balance and line-by-line auto sync, no error shown."
+  "sha256": "16a96c415e60f82d0d974bbfb1f92d0d648917ac0196ce9f38d4c2931e3523b3",
+  "notes": "IPTV 1.0.29 beta: continue watching resumes the saved source directly; live translation fixed (decoded PCM guaranteed, model validated and re-extracted if broken) and fully isolated from films/series; smart subtitle auto-balance up to a minute with multi-window confidence; AI statistics page with real counters."
 }
