@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPTV — Xbox</title>
+<meta name="theme-color" content="#05080a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="IPTV">
+<link rel="manifest" href="./manifest.webmanifest?v=1.0.0-xbox">
+<link rel="apple-touch-icon" href="./icon.svg?v=1.0.0-xbox">
+<link rel="icon" href="./icon.svg?v=1.0.0-xbox">
+<link rel="stylesheet" href="./styles.css?v=1.0.0-xbox"></head>
+<body>
+<div id="app">
+  <nav id="rail" aria-label="القائمة الرئيسية">
+    <div class="logo"><img src="./icon.svg?v=1.0.0-xbox" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
+    <button data-view="search" class="nav"><span class="ico">⌕</span><span class="rail-label">بحث</span></button>
+    <button data-view="home" class="nav active"><span class="ico">⌂</span><span class="rail-label">الرئيسية</span></button>
+    <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث التلفزيوني المباشر</span></button>
+    <button data-view="sports" class="nav"><span class="ico">⚽</span><span class="rail-label">الرياضة</span></button>
+    <button data-view="epg" class="nav"><span class="ico">☰</span><span class="rail-label">دليل البرامج</span></button>
+    <button data-view="movies" class="nav"><span class="ico">🎬</span><span class="rail-label">أفلام</span></button>
+    <button data-view="series" class="nav"><span class="ico">▤</span><span class="rail-label">مسلسلات</span></button>
+    <button data-view="downloads" class="nav"><span class="ico">⬇</span><span class="rail-label">التنزيلات</span></button>
+    <button data-view="files" class="nav"><span class="ico">🗀</span><span class="rail-label">الملفات</span></button>
+    <div class="rail-sep"></div>
+    <button data-view="reorder" class="nav"><span class="ico">⇅</span><span class="rail-label">ترتيب القوائم والقنوات</span></button>
+    <button data-view="addons" class="nav"><span class="ico">⊞</span><span class="rail-label">إضافات المحتوى</span></button>
+    <button data-view="five" class="nav"><span class="ico">⑤</span><span class="rail-label">قنواتي الخمس</span></button>
+    <div class="rail-foot">
+      <button data-view="more" class="nav"><span class="ico">•••</span><span class="rail-label">المزيد</span></button>
+      <div id="ver" class="rail-label"></div>
+    </div>
+  </nav>
+  <main id="main">
+    <div id="status"></div>
+    <section id="content" tabindex="-1"></section>
+  </main>
+</div>
+
+<div id="playerWrap" class="hidden">
+  <video id="video" controls autoplay playsinline></video>
+  <video id="miniVideo" class="hidden" autoplay playsinline></video>
+  <div id="subOverlay"></div>
+  <div id="playerTop">
+    <button id="backBtn">رجوع للرئيسية</button>
+    <span id="nowTitle"></span>
+    <span id="subProgress"></span>
+  </div>
+  <div id="capsule">
+    <button id="commentaryBtn">التعليق</button>
+    <button id="commPause" class="hidden">إيقاف الصوت</button>
+    <span id="commDelay" class="hidden"></span>
+    <button data-comm-shift="-10" class="commShift hidden">تأخير 10</button>
+    <button data-comm-shift="-5" class="commShift hidden">تأخير 5</button>
+    <button data-comm-shift="-1" class="commShift hidden">تأخير 1</button>
+    <button data-comm-shift="1" class="commShift hidden">تقديم 1</button>
+    <button data-comm-shift="5" class="commShift hidden">تقديم 5</button>
+    <button data-comm-shift="10" class="commShift hidden">تقديم 10</button>
+    <button id="commCancel" class="hidden">إلغاء التعليق</button>
+    <button id="audioBtn">تأخير صوت القناة +٥</button>
+    <span id="ownDelay" class="hidden"></span>
+    <button id="ownDelayMinus" class="hidden">−٠٫٥</button>
+    <button id="ownDelayPlus" class="hidden">+٠٫٥</button>
+    <button id="ownDelayReset" class="hidden">تصفير التأخير</button>
+    <button id="subsBtn">الترجمات</button>
+  </div>
+  <div id="subsMenu" class="hidden"></div>
+</div>
+
+<div id="modal" class="hidden"><div id="modalCard"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="./shim.js?v=1.0.0-xbox"></script>
+<script src="./app.js?v=1.0.0-xbox"></script>
+<script src="./account.js?v=1.0.0-xbox"></script>
+<script src="./gamepad.js?v=1.0.0-xbox"></script>
+</body></html>
