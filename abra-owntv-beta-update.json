@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 35,
-  "versionName": "1.0.30",
+  "versionCode": 36,
+  "versionName": "1.0.31",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "5ba865c1023f708c1c32d89b8d4432869804fd571b3b932cc1f2baebc104b0fb",
-  "notes": "IPTV 1.0.30 beta: frozen channel auto-restarts on a fresh decoder and surface (no green blocks after zapping), mini picture actually shows the second channel, commentary fully isolated so the picture never stops, live translation hardened (decoded PCM guaranteed, clean PCM ungated, longer wait, recogniser refresh, microphone alternate)."
+  "sha256": "fec74771d66cc19be30c30c8996fa6664a9d4706909d1c53c915fedfd0cee8df",
+  "notes": "IPTV 1.0.31 beta: account mandatory (no guest entry), sign-out at the end of the left rail with Yes/No confirmation returning to QR, loading gate until account sync completes and IPTV playlists load on entry, full sync repair (subscriptions/addons/settings/continue/favourites/saved audios/five slots) with server read-back save confirmation."
 }
