@@ -696,14 +696,14 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def _headers(self, ctype, length):
+    def _headers(self, ctype, length, csp=None):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(length))
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Security-Policy",
+        self.send_header("Content-Security-Policy", csp or
                          "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                          "img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'self'")
         if self.headers.get("X-Forwarded-Proto", "").lower() == "https":
@@ -790,6 +790,16 @@ class Handler(BaseHTTPRequestHandler):
     _web_cache = {}
     def serve_web_app(self, path):
         import urllib.request
+        if path == "/app":
+            # Relative asset paths (./styles.css etc.) only resolve under
+            # /app/; serving the page at /app made Safari look for
+            # /styles.css and render unstyled.
+            self.send_response(302)
+            self.send_header("Location", "/app/")
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
         name = path[len("/app/"):] if path.startswith("/app/") else ""
         if name in ("", "index.html"):
             name = "index.html"
@@ -813,7 +823,19 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(502, {"error": "web_app_unavailable"})
         body = cached[1]
         self.send_response(200)
-        self._headers(types[name], len(body))
+        # The accounts-page CSP (script/style 'unsafe-inline' only) blocked
+        # /app/styles.css and /app/*.js, so Safari rendered the web app
+        # unstyled. The web app needs its own assets, the hls.js CDN,
+        # poster images, streams and addon/subtitle fetches.
+        web_csp = ("default-src 'self'; "
+                   "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                   "style-src 'self' 'unsafe-inline'; "
+                   "img-src 'self' data: https: http:; "
+                   "media-src 'self' https: http: blob:; "
+                   "connect-src 'self' https: http:; "
+                   "worker-src 'self'; manifest-src 'self'; "
+                   "font-src 'self' data:; base-uri 'self'; form-action 'self'")
+        self._headers(types[name], len(body), csp=web_csp)
         self.end_headers()
         self.wfile.write(body)
 
