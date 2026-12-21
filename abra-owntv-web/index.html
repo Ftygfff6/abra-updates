@@ -8,9 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IPTV">
-<link rel="manifest" href="./manifest.webmanifest?v=1.1.1">
-<link rel="apple-touch-icon" href="./icon.svg?v=1.1.1">
-<link rel="icon" href="./icon.svg?v=1.1.1">
+<link rel="manifest" href="./manifest.webmanifest?v=1.1.2">
+<link rel="apple-touch-icon" href="./icon.svg?v=1.1.2">
+<link rel="icon" href="./icon.svg?v=1.1.2">
 <style>
 /* Abra OwnTV PC 1.0.2 — same Stage look as the TV app: dark page #05080a, glass
    #121a1e, text #f1f5f3, muted #a7b3ae, teal accent, floating left rail capsule
@@ -135,13 +135,13 @@ button,.chip,.row{min-height:44px}
   .live-cols{grid-template-columns:220px 1fr 280px}
 }
 
-#acctOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}#acctOverlay .card2{background:#111;border:1px solid #333;border-radius:20px;padding:26px;max-width:430px;width:100%}#acctOverlay input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}#acctOverlay button{width:100%;padding:13px;border-radius:12px;margin-top:8px}
+#acctOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch}#acctOverlay .card2{background:#111;border:1px solid #333;border-radius:20px;padding:20px 26px;max-width:430px;width:100%;margin:auto}#acctOverlay input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}#acctOverlay button{width:100%;padding:13px;border-radius:12px;margin-top:8px}
 
 </style></head>
 <body>
 <div id="app">
   <nav id="rail" aria-label="القائمة الرئيسية">
-    <div class="logo"><img src="./icon.svg?v=1.1.1" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
+    <div class="logo"><img src="./icon.svg?v=1.1.2" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
     <button data-view="search" class="nav"><span class="ico">⌕</span><span class="rail-label">بحث</span></button>
     <button data-view="home" class="nav active"><span class="ico">⌂</span><span class="rail-label">الرئيسية</span></button>
     <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث التلفزيوني المباشر</span></button>
@@ -256,7 +256,7 @@ button,.chip,.row{min-height:44px}
   window.abra = {
     fetchText: async u => (await fetchChecked(u)).text(),
     fetchJson: async u => (await fetchChecked(u)).json(),
-    version: async () => '1.1.1 ويب',
+    version: async () => '1.1.2 ويب',
     openExternal: async u => { window.open(u, '_blank'); },
     pickFile: filters => pick((filters?.[0]?.extensions || []).map(e => '.' + e).join(',') || '*/*', false),
     pickMedia: () => pick('video/*,audio/*,.mkv,.ts,.m3u8', true),
@@ -283,7 +283,7 @@ button,.chip,.row{min-height:44px}
   };
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.1.1').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.1.2').catch(() => {}));
   }
 })();
 
@@ -1509,9 +1509,9 @@ video.addEventListener('ended', () => {
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.1" style="width:72px;height:72px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.2" style="width:52px;height:52px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
-      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username">
+      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
       <p class="empty" id="acErr"></p>
       <button class="primary" id="acGo">${mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</button>
@@ -1519,6 +1519,7 @@ video.addEventListener('ended', () => {
       <button id="acGuest">الدخول دون حساب</button>`);
     el.querySelector('#acSwitch').onclick = () => authScreen(mode === 'login' ? 'register' : 'login');
     el.querySelector('#acGuest').onclick = () => { localStorage.setItem('abra_guest', '1'); hideOverlay(); };
+    el.querySelector('#acPass').addEventListener('keydown', e => { if (e.key === 'Enter') el.querySelector('#acGo').click(); });
     el.querySelector('#acGo').onclick = async () => {
       const id = el.querySelector('#acId').value.trim(), pass = el.querySelector('#acPass').value;
       const err = el.querySelector('#acErr');
@@ -1528,7 +1529,7 @@ video.addEventListener('ended', () => {
         if (r.status !== 200 && r.status !== 201) {
           err.textContent = r.body.error === 'identifier_taken' ? 'هذا الحساب موجود — سجّل دخولك.'
             : r.body.error === 'weak_password' ? 'كلمة المرور 8 أحرف على الأقل.'
-            : 'بيانات الدخول غير صحيحة.'; return;
+            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة — أو ادخل دون حساب تحت.'; return;
         }
         token = r.body.token; identifier = id;
         localStorage.setItem('abra_token', token); localStorage.setItem('abra_identifier', id);
