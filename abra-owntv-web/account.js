@@ -126,7 +126,7 @@
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="icon.svg" style="width:72px;height:72px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.1" style="width:72px;height:72px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
       <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
