@@ -806,7 +806,9 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/proxy":
             self.proxy(qs)
         elif path == "/app" or path.startswith("/app/"):
-            self.serve_web_app(path)
+            self.serve_web_app(path, "/app", "abra-owntv-web")
+        elif path == "/xbox" or path.startswith("/xbox/"):
+            self.serve_web_app(path, "/xbox", "abra-owntv-xbox")
         elif path in ("/", "/index.html"):
             body = PAGE.encode("utf-8")
             self.send_response(200)
@@ -841,24 +843,25 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.send_json(404, {"error": "not_found"})
 
-    # IPTV Web/PWA hosted here at /app (Safari link on Faisal's own server).
+    # IPTV Web/PWA hosted here at /app (Safari) and the separate Xbox site
+    # at /xbox (Edge + controller), both on Faisal's own server.
     # Files are fetched from the public abra-updates repo and cached briefly,
     # so web updates publish once and appear here; accounts/QR/healthz above
     # are untouched. Whitelist only — no path traversal, no user data.
     _web_cache = {}
-    def serve_web_app(self, path):
+    def serve_web_app(self, path, mount="/app", repo_dir="abra-owntv-web"):
         import urllib.request
-        if path == "/app":
+        if path == mount:
             # Relative asset paths (./styles.css etc.) only resolve under
             # /app/; serving the page at /app made Safari look for
             # /styles.css and render unstyled.
             self.send_response(302)
-            self.send_header("Location", "/app/")
+            self.send_header("Location", mount + "/")
             self.send_header("Content-Length", "0")
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             return
-        name = path[len("/app/"):] if path.startswith("/app/") else ""
+        name = path[len(mount) + 1:] if path.startswith(mount + "/") else ""
         if name in ("", "index.html"):
             name = "index.html"
         types = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript",
@@ -868,14 +871,15 @@ class Handler(BaseHTTPRequestHandler):
                  "icon.svg": "image/svg+xml"}
         if name not in types:
             return self.send_json(404, {"error": "not_found"})
-        cached = self._web_cache.get(name)
+        cache_key = repo_dir + "/" + name
+        cached = self._web_cache.get(cache_key)
         if not cached or now() - cached[0] > 300:
             try:
                 url = ("https://raw.githubusercontent.com/Ftygfff6/abra-updates"
-                       "/main/abra-owntv-web/" + name)
+                       "/main/" + repo_dir + "/" + name)
                 with urllib.request.urlopen(url, timeout=20) as r:
                     cached = (now(), r.read())
-                self._web_cache[name] = cached
+                self._web_cache[cache_key] = cached
             except Exception:
                 if not cached:
                     return self.send_json(502, {"error": "web_app_unavailable"})
