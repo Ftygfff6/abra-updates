@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 39,
-  "versionName": "1.0.34",
+  "versionCode": 40,
+  "versionName": "1.0.35",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "7434f25b576ddfeeed5e63852e02e12ca85304c06dad929bc86b3a271efe151b",
-  "notes": "IPTV 1.0.34 beta: subscription Now Trending removed from Home entirely (hero and rows are Cinemeta only, no library-loading banner, no Home-settings toggle); freeze/stop auto-restart protection stopped entirely - no frozen watchdog rebuild/reconnect and no commentary guard auto-resume, a stopped picture stays stopped until you press, and an explicit pause holds until a second press while commentary keeps playing. Rest of 1.0.33 unchanged."
+  "sha256": "0815ba52c8090f4b5defece66793b0b43dd6f91064fce3e7d9e7418d05133100",
+  "notes": "IPTV 1.0.35 beta for Faisal only: thirty Home designs (8 Nuvio family, 10 famous apps, 12 from the directory) plus the current layout, switchable in Settings, Layout, Home screen, Home design, running live with real data and the immediate trailer; the choice is saved. Public 1.0.32 untouched."
 }
