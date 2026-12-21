@@ -1,8 +1,8 @@
 {
   "channel": "public",
-  "versionCode": 27,
-  "versionName": "1.0.22",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.22/abra-owntv-v1.0.22.apk",
-  "sha256": "3a50db797287869a6feec4a7e6eeeedb24ef8f0223aa8807c15b03c0c17842e3",
-  "notes": "IPTV 1.0.22: update channel fixed, work page on pure black (seasons/episodes, circular cast, production logo), small top subtitle-sync panel saved per episode."
+  "versionCode": 37,
+  "versionName": "1.0.32",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-v1.0.32/abra-owntv-v1.0.32.apk",
+  "sha256": "69acfc674c19f029b4251854a7400a1b402753530e7fa1eabc88207ce7acb388",
+  "notes": "IPTV 1.0.32 for everyone: QR account with automatic sync of everything, sign-out last in the left rail, no Home flash back from episodes and episodes Back goes straight Home, Cinemeta category in Movies and Series, trailer in the big Home preview box, small two-line performance counter, developer support in the left rail only, live translation and automatic subtitle balancing."
 }
