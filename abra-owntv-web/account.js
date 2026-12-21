@@ -126,9 +126,9 @@
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.1" style="width:72px;height:72px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.2" style="width:52px;height:52px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
-      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username">
+      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
       <p class="empty" id="acErr"></p>
       <button class="primary" id="acGo">${mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</button>
@@ -136,6 +136,7 @@
       <button id="acGuest">الدخول دون حساب</button>`);
     el.querySelector('#acSwitch').onclick = () => authScreen(mode === 'login' ? 'register' : 'login');
     el.querySelector('#acGuest').onclick = () => { localStorage.setItem('abra_guest', '1'); hideOverlay(); };
+    el.querySelector('#acPass').addEventListener('keydown', e => { if (e.key === 'Enter') el.querySelector('#acGo').click(); });
     el.querySelector('#acGo').onclick = async () => {
       const id = el.querySelector('#acId').value.trim(), pass = el.querySelector('#acPass').value;
       const err = el.querySelector('#acErr');
@@ -145,7 +146,7 @@
         if (r.status !== 200 && r.status !== 201) {
           err.textContent = r.body.error === 'identifier_taken' ? 'هذا الحساب موجود — سجّل دخولك.'
             : r.body.error === 'weak_password' ? 'كلمة المرور 8 أحرف على الأقل.'
-            : 'بيانات الدخول غير صحيحة.'; return;
+            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة — أو ادخل دون حساب تحت.'; return;
         }
         token = r.body.token; identifier = id;
         localStorage.setItem('abra_token', token); localStorage.setItem('abra_identifier', id);
