@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'iptv-web-v1.1.3';
+const CACHE = 'iptv-web-v1.1.4';
 const ASSETS = ['./index.html', './styles.css', './app.js', './account.js', './shim.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
