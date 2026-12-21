@@ -747,7 +747,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         path, qs = parsed.path, parse_qs(parsed.query)
-        if path in ("/", "/index.html"):
+        if path == "/app" or path.startswith("/app/"):
+            self.serve_web_app(path)
+        elif path in ("/", "/index.html"):
             body = PAGE.encode("utf-8")
             self.send_response(200)
             self._headers("text/html; charset=utf-8", len(body))
@@ -780,6 +782,40 @@ class Handler(BaseHTTPRequestHandler):
                                      "updatedAt": iso(sync["updatedAt"]) if sync["updatedAt"] else None})
         else:
             self.send_json(404, {"error": "not_found"})
+
+    # IPTV Web/PWA hosted here at /app (Safari link on Faisal's own server).
+    # Files are fetched from the public abra-updates repo and cached briefly,
+    # so web updates publish once and appear here; accounts/QR/healthz above
+    # are untouched. Whitelist only — no path traversal, no user data.
+    _web_cache = {}
+    def serve_web_app(self, path):
+        import urllib.request
+        name = path[len("/app/"):] if path.startswith("/app/") else ""
+        if name in ("", "index.html"):
+            name = "index.html"
+        types = {"index.html": "text/html; charset=utf-8", "app.js": "text/javascript",
+                 "account.js": "text/javascript", "shim.js": "text/javascript",
+                 "sw.js": "text/javascript", "styles.css": "text/css",
+                 "manifest.webmanifest": "application/manifest+json",
+                 "icon.svg": "image/svg+xml"}
+        if name not in types:
+            return self.send_json(404, {"error": "not_found"})
+        cached = self._web_cache.get(name)
+        if not cached or now() - cached[0] > 300:
+            try:
+                url = ("https://raw.githubusercontent.com/Ftygfff6/abra-updates"
+                       "/main/abra-owntv-web/" + name)
+                with urllib.request.urlopen(url, timeout=20) as r:
+                    cached = (now(), r.read())
+                self._web_cache[name] = cached
+            except Exception:
+                if not cached:
+                    return self.send_json(502, {"error": "web_app_unavailable"})
+        body = cached[1]
+        self.send_response(200)
+        self._headers(types[name], len(body))
+        self.end_headers()
+        self.wfile.write(body)
 
     def do_POST(self):
         path = urlparse(self.path).path
