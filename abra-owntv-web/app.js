@@ -371,28 +371,44 @@ function viewSearch() {
   let timer;
   box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => doSearch(box.value.trim()), 350); });
 }
+let searchSeq = 0;
 async function doSearch(q) {
   const body = $('#searchBody'); if (!body || q.length < 2) return;
-  body.innerHTML = '<p class="empty">جارٍ البحث…</p>';
-  let html = '';
-  const chans = (await allChannels()).filter(c => c.name.toLowerCase().includes(q.toLowerCase())).slice(0, 40);
-  if (chans.length) html += `<h3>قنوات</h3><div class="rows">${chans.map(c =>
-    `<button class="row" data-url="${esc(c.url)}" data-name="${esc(c.name)}"><span>${esc(c.name)}</span><span class="meta">${esc(c.group)} · ${esc(c._pl)}</span></button>`).join('')}</div>`;
-  body.innerHTML = html || '<p class="empty">جارٍ بحث الإضافات…</p>';
-  bindChannelRows(body);
+  const seq = ++searchSeq;
+  const alive = () => seq === searchSeq && document.body.contains(body);
+  body.innerHTML = '<p class="empty" id="searchWait">جارٍ البحث…</p><div id="searchChans"></div><div id="searchAddons"></div>';
+  const ql = q.toLowerCase();
+  // Channels and addons search in parallel and render as each lands: a slow
+  // or hanging playlist must never block the whole search (that is what made
+  // search look dead). Cached lists answer instantly.
+  const chansP = allChannels().then(all => {
+    if (!alive()) return;
+    const chans = all.filter(c => c.name.toLowerCase().includes(ql)).slice(0, 40);
+    const box = $('#searchChans');
+    if (box && chans.length) {
+      box.innerHTML = `<h3>قنوات</h3><div class="rows">${chans.map(c =>
+        `<button class="row" data-url="${esc(c.url)}" data-name="${esc(c.name)}"><span>${esc(c.name)}</span><span class="meta">${esc(c.group)} · ${esc(c._pl)}</span></button>`).join('')}</div>`;
+      bindChannelRows(box);
+    }
+  }).catch(() => {});
+  const addonJobs = [];
   for (const a of addons.filter(x => x.enabled)) {
     for (const cat of (a.manifest.catalogs || [])) {
       const searchable = (cat.extra || []).some(x => x.name === 'search') || (cat.extraSupported || []).includes('search');
       if (!searchable) continue;
-      try {
-        const metas = await addonCatalog(a, cat, q);
-        if (!metas.length) continue;
-        body.insertAdjacentHTML('beforeend', `<h3>${esc(cat.name || cat.id)} — من إضافة: ${esc(a.name)}</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`);
-        bindCards(body);
-      } catch {}
+      addonJobs.push(addonCatalog(a, cat, q).then(metas => {
+        if (!alive() || !metas.length) return;
+        const box = $('#searchAddons'); if (!box) return;
+        box.insertAdjacentHTML('beforeend', `<h3>${esc(cat.name || cat.id)} — من إضافة: ${esc(a.name)}</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`);
+        bindCards(box);
+      }).catch(() => {}));
     }
   }
-  if (!body.querySelector('.row,.card')) body.innerHTML = '<p class="empty">ما فيه نتائج في قوائمك وإضافاتك.</p>';
+  await Promise.allSettled([chansP, ...addonJobs]);
+  if (!alive()) return;
+  const wait = $('#searchWait'); if (wait) wait.remove();
+  if (!body.querySelector('.row,.card'))
+    body.innerHTML = '<p class="empty">ما فيه نتائج في قوائمك وإضافاتك.</p>';
 }
 function bindChannelRows(root) {
   root.querySelectorAll('[data-url]').forEach(r => r.onclick = () => play(r.dataset.url, r.dataset.name, null));
