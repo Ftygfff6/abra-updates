@@ -8,9 +8,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IPTV">
-<link rel="manifest" href="./manifest.webmanifest?v=1.1.4">
-<link rel="apple-touch-icon" href="./icon.svg?v=1.1.4">
-<link rel="icon" href="./icon.svg?v=1.1.4">
+<link rel="manifest" href="./manifest.webmanifest?v=1.1.5">
+<link rel="apple-touch-icon" href="./icon.svg?v=1.1.5">
+<link rel="icon" href="./icon.svg?v=1.1.5">
 <style>
 /* Abra OwnTV PC 1.0.2 — same Stage look as the TV app: dark page #05080a, glass
    #121a1e, text #f1f5f3, muted #a7b3ae, teal accent, floating left rail capsule
@@ -141,7 +141,7 @@ button,.chip,.row{min-height:44px}
 <body>
 <div id="app">
   <nav id="rail" aria-label="القائمة الرئيسية">
-    <div class="logo"><img src="./icon.svg?v=1.1.4" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
+    <div class="logo"><img src="./icon.svg?v=1.1.5" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
     <button data-view="search" class="nav"><span class="ico">⌕</span><span class="rail-label">بحث</span></button>
     <button data-view="home" class="nav active"><span class="ico">⌂</span><span class="rail-label">الرئيسية</span></button>
     <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث التلفزيوني المباشر</span></button>
@@ -293,7 +293,7 @@ button,.chip,.row{min-height:44px}
     proxyUrl: proxyUrlSync,
     fetchText: async u => (await fetchChecked(u)).text(),
     fetchJson: async u => (await fetchChecked(u)).json(),
-    version: async () => '1.1.4 ويب',
+    version: async () => '1.1.5 ويب',
     openExternal: async u => { window.open(u, '_blank'); },
     pickFile: filters => pick((filters?.[0]?.extensions || []).map(e => '.' + e).join(',') || '*/*', false),
     pickMedia: () => pick('video/*,audio/*,.mkv,.ts,.m3u8', true),
@@ -320,7 +320,7 @@ button,.chip,.row{min-height:44px}
   };
 
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.1.4').catch(() => {}));
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js?v=1.1.5').catch(() => {}));
   }
 })();
 
@@ -344,6 +344,8 @@ let savedAudios = store.get('savedAudios', []);       // {id,name,url}
 let fiveSlots = store.get('fiveSlots', [null, null, null, null, null]); // {name,url}
 let order = store.get('order', { playlists: [], groups: {}, channels: {} });
 let channelsCache = {};
+let playlistMeta = {};   // id -> {complete, at, cats, loadedGroups}
+let playlistLoading = {}; // id -> Promise (full background refresh)
 let view = 'home', currentWork = null, hls = null, miniHls = null;
 let liveState = { plId: null, group: null, channel: null };
 
@@ -360,35 +362,145 @@ function applyOrder(items, keys, keyOf) {
 function orderedPlaylists() { return applyOrder(playlists, order.playlists, p => p.id); }
 
 // ---------- Playlists (Live TV) ----------
-async function loadPlaylist(pl) {
-  if (channelsCache[pl.id]) return channelsCache[pl.id];
-  setStatus('جارٍ تحميل ' + pl.name + '…');
+// Speed (1.1.5): a big Xtream list is several MB uncompressed through the
+// proxy, and it used to be re-downloaded in full on every page open with no
+// persistent cache. Now: (1) parsed lists are cached in IndexedDB and open
+// instantly, refreshing in the background when older than the TTL;
+// (2) a first-ever Xtream open fetches only the categories + the first
+// category's streams, renders at once, and downloads the full list in the
+// background (other categories load on demand until it lands).
+const PL_CACHE_TTL = 10 * 60 * 1000;
+function plFingerprint(pl) {
+  const src = [pl.type, pl.host || '', pl.user || '', pl.url || '', pl.text ? pl.text.length : ''].join('|');
+  let h = 5381; for (let i = 0; i < src.length; i++) h = ((h << 5) + h + src.charCodeAt(i)) >>> 0;
+  return pl.id + ':' + h.toString(36);
+}
+function idbPlaylist(mode, key, value) {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('no idb'));
+    const req = indexedDB.open('iptv-playlists', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('lists');
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const tx = req.result.transaction('lists', mode === 'get' ? 'readonly' : 'readwrite');
+      const store = tx.objectStore('lists');
+      const op = mode === 'get' ? store.get(key) : store.put(value, key);
+      op.onsuccess = () => resolve(op.result);
+      op.onerror = () => reject(op.error);
+      tx.oncomplete = () => req.result.close();
+    };
+  });
+}
+async function readPlaylistCache(pl) {
+  try { const r = await idbPlaylist('get', plFingerprint(pl)); return (r && Array.isArray(r.rows)) ? r : null; }
+  catch { return null; }
+}
+function savePlaylistCache(pl, chans) {
+  idbPlaylist('put', plFingerprint(pl),
+    { at: Date.now(), rows: chans.map(c => [c.name, c.group, c.logo || '', c.url]) }).catch(() => {});
+}
+function xtreamApi(pl) {
+  const base = pl.host.replace(/\/$/, '');
+  return { base, api: `${base}/player_api.php?username=${encodeURIComponent(pl.user)}&password=${encodeURIComponent(pl.pass)}` };
+}
+function mapXtreamStreams(pl, base, streams, catName) {
+  return (streams || []).map(s => ({
+    name: s.name, group: catName[s.category_id] || 'عام', logo: s.stream_icon || '',
+    url: `${base}/live/${encodeURIComponent(pl.user)}/${encodeURIComponent(pl.pass)}/${s.stream_id}.m3u8`
+  }));
+}
+async function fetchPlaylistFull(pl) {
   let chans = [];
   if (pl.type === 'm3u') {
     const text = pl.text || await window.abra.fetchText(pl.url);
     chans = parseM3U(text);
   } else {
-    const base = pl.host.replace(/\/$/, '');
-    const api = `${base}/player_api.php?username=${encodeURIComponent(pl.user)}&password=${encodeURIComponent(pl.pass)}`;
+    const { base, api } = xtreamApi(pl);
     const [cats, streams] = await Promise.all([
       window.abra.fetchJson(api + '&action=get_live_categories').catch(() => []),
       window.abra.fetchJson(api + '&action=get_live_streams')
     ]);
     const catName = {}; (cats || []).forEach(c => catName[c.category_id] = c.category_name);
-    chans = (streams || []).map(s => ({
-      name: s.name, group: catName[s.category_id] || 'عام', logo: s.stream_icon || '',
-      url: `${base}/live/${encodeURIComponent(pl.user)}/${encodeURIComponent(pl.pass)}/${s.stream_id}.m3u8`
-    }));
+    chans = mapXtreamStreams(pl, base, streams, catName);
   }
   chans = applyOrder(chans, order.channels[pl.id], c => c.name + '|' + c.url);
-  channelsCache[pl.id] = chans; setStatus('');
+  channelsCache[pl.id] = chans;
+  playlistMeta[pl.id] = { complete: true, at: Date.now() };
+  savePlaylistCache(pl, chans);
   return chans;
+}
+function refreshPlaylistInBackground(pl, onFull) {
+  if (playlistLoading[pl.id]) {
+    if (onFull) playlistLoading[pl.id].then(ch => { if (ch) onFull(ch); }).catch(() => {});
+    return playlistLoading[pl.id];
+  }
+  const p = fetchPlaylistFull(pl)
+    .then(ch => { if (onFull) onFull(ch); return ch; })
+    .catch(() => null)
+    .finally(() => { delete playlistLoading[pl.id]; });
+  playlistLoading[pl.id] = p;
+  return p;
+}
+async function loadXtreamFirstCategory(pl, opts) {
+  const { base, api } = xtreamApi(pl);
+  const cats = await window.abra.fetchJson(api + '&action=get_live_categories');
+  if (!Array.isArray(cats) || !cats.length) throw new Error('no categories');
+  const names = applyOrder(cats.map(c => c.category_name), order.groups[pl.id], g => g);
+  const firstName = names.includes(liveState.group) ? liveState.group : names[0];
+  const first = cats.find(c => c.category_name === firstName) || cats[0];
+  const streams = await window.abra.fetchJson(
+    api + '&action=get_live_streams&category_id=' + encodeURIComponent(first.category_id));
+  const catName = {}; cats.forEach(c => catName[c.category_id] = c.category_name);
+  const chans = applyOrder(mapXtreamStreams(pl, base, streams, catName),
+    order.channels[pl.id], c => c.name + '|' + c.url);
+  channelsCache[pl.id] = chans;
+  playlistMeta[pl.id] = { complete: false, at: 0, cats, loadedGroups: new Set([first.category_name]) };
+  refreshPlaylistInBackground(pl, opts.onFull);
+  return chans;
+}
+async function loadXtreamCategory(pl, groupName) {
+  const meta = playlistMeta[pl.id];
+  if (!meta || meta.complete || meta.loadedGroups.has(groupName)) return channelsCache[pl.id] || [];
+  const cat = (meta.cats || []).find(c => c.category_name === groupName);
+  if (!cat) return channelsCache[pl.id] || [];
+  const { base, api } = xtreamApi(pl);
+  const streams = await window.abra.fetchJson(
+    api + '&action=get_live_streams&category_id=' + encodeURIComponent(cat.category_id));
+  const catName = {}; meta.cats.forEach(c => catName[c.category_id] = c.category_name);
+  const seen = new Set((channelsCache[pl.id] || []).map(c => c.url));
+  const extra = mapXtreamStreams(pl, base, streams, catName).filter(c => !seen.has(c.url));
+  channelsCache[pl.id] = applyOrder([...(channelsCache[pl.id] || []), ...extra],
+    order.channels[pl.id], c => c.name + '|' + c.url);
+  meta.loadedGroups.add(groupName);
+  return channelsCache[pl.id];
+}
+async function loadPlaylist(pl, opts = {}) {
+  const meta = playlistMeta[pl.id];
+  if (channelsCache[pl.id] && meta && meta.complete) {
+    if (Date.now() - meta.at > PL_CACHE_TTL) refreshPlaylistInBackground(pl, opts.onFull);
+    return channelsCache[pl.id];
+  }
+  const cached = await readPlaylistCache(pl);
+  if (cached) {
+    const chans = applyOrder(
+      cached.rows.map(r => ({ name: r[0], group: r[1], logo: r[2], url: r[3] })),
+      order.channels[pl.id], c => c.name + '|' + c.url);
+    channelsCache[pl.id] = chans;
+    playlistMeta[pl.id] = { complete: true, at: cached.at || 0 };
+    if (Date.now() - (cached.at || 0) > PL_CACHE_TTL) refreshPlaylistInBackground(pl, opts.onFull);
+    return chans;
+  }
+  if (opts.fast && pl.type !== 'm3u') {
+    try { return await loadXtreamFirstCategory(pl, opts); } catch { /* full load below */ }
+  }
+  setStatus('جارٍ تحميل ' + pl.name + '…');
+  try { return await fetchPlaylistFull(pl); } finally { setStatus(''); }
 }
 function parseM3U(text) {
   const out = []; let cur = null;
   for (const line of text.split(/\r?\n/)) {
     if (line.startsWith('#EXTINF')) {
-      const name = line.split(',').slice(1).join(',').trim();
+      const name = line.slice(line.indexOf(',') + 1).trim();
       const group = (line.match(/group-title="([^"]*)"/) || [])[1] || 'عام';
       const logo = (line.match(/tvg-logo="([^"]*)"/) || [])[1] || '';
       cur = { name, group, logo };
@@ -397,11 +509,10 @@ function parseM3U(text) {
   return out;
 }
 async function allChannels() {
-  const out = [];
-  for (const pl of orderedPlaylists()) {
-    try { (await loadPlaylist(pl)).forEach(c => out.push({ ...c, _pl: pl.name })); } catch {}
-  }
-  return out;
+  const parts = await Promise.all(orderedPlaylists().map(async pl => {
+    try { return (await loadPlaylist(pl)).map(c => ({ ...c, _pl: pl.name })); } catch { return []; }
+  }));
+  return parts.flat();
 }
 
 // ---------- Addons ----------
@@ -630,48 +741,121 @@ async function openPlaylist(id, sportOnly) {
   const pl = playlists.find(p => p.id === id); if (!pl) return;
   liveState.plId = id;
   content.querySelectorAll('[data-pl]').forEach(b => b.classList.toggle('active', b.dataset.pl === id));
-  const body = $('#liveBody'); body.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
-  try {
-    let chans = await loadPlaylist(pl);
+  const body = $('#liveBody'); if (!body) return;
+  const stillHere = () => document.body.contains(body) && liveState.plId === id &&
+    (view === 'live' || view === 'sports');
+  let query = '';
+  const renderLive = chansIn => {
+    if (!stillHere()) return;
+    let chans = chansIn;
     if (sportOnly) {
       const sport = chans.filter(c => /sport|رياض|bein|ssc|alkass|الكاس/i.test(c.group + ' ' + c.name));
       if (sport.length) chans = sport;
     }
-    let groups = [...new Set(chans.map(c => c.group))];
+    const meta = playlistMeta[pl.id] || {};
+    // One pass for counts and per-group lists (was one full filter per group).
+    const counts = new Map(), byGroup = new Map();
+    for (const c of chans) {
+      counts.set(c.group, (counts.get(c.group) || 0) + 1);
+      if (!byGroup.has(c.group)) byGroup.set(c.group, []);
+      byGroup.get(c.group).push(c);
+    }
+    let groups = (!meta.complete && meta.cats)
+      ? meta.cats.map(c => c.category_name)
+      : [...byGroup.keys()];
+    if (sportOnly) groups = groups.filter(g => byGroup.has(g));
     groups = applyOrder(groups, order.groups[pl.id], g => g);
+    const searchWasFocused = document.activeElement && document.activeElement.id === 'chanSearch';
     body.innerHTML = `<div class="live-cols">
       <div class="col"><h4>الأقسام</h4><div class="rows" id="groupRows">
-        ${groups.map(g => `<button class="row" data-g="${esc(g)}"><span>${esc(g)}</span><span class="meta">${chans.filter(c => c.group === g).length}</span></button>`).join('')}
+        ${groups.map(g => `<button class="row" data-g="${esc(g)}"><span>${esc(g)}</span><span class="meta">${counts.has(g) ? counts.get(g) : ''}</span></button>`).join('')}
       </div></div>
-      <div class="col"><h4>القنوات</h4><input id="chanSearch" type="search" placeholder="ابحث في القنوات…" style="margin-bottom:10px">
+      <div class="col"><h4>القنوات</h4><input id="chanSearch" type="search" placeholder="ابحث في القنوات…" style="margin-bottom:10px" value="${esc(query)}">
         <div class="rows" id="chanRows"></div></div>
       <div class="col preview" id="preview"><p class="empty">اختر قناة للمعاينة، واضغط تشغيل أو Enter.</p></div>
     </div>`;
-    const renderChans = list => {
-      $('#chanRows').innerHTML = list.slice(0, 600).map(c => `
+    const rowHtml = c => `
         <button class="row" data-url="${esc(c.url)}" data-name="${esc(c.name)}" data-group="${esc(c.group)}" data-logo="${esc(c.logo || '')}">
-          ${c.logo ? `<img class="logo" src="${esc(c.logo)}" loading="lazy" onerror="this.remove()">` : ''}
-          <span style="flex:1">${esc(c.name)}</span><span class="meta">${esc(c.group)}</span></button>`).join('')
-        || '<p class="empty">ما فيه قنوات هنا.</p>';
-      $('#chanRows').querySelectorAll('.row').forEach(r => {
+          ${c.logo ? `<img class="logo" src="${esc(c.logo)}" loading="lazy" decoding="async" onerror="this.remove()">` : ''}
+          <span style="flex:1">${esc(c.name)}</span><span class="meta">${esc(c.group)}</span></button>`;
+    // Paged rendering: first 120 rows now, the rest on demand, so a group
+    // with thousands of channels never blocks the page on first paint.
+    const renderChans = list => {
+      const box = $('#chanRows'); if (!box) return;
+      let shown = 0;
+      const bind = root => root.querySelectorAll('.row').forEach(r => {
         r.onclick = () => previewChannel(r.dataset);
         r.ondblclick = () => play(r.dataset.url, r.dataset.name, null);
         r.onkeydown = e => { if (e.key === 'Enter') play(r.dataset.url, r.dataset.name, null); };
       });
+      const more = () => {
+        const next = list.slice(shown, shown + 200);
+        shown += next.length;
+        const old = box.querySelector('#chanMore'); if (old) old.remove();
+        box.insertAdjacentHTML('beforeend', next.map(rowHtml).join(''));
+        bind(box);
+        if (shown < list.length)
+          box.insertAdjacentHTML('beforeend',
+            `<button class="chip" id="chanMore" style="margin:10px auto">عرض المزيد (${list.length - shown} باقية)</button>`);
+        const btn = box.querySelector('#chanMore');
+        if (btn) btn.onclick = more;
+      };
+      box.innerHTML = list.length ? '' : '<p class="empty">ما فيه قنوات هنا.</p>';
+      if (list.length) { shown = Math.min(120, list.length);
+        box.innerHTML = list.slice(0, shown).map(rowHtml).join(''); bind(box);
+        if (shown < list.length) {
+          box.insertAdjacentHTML('beforeend',
+            `<button class="chip" id="chanMore" style="margin:10px auto">عرض المزيد (${list.length - shown} باقية)</button>`);
+          box.querySelector('#chanMore').onclick = more;
+        } }
     };
-    const renderGroup = g => {
+    const renderGroup = async g => {
       liveState.group = g;
       body.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('selected', x.dataset.g === g));
-      renderChans(chans.filter(c => c.group === g));
+      const m = playlistMeta[pl.id] || {};
+      if (!m.complete && m.loadedGroups && !m.loadedGroups.has(g)) {
+        const box = $('#chanRows');
+        if (box) box.innerHTML = '<p class="empty">جارٍ تحميل القسم…</p>';
+        try { await loadXtreamCategory(pl, g); } catch {}
+        if (stillHere() && liveState.group === g && !query) renderLive(channelsCache[pl.id] || chansIn);
+        return;
+      }
+      renderChans(byGroup.get(g) || []);
     };
-    body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => renderGroup(b.dataset.g));
+    body.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { query = ''; const sb = $('#chanSearch'); if (sb) sb.value = ''; renderGroup(b.dataset.g); });
+    let searchTimer;
     $('#chanSearch').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
-      if (q.length < 1) return renderGroup(liveState.group || groups[0]);
-      renderChans(chans.filter(c => c.name.toLowerCase().includes(q)));
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        query = e.target.value.trim().toLowerCase();
+        if (query.length < 1) return renderGroup(liveState.group || groups[0]);
+        const m = playlistMeta[pl.id] || {};
+        if (!m.complete) {
+          const box = $('#chanRows');
+          if (box) box.innerHTML = '<p class="empty">جارٍ تحميل بقية القائمة للبحث…</p>';
+          refreshPlaylistInBackground(pl, full => { if (stillHere()) renderLive(full); });
+          return;
+        }
+        renderChans(chans.filter(c => c.name.toLowerCase().includes(query)));
+      }, 180);
     });
-    if (groups.length) renderGroup(groups.includes(liveState.group) ? liveState.group : groups[0]);
-  } catch (e) { body.innerHTML = `<p class="empty">تعذّر تحميل القائمة: ${esc(e.message)}</p>`; }
+    if (query) {
+      const m = playlistMeta[pl.id] || {};
+      if (m.complete) renderChans(chans.filter(c => c.name.toLowerCase().includes(query)));
+      else renderGroup(groups.includes(liveState.group) ? liveState.group : groups[0]);
+    } else if (groups.length) {
+      renderGroup(groups.includes(liveState.group) ? liveState.group : groups[0]);
+    }
+    if (searchWasFocused) { const sb = $('#chanSearch'); if (sb) { sb.focus(); sb.setSelectionRange(sb.value.length, sb.value.length); } }
+  };
+  body.innerHTML = '<p class="empty">جارٍ التحميل…</p>';
+  try {
+    const chans = await loadPlaylist(pl, {
+      fast: !sportOnly,
+      onFull: full => { if (stillHere()) renderLive(full); }
+    });
+    renderLive(chans);
+  } catch (e) { if (stillHere()) body.innerHTML = `<p class="empty">تعذّر تحميل القائمة: ${esc(e.message)}</p>`; }
 }
 function previewChannel(d) {
   liveState.channel = d;
@@ -959,7 +1143,7 @@ async function viewReorder() {
         const moved = moveSelected(groupKeys, state.sel.channels, mode);
         let gi = 0;
         order.channels[pl.id] = all.map(k => groupKeys.includes(k) ? moved[gi++] : k);
-        delete channelsCache[pl.id];
+        delete channelsCache[pl.id]; delete playlistMeta[pl.id];
       }
       store.set('order', order);
       state.sel[key] = new Set();
@@ -1546,7 +1730,7 @@ video.addEventListener('ended', () => {
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.4" style="width:52px;height:52px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.5" style="width:52px;height:52px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
       <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
@@ -1593,7 +1777,9 @@ video.addEventListener('ended', () => {
        <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
     document.getElementById('acctBtn').onclick = async () => {
       if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
-        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier'); authScreen('login'); }
+        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier');
+        try { indexedDB.deleteDatabase('iptv-playlists'); } catch {} // cached channel lists go with the account
+        authScreen('login'); }
       else authScreen('login');
     };
     document.getElementById('supportBtn').onclick = () =>
