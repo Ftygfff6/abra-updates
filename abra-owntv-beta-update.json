@@ -1,8 +1,8 @@
 {
   "channel": "beta",
-  "versionCode": 40,
-  "versionName": "1.0.35",
+  "versionCode": 41,
+  "versionName": "1.0.36",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-owntv-beta-latest/abra-owntv-beta.apk",
-  "sha256": "0815ba52c8090f4b5defece66793b0b43dd6f91064fce3e7d9e7418d05133100",
-  "notes": "IPTV 1.0.35 beta for Faisal only: thirty Home designs (8 Nuvio family, 10 famous apps, 12 from the directory) plus the current layout, switchable in Settings, Layout, Home screen, Home design, running live with real data and the immediate trailer; the choice is saved. Public 1.0.32 untouched."
+  "sha256": "26e60a6b956761c79c35d7a9ed9e303b29b8c5230f21e7fbfcb129462760a191",
+  "notes": "IPTV 1.0.36 beta for Faisal only: Sparkle TV official Home, trailer fixed with no YouTube mark, thirty trial designs each for work/sources/addons/live/movies-series/search/settings in Settings Layout, Menu button goes straight Home. Public 1.0.32 untouched."
 }
