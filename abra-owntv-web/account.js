@@ -126,7 +126,7 @@
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   function authScreen(mode) {
     mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.4" style="width:52px;height:52px;border-radius:16px">
+    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.5" style="width:52px;height:52px;border-radius:16px">
       <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
       <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
       <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
@@ -173,7 +173,9 @@
        <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
     document.getElementById('acctBtn').onclick = async () => {
       if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
-        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier'); authScreen('login'); }
+        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier');
+        try { indexedDB.deleteDatabase('iptv-playlists'); } catch {} // cached channel lists go with the account
+        authScreen('login'); }
       else authScreen('login');
     };
     document.getElementById('supportBtn').onclick = () =>
