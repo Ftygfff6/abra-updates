@@ -18,6 +18,7 @@
     if (!auth) return '';
     try {
       const r = await fetch(PROXY_BASE + '/api/proxy-token', { method: 'POST',
+        signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined,
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth }, body: '{}' });
       if (!r.ok) return '';
       const b = await r.json();
@@ -39,7 +40,7 @@
         await proxyToken(); u = proxyUrlSync(url);
         if (u === url) throw new Error('سجّل دخولك بحسابك عشان تشتغل روابط http عبر سيرفرك');
       }
-      r = await fetch(u, { cache: 'no-store' });
+      r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
     } catch (e) {
       if (e.message && e.message.includes('سجّل دخولك')) throw e;
       // https source refusing the browser (CORS): retry through the proxy
@@ -47,7 +48,7 @@
         await proxyToken();
         const tok = localStorage.getItem('abra_proxy_token') || '';
         if (!tok) throw e;
-        r = await fetch(PROXY_BASE + '/proxy?t=' + encodeURIComponent(tok) + '&u=' + encodeURIComponent(url), { cache: 'no-store' });
+        r = await fetch(PROXY_BASE + '/proxy?t=' + encodeURIComponent(tok) + '&u=' + encodeURIComponent(url), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined });
       } catch { throw new Error('تعذّر الاتصال بالمصدر حتى عبر سيرفرك — تأكد من الرابط'); }
     }
     if (!r.ok) throw new Error('رد المصدر بخطأ ' + r.status);
