@@ -809,6 +809,8 @@ class Handler(BaseHTTPRequestHandler):
             self.serve_web_app(path, "/app", "abra-owntv-web")
         elif path == "/xbox" or path.startswith("/xbox/"):
             self.serve_web_app(path, "/xbox", "abra-owntv-xbox")
+        elif path == "/lg" or path.startswith("/lg/"):
+            self.serve_web_app(path, "/lg", "abra-iptv-lg")
         elif path in ("/", "/index.html"):
             body = PAGE.encode("utf-8")
             self.send_response(200)
@@ -868,12 +870,15 @@ class Handler(BaseHTTPRequestHandler):
                  "account.js": "text/javascript", "shim.js": "text/javascript",
                  "sw.js": "text/javascript", "styles.css": "text/css",
                  "manifest.webmanifest": "application/manifest+json",
+                 "webos.js": "text/javascript", "gamepad.js": "text/javascript",
+                 "hls.min.js": "text/javascript", "qrcode.min.js": "text/javascript",
+                 "version.json": "application/json",
                  "icon.svg": "image/svg+xml"}
         if name not in types:
             return self.send_json(404, {"error": "not_found"})
         cache_key = repo_dir + "/" + name
         cached = self._web_cache.get(cache_key)
-        if not cached or now() - cached[0] > 300:
+        if not cached or name == "version.json" or now() - cached[0] > 300:
             try:
                 url = ("https://raw.githubusercontent.com/Ftygfff6/abra-updates"
                        "/main/" + repo_dir + "/" + name)
@@ -896,6 +901,7 @@ class Handler(BaseHTTPRequestHandler):
                    "media-src 'self' https: http: blob:; "
                    "connect-src 'self' https: http:; "
                    "worker-src 'self'; manifest-src 'self'; "
+                   "frame-src https://www.youtube.com https://www.youtube-nocookie.com; "
                    "font-src 'self' data:; base-uri 'self'; form-action 'self'")
         self._headers(types[name], len(body), csp=web_csp)
         self.end_headers()
@@ -984,6 +990,28 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(409, {"error": "version_conflict",
                                             "version": sync["version"],
                                             "updatedAt": iso(sync["updatedAt"]) if sync["updatedAt"] else None})
+            # Never let a client that does not know a key wipe it: any
+            # top-level key that is non-empty in the stored snapshot but
+            # missing/empty in the incoming one is preserved, unless the
+            # client explicitly lists it in "__deletedKeys". (A Legacy
+            # build once uploaded a snapshot without the subscription
+            # keys and erased them from the account.)
+            old = sync.get("data") or {}
+            deleted = set(data.pop("__deletedKeys", None) or [])
+            for key, value in old.items():
+                if key in deleted:
+                    continue
+                incoming = data.get(key)
+                if value and not incoming:
+                    data[key] = value
+            # Rolling server-side history of previous snapshots (never
+            # returned by the API) so an accidental wipe is recoverable.
+            history = user.setdefault("syncHistory", [])
+            if old:
+                history.append({"version": sync["version"],
+                                "updatedAt": sync.get("updatedAt"),
+                                "data": old})
+                del history[:-5]
             sync["data"] = data
             sync["version"] += 1
             sync["updatedAt"] = now()
