@@ -1,0 +1,8 @@
+{
+  "versionCode": 10000,
+  "versionName": "1.0.0-beta.1",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-iptv-nuvio-mobile-beta/abra-iptv-nuvio-mobile.apk",
+  "sha256": "a12e60803aa1493f438f7c33cbc376c81ec260032293f0641025e373c21b4a37",
+  "notes": "بيتا ١: البث المباشر Xtream/M3U قنوات فقط، التعليق العربي والموازنة والصورة المصغرة، الترجمة الذكية يدوي/تلقائي مع معاينة ثابتة وموازنة يدوية.",
+  "channel": "nuvio-mobile-beta"
+}
