@@ -10,7 +10,7 @@
 
 ### التثبيت
 
-- **النسخة الرسمية:** افتح تطبيق **Downloader** على الشاشة وأدخل الرمز: *(يُعلن قريبًا)*
+- **النسخة الرسمية:** افتح تطبيق **Downloader** على الشاشة وأدخل الرمز: **1110219**
 - **نسخة التجربة (بيتا):** رمز Downloader ‏**9334043** — نسخة اختبار للمطوّر، التعديلات توصلها أولًا قبل اعتمادها رسميًا.
 
 يثبّت التحديث فوق النسخة الحالية وبياناتك تبقى، والتحديثات توصلك من داخل التطبيق بزر واحد.
@@ -45,7 +45,7 @@
 
 ### Install
 
-- **Official release:** open the **Downloader** app on your TV and enter the code: *(to be announced)*
+- **Official release:** open the **Downloader** app on your TV and enter the code: **1110219**
 - **Beta (testing):** Downloader code **9334043** — the developer's test channel; changes land there first before being promoted to official.
 
 Updates install over the current version keeping your data, and arrive from inside the app with one button.
