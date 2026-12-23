@@ -1,8 +1,8 @@
 {
-  "versionCode": 10001,
-  "versionName": "1.0.0-beta.2",
+  "versionCode": 10002,
+  "versionName": "1.0.0-beta.3",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-iptv-nuvio-mobile-beta/abra-iptv-nuvio-mobile.apk",
-  "sha256": "549601ea432817bd6624a7ef4e77d8905565105102477b653812ca2983d45d7e",
-  "notes": "بيتا ٢: إصلاح تسجيل دخول Nuvio، QR حساب أبرا، الرياضة واختيار الدوريات، دليل البرامج والبحث، تعديل القائمة، حساب أبرا اختياري مع مزامنة.",
+  "sha256": "5256ab4901929191e1d06a89c8fdddab82c48044fe939c02d66e47c120a5a86b",
+  "notes": "بيتا ٣: إصلاح تشغيل كل القنوات — محاولات m3u8/ts ثم مشغل نظيف تلقائيًا عند فشل معالج قياس الصوت، الصورة ما توقف.",
   "channel": "nuvio-mobile-beta"
 }
