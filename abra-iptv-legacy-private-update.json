@@ -1,7 +1,7 @@
 {
-  "versionCode": 10019,
-  "versionName": "1.0.19-five-fixes-test",
-  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-iptv-legacy-v1.0.19-five-fixes-test/IPTV-Legacy-1.0.19-Five-Fixes.apk",
-  "sha256": "f09ecad7f3e4014dd0bcadd55b25c665a480d2717db551ca985f6c2bf03c1dba",
-  "notes": "قناة الاختبار المستقلة. لا تضم مقاطع الاختبار الشخصية، ولا تغيّر تحديثات البيتا أو الرسمي."
+  "versionCode": 10025,
+  "versionName": "1.0.19.6-sports-strictdebug",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-iptv-legacy-v1.0.19.6-sports-private/IPTV-Legacy-Sports-10025-Update.apk",
+  "sha256": "0bf22157e42948884240035cf84788c9ac4dd0e6fe1d3e7927a897e679e6aae6",
+  "notes": "تصميم الرياضة الجديد، تقويم المباريات، ترتيب الدوريات، القنوات الناقلة ومعاينتها من قائمتك. يتضمن إصلاحات الموازنة والترجمة السابقة. قناة الاختبار المستقلة فقط."
 }
