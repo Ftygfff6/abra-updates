@@ -911,19 +911,11 @@ async function viewDownloads() {
 function viewFiles() {
   content.innerHTML = `<h2>الملفات</h2>
     <p class="empty">شغّل ملفًا من جهازك — الصيغ والصوتيات بقدر ما يدعم متصفح اللابتوب (MP4/HLS وAAC غالبًا؛ MKV وDTS وTrueHD غالبًا لا).</p>
-    <div class="chips"><button class="chip active" id="pickMedia">اختر ملف فيديو أو صوت</button>
-    <button class="chip" id="pickAudioList">استيراد ملف صوتيات (M3U)</button></div>
-    <h3>صوتياتي المحفوظة (${savedAudios.length})</h3>
-    <div class="rows">${savedAudios.map(a => `<button class="row" data-audio="${esc(a.id)}"><span>${esc(a.name)}</span><span class="meta">تشغيل</span></button>`).join('') || '<p class="empty">ما فيه صوتيات محفوظة بعد.</p>'}</div>`;
+    <div class="chips"><button class="chip active" id="pickMedia">اختر ملف فيديو أو صوت</button></div>`;
   $('#pickMedia').onclick = async () => {
     const f = await window.abra.pickMedia();
     if (f) play(f.path, f.name, null);
   };
-  $('#pickAudioList').onclick = importAudioFile;
-  content.querySelectorAll('[data-audio]').forEach(b => b.onclick = () => {
-    const a = savedAudios.find(x => x.id === b.dataset.audio);
-    if (a) play(a.url, a.name, null);
-  });
 }
 async function importAudioFile() {
   const f = await window.abra.pickFile([{ name: 'Audio list', extensions: ['m3u', 'm3u8', 'txt'] }]);
@@ -1166,12 +1158,11 @@ function viewMore() {
     <button class="row" onclick="show('addons')"><span>إضافات المحتوى</span><span class="meta">${addons.length} إضافة</span></button>
     <button class="row" onclick="show('reorder')"><span>ترتيب القوائم والقنوات</span><span class="meta">أعلى / أسفل / أعلى شيء / أسفل شيء</span></button>
     <button class="row" onclick="show('five')"><span>قنواتي الخمس</span><span class="meta">${fiveSlots.filter(Boolean).length} من 5</span></button>
-    <div class="row"><span>صوتياتي المحفوظة</span><span class="meta">${savedAudios.length} صوتية</span></div>
     </div>
-    <p class="empty">بياناتك (قوائمك وإضافاتك وترجماتك المحفوظة) تبقى على جهازك في المتصفح. للإضافة للشاشة الرئيسية: زر المشاركة في سفاري ← «إضافة إلى الشاشة الرئيسية».</p>`;
+    <p class="empty">بياناتك (قوائمك وإضافاتك وترجماتك المحفوظة) تبقى على جهازك في المتصفح.</p>`;
   window.abra.version().then(v => { const e = $('#setVer'); if (e) e.textContent = v; });
   window.abra.modelReady().then(r => { const e = $('#modelState'); if (e) e.textContent = r ? 'النموذج منزّل وجاهز — دون حد يومي' : 'ينزّل مرة واحدة عند أول ترجمة ذكية'; });
-  window.abra.ffmpegAvailable().then(r => { const e = $('#ffmpegState'); if (e) e.textContent = r ? 'جاهز — AAC/AC3/DTS/TrueHD/FLAC/Opus وكل الصيغ' : 'بقدر ما يدعم سفاري: AAC/MP3 غالبًا، DTS/TrueHD لا'; });
+  window.abra.ffmpegAvailable().then(r => { const e = $('#ffmpegState'); if (e) e.textContent = r ? 'جاهز — AAC/AC3/DTS/TrueHD/FLAC/Opus وكل الصيغ' : 'بقدر ما يدعم المتصفح: AAC/MP3 غالبًا، DTS/TrueHD لا'; });
   $('#updateBtn2').onclick = checkUpdate;
 }
 
