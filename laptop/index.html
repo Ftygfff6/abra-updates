@@ -186,6 +186,7 @@ button,.chip,.row{min-height:44px}
 
 <div id="modal" class="hidden"><div id="modalCard"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
 'use strict';
 /* Abra OwnTV Web (iPhone/iPad PWA) — browser shim replacing Electron IPC.
@@ -1721,40 +1722,67 @@ video.addEventListener('ended', () => {
     return el;
   }
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
-  function authScreen(mode) {
-    mode = mode || 'login';
-    const el = overlay(`<div style="text-align:center"><img src="./icon.svg?v=1.1.5" style="width:52px;height:52px;border-radius:16px">
-      <h2>IPTV</h2><p class="empty">حساب واحد لكل أجهزتك — اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنتقل تلقائيًا.</p></div>
-      <label>الإيميل أو اسم المستخدم</label><input id="acId" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" dir="ltr">
-      <label>كلمة المرور</label><input id="acPass" type="password" autocomplete="${mode === 'login' ? 'current-password' : 'new-password'}">
-      <p class="empty" id="acErr"></p>
-      <button class="primary" id="acGo">${mode === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب'}</button>
-      <button id="acSwitch">${mode === 'login' ? 'حساب جديد' : 'عندي حساب'}</button>`);
-    el.querySelector('#acSwitch').onclick = () => authScreen(mode === 'login' ? 'register' : 'login');
-    el.querySelector('#acPass').addEventListener('keydown', e => { if (e.key === 'Enter') el.querySelector('#acGo').click(); });
-    el.querySelector('#acGo').onclick = async () => {
-      const id = el.querySelector('#acId').value.trim(), pass = el.querySelector('#acPass').value;
-      const err = el.querySelector('#acErr');
-      try {
-        const r = await api(mode === 'login' ? '/api/login' : '/api/register',
-          { method: 'POST', body: JSON.stringify({ identifier: id, password: pass, deviceName: 'IPTV Web (Safari)' }) });
-        if (r.status !== 200 && r.status !== 201) {
-          err.textContent = r.body.error === 'identifier_taken' ? 'هذا الحساب موجود — سجّل دخولك.'
-            : r.body.error === 'weak_password' ? 'كلمة المرور 8 أحرف على الأقل.'
-            : r.body.error === 'invalid_identifier' ? 'اكتب إيميلًا صحيحًا أو اسم مستخدم من 3 أحرف على الأقل (أحرف إنجليزية وأرقام).' : 'الإيميل أو كلمة المرور غير صحيحة.'; return;
-        }
-        token = r.body.token; identifier = id;
-        localStorage.setItem('abra_token', token); localStorage.setItem('abra_identifier', id);
+  let qrTimer = null, qrGen = 0;
+  function stopQr() { qrGen++; if (qrTimer) { clearInterval(qrTimer); qrTimer = null; } }
+  async function qrScreen() {
+    stopQr();
+    const gen = qrGen;
+    const el = overlay(`<div style="text-align:center">
+      <h2>IPTV</h2>
+      <p class="empty">امسح الرمز بجوالك وسجّل دخولك هناك — يدخل اللابتوب وحده، مثل نيفو. اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنزل تلقائيًا.</p>
+      <div id="qrBox" style="background:#fff;border-radius:16px;padding:14px;width:288px;height:288px;margin:14px auto;display:flex;align-items:center;justify-content:center;color:#000"></div>
+      <p class="empty" id="qrStatus">جارٍ تجهيز الرمز…</p>
+      <p class="empty" style="direction:ltr;word-break:break-all"><a id="qrLink" href="#" target="_blank" rel="noopener"></a></p>
+      <button class="primary hidden" id="qrRetry">رمز جديد</button></div>`);
+    const status = el.querySelector('#qrStatus'), retry = el.querySelector('#qrRetry');
+    retry.onclick = () => qrScreen();
+    let started;
+    try {
+      started = await api('/api/qr/start', { method: 'POST', body: JSON.stringify({ deviceName: 'IPTV — لابتوب' }) });
+    } catch { started = null; }
+    if (gen !== qrGen) return;
+    if (!started || (started.status !== 200 && started.status !== 201) || !started.body.code) {
+      status.textContent = 'ما قدرنا نجهّز رمز QR — تأكد من النت وحاول ثانية.';
+      retry.classList.remove('hidden'); return;
+    }
+    const code = started.body.code, qrUrl = started.body.qrUrl || (API + '/?code=' + encodeURIComponent(code));
+    const link = el.querySelector('#qrLink'); link.href = qrUrl; link.textContent = qrUrl;
+    const box = el.querySelector('#qrBox');
+    if (typeof QRCode !== 'undefined') {
+      box.innerHTML = '';
+      new QRCode(box, { text: qrUrl, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+    } else {
+      box.textContent = 'افتح الرابط تحت بجوالك';
+    }
+    status.textContent = 'بانتظار مسح الرمز بجوالك…';
+    qrTimer = setInterval(async () => {
+      if (gen !== qrGen) return;
+      let r;
+      try { r = await api('/api/qr/status?code=' + encodeURIComponent(code)); } catch { return; }
+      if (gen !== qrGen) return;
+      if (r.body.status === 'approved' && r.body.token) {
+        stopQr();
+        token = r.body.token;
+        identifier = r.body.identifier || (r.body.user && r.body.user.email) || '';
+        localStorage.setItem('abra_token', token);
+        localStorage.setItem('abra_identifier', identifier);
         localStorage.removeItem('abra_guest');
         if (r.body.recoveryCode) localStorage.setItem('abra_recovery', r.body.recoveryCode);
-        await pull(); await push(); // first sign-in uploads this browser complete, merged
+        await pull(); await push();
         hideOverlay(); show('home');
         setStatus('دخلت حسابك وتزامنت بياناتك');
         if (r.body.recoveryCode) modal(`<h2>رمز الاسترجاع</h2><p class="empty">احفظه — به وحده تسترجع حسابك لو نسيت إيميلك وكلمة المرور:</p><h3 style="direction:ltr;text-align:center">${esc(r.body.recoveryCode)}</h3><button class="primary" onclick="closeModal()">حفظته</button>`);
-      } catch { err.textContent = 'ما قدرنا نتصل بسيرفر الحسابات.'; }
-    };
+      } else if (r.body.status === 'expired') {
+        stopQr();
+        status.textContent = 'انتهى الرمز — اضغط «رمز جديد».';
+        retry.classList.remove('hidden');
+      } else if (r.body.status === 'pending' && r.body.expiresIn) {
+        status.textContent = 'بانتظار مسح الرمز بجوالك… ينتهي بعد ' + Math.ceil(r.body.expiresIn / 60) + ' دقائق';
+      }
+    }, 2000);
   }
-  window.abraAccount = { authScreen, push, pull,
+  const authScreen = qrScreen;
+  window.abraAccount = { authScreen, qrScreen, push, pull,
     get identifier() { return identifier; }, get signedIn() { return !!token; } };
 
   const origMore = viewMore;
@@ -1764,25 +1792,25 @@ video.addEventListener('ended', () => {
     if (!rows) return;
     const rec = localStorage.getItem('abra_recovery') || '';
     rows.insertAdjacentHTML('afterbegin',
-      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'يلزم تسجيل الدخول'}</span></div>
+      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'الدخول بـ QR'}</span></div>
        ${rec ? `<div class="row"><span>رمز الاسترجاع</span><span class="meta" style="direction:ltr">${esc(rec)}</span></div>` : ''}
-       <button class="row" id="acctBtn"><span>${token ? 'تسجيل الخروج' : 'تسجيل الدخول / حساب جديد'}</span><span class="meta">حساب واحد لكل أجهزتك</span></button>
+       <button class="row" id="acctBtn"><span>${token ? 'تسجيل الخروج' : 'الدخول بـ QR'}</span><span class="meta">امسح بجوالك مثل نيفو</span></button>
        <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
     document.getElementById('acctBtn').onclick = async () => {
       if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
         token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier');
         try { indexedDB.deleteDatabase('iptv-playlists'); } catch {} // cached channel lists go with the account
-        authScreen('login'); }
-      else authScreen('login');
+        qrScreen(); }
+      else qrScreen();
     };
     document.getElementById('supportBtn').onclick = () =>
       window.open('https://www.paypal.com/ncp/payment/B4PETYDX8UAZG', '_blank');
   };
   VIEWS.more = viewMore;
 
-  localStorage.removeItem('abra_guest'); // account is required — no guest entry
-  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } else if (!token) authScreen('login'); }); }
-  else authScreen('login');
+  localStorage.removeItem('abra_guest'); // QR entry like Nuvio — no email/password form on the laptop
+  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } else if (!token) qrScreen(); }); }
+  else qrScreen();
 })();
 
 </script>
