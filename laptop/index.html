@@ -1604,6 +1604,19 @@ video.addEventListener('ended', () => {
    are preserved untouched. No embedded user data. */
 (function () {
   const API = 'https://abra-qr-a96k.go.altare.global';
+  // Official Nuvio TV-login flow (same endpoints as Nuvio clients): an
+  // anonymous Supabase session requests a code, the QR opens
+  // https://nuvio.tv/tv-login?code=..., this page polls, then exchanges the
+  // approved code for the user's own Nuvio session. The anon key below is
+  // Nuvio's public client key (also shipped in its official web bundle);
+  // it identifies the client only and grants no account access by itself.
+  const NUVIO_API = 'https://api.nuvio.tv';
+  const NUVIO_LOGIN_BASE = 'https://nuvio.tv/tv-login';
+  const NUVIO_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzgxNTIxMzQ2LCJleHAiOjE5MzkyMDEzNDZ9.tmQaj682pwzehpqlgCDMnySOqiUvpgRbrE43T4VJpDI';
+  let nuvioAccess = localStorage.getItem('nuvio_access_token') || '';
+  let nuvioRefresh = localStorage.getItem('nuvio_refresh_token') || '';
+  let nuvioIdentifier = localStorage.getItem('nuvio_identifier') || '';
+  let nuvioProfile = localStorage.getItem('nuvio_profile') || '';
   let token = localStorage.getItem('abra_token') || '';
   let identifier = localStorage.getItem('abra_identifier') || '';
   let baseVersion = +(localStorage.getItem('abra_sync_version') || 0);
@@ -1616,6 +1629,124 @@ video.addEventListener('ended', () => {
     }));
     let body = {}; try { body = await r.json(); } catch {}
     return { status: r.status, body };
+  }
+  async function nuvioApi(path, opts) {
+    const bearer = (opts && opts.bearer) || NUVIO_ANON_KEY;
+    const r = await fetch(NUVIO_API + path, {
+      method: (opts && opts.method) || 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: NUVIO_ANON_KEY,
+        Authorization: 'Bearer ' + bearer, 'X-Client-Info': 'IPTV-Laptop/1.0' },
+      body: opts && opts.body !== undefined ? JSON.stringify(opts.body) : undefined
+    });
+    let body = {}; try { body = await r.json(); } catch {}
+    return { status: r.status, body };
+  }
+  const nuvioRow = body => Array.isArray(body) ? (body[0] || {}) : (body || {});
+  function jwtPayload(jwt) {
+    try {
+      const part = String(jwt || '').split('.')[1] || '';
+      const json = atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '='));
+      return JSON.parse(decodeURIComponent([...json].map(c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join('')));
+    } catch { return {}; }
+  }
+  function sessionFrom(body) {
+    const s = (body && body.session) || body || {};
+    return { access: s.access_token || '', refresh: s.refresh_token || '',
+      user: s.user || (body && body.user) || {} };
+  }
+  function saveNuvioSession(body) {
+    const s = sessionFrom(body);
+    if (!s.access) return false;
+    const claims = jwtPayload(s.access);
+    if (claims.is_anonymous) return false;
+    nuvioAccess = s.access; nuvioRefresh = s.refresh || nuvioRefresh;
+    nuvioIdentifier = s.user.email || claims.email || nuvioIdentifier || 'حساب Nuvio';
+    localStorage.setItem('nuvio_access_token', nuvioAccess);
+    if (nuvioRefresh) localStorage.setItem('nuvio_refresh_token', nuvioRefresh);
+    localStorage.setItem('nuvio_identifier', nuvioIdentifier);
+    return true;
+  }
+  function clearNuvioSession() {
+    nuvioAccess = ''; nuvioRefresh = ''; nuvioIdentifier = ''; nuvioProfile = '';
+    ['nuvio_access_token', 'nuvio_refresh_token', 'nuvio_identifier', 'nuvio_profile']
+      .forEach(k => localStorage.removeItem(k));
+  }
+  async function ensureNuvioSession() {
+    if (!nuvioAccess) return false;
+    const exp = +(jwtPayload(nuvioAccess).exp || 0);
+    if (!exp || exp * 1000 > Date.now() + 60000) return true;
+    if (!nuvioRefresh) { clearNuvioSession(); return false; }
+    try {
+      const r = await nuvioApi('/auth/v1/token?grant_type=refresh_token',
+        { body: { refresh_token: nuvioRefresh } });
+      if (r.status >= 200 && r.status < 300 && saveNuvioSession(r.body)) return true;
+    } catch {}
+    clearNuvioSession();
+    return false;
+  }
+  async function nuvioAnonymousSession() {
+    let r = await nuvioApi('/auth/v1/signup', { body: { data: { tv_client: 'web' } } });
+    let s = sessionFrom(r.body);
+    if (!(r.status >= 200 && r.status < 300 && s.access)) {
+      r = await nuvioApi('/auth/v1/token?grant_type=anonymous', { body: {} });
+      s = sessionFrom(r.body);
+    }
+    if (!(r.status >= 200 && r.status < 300 && s.access))
+      throw new Error('anonymous session HTTP ' + r.status);
+    return s.access;
+  }
+  function manifestUrlOf(url) {
+    const u = String(url || '').trim();
+    if (!u) return '';
+    if (/\/manifest\.json(?:[?#]|$)/.test(u)) return u;
+    const q = u.search(/[?#]/);
+    const base = (q >= 0 ? u.slice(0, q) : u).replace(/\/+$/, '');
+    return base + '/manifest.json' + (q >= 0 ? u.slice(q) : '');
+  }
+  async function pullNuvioAddons() {
+    if (!await ensureNuvioSession()) return 0;
+    const claims = jwtPayload(nuvioAccess);
+    let owner = claims.sub || '';
+    try {
+      const r = await nuvioApi('/rest/v1/rpc/get_sync_owner', { body: {}, bearer: nuvioAccess });
+      if (typeof r.body === 'string' && r.body) owner = r.body;
+      else if (r.body && typeof r.body.owner === 'string') owner = r.body.owner;
+    } catch {}
+    let profileId = 1, primaryId = 1;
+    try {
+      const r = await nuvioApi('/rest/v1/rpc/sync_pull_profiles', { body: {}, bearer: nuvioAccess });
+      const profiles = Array.isArray(r.body) ? r.body : [];
+      const norm = profiles.map(p => ({ id: +(p.profile_index || p.id || 0),
+        name: p.name || '', primary: p.is_primary === true || +(p.profile_index || p.id || 0) === 1,
+        usesPrimary: p.uses_primary_addons === true || p.uses_primary_plugins === true }))
+        .filter(p => p.id > 0);
+      const primary = norm.find(p => p.primary) || norm[0];
+      if (primary) { primaryId = primary.id; profileId = primary.id; nuvioProfile = primary.name || ''; }
+    } catch {}
+    if (!owner) return 0;
+    const query = 'user_id=eq.' + encodeURIComponent(owner) + '&profile_id=eq.' + profileId +
+      '&select=*&order=sort_order.asc';
+    const r = await nuvioApi('/rest/v1/addons?' + query, { method: 'GET', bearer: nuvioAccess });
+    if (!(r.status >= 200 && r.status < 300 && Array.isArray(r.body))) return 0;
+    let added = 0;
+    applying = true;
+    try {
+      for (const row of r.body) {
+        const manifestUrl = manifestUrlOf(row.url || row.manifest_url || row.manifestUrl);
+        if (!manifestUrl || addons.some(a => a.manifestUrl === manifestUrl)) continue;
+        addons.push({ id: 'nuvio-' + Math.abs([...manifestUrl].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7)),
+          name: row.name || 'إضافة Nuvio', manifestUrl,
+          manifest: { resources: [], catalogs: [] }, enabled: row.enabled !== false, source: 'nuvio' });
+        added++;
+      }
+      if (added) store.set('addons', addons);
+    } finally { applying = false; }
+    if (nuvioProfile) localStorage.setItem('nuvio_profile', nuvioProfile);
+    addons.filter(a => a.source === 'nuvio' && (!a.manifest || !a.manifest.catalogs || !a.manifest.catalogs.length))
+      .forEach(a => window.abra.fetchJson(a.manifestUrl)
+        .then(m => { a.manifest = m; if (m.name) a.name = m.name; applying = true; store.set('addons', addons); applying = false; })
+        .catch(() => {}));
+    return r.body.length;
   }
   const keyOfSource = s => [String(s.type || '').toUpperCase(), s.url || s.host || '', s.username || s.user || ''].join('|').toLowerCase();
   function localSources() {
@@ -1673,7 +1804,7 @@ video.addEventListener('ended', () => {
     const sources = unionBy(localSources(), (remoteData && remoteData.sources) || [], keyOfSource);
     data.sources = sources;
     data.playlists = sources.map(s => ({ name: s.name, url: s.url }));
-    data.addons = unionBy(addons.map(a => ({ id: a.id, name: a.name, manifestUrl: a.manifestUrl, enabled: a.enabled,
+    data.addons = unionBy(addons.filter(a => a.source !== 'nuvio').map(a => ({ id: a.id, name: a.name, manifestUrl: a.manifestUrl, enabled: a.enabled,
       resources: (a.manifest && a.manifest.resources) || [], catalogs: (a.manifest && a.manifest.catalogs) || [] })),
       (remoteData && remoteData.addons) || [], a => a.manifestUrl);
     data.continue = unionBy(continueWatching, (remoteData && remoteData.continue) || [],
@@ -1724,18 +1855,18 @@ video.addEventListener('ended', () => {
   function hideOverlay() { const el = document.getElementById('acctOverlay'); if (el) el.style.display = 'none'; }
   let qrTimer = null, qrGen = 0;
   function stopQr() { qrGen++; if (qrTimer) { clearInterval(qrTimer); qrTimer = null; } }
-  async function qrScreen() {
+  async function abraQrScreen() {
     stopQr();
     const gen = qrGen;
     const el = overlay(`<div style="text-align:center">
       <h2>IPTV</h2>
-      <p class="empty">امسح الرمز بجوالك وسجّل دخولك هناك — يدخل اللابتوب وحده، مثل نيفو. اشتراكاتك وإضافاتك وإعداداتك و«تابع المشاهدة» تنزل تلقائيًا.</p>
+      <p class="empty">مزامنة اختيارية لاشتراكاتك: امسح الرمز بجوالك وسجّل دخولك هناك، فتنزل اشتراكاتك وإعداداتك و«تابع المشاهدة» تلقائيًا. دخول التطبيق نفسه بحساب Nuvio.</p>
       <div id="qrBox" style="background:#fff;border-radius:16px;padding:14px;width:288px;height:288px;margin:14px auto;display:flex;align-items:center;justify-content:center;color:#000"></div>
       <p class="empty" id="qrStatus">جارٍ تجهيز الرمز…</p>
       <p class="empty" style="direction:ltr;word-break:break-all"><a id="qrLink" href="#" target="_blank" rel="noopener"></a></p>
       <button class="primary hidden" id="qrRetry">رمز جديد</button></div>`);
     const status = el.querySelector('#qrStatus'), retry = el.querySelector('#qrRetry');
-    retry.onclick = () => qrScreen();
+    retry.onclick = () => abraQrScreen();
     let started;
     try {
       started = await api('/api/qr/start', { method: 'POST', body: JSON.stringify({ deviceName: 'IPTV — لابتوب' }) });
@@ -1769,7 +1900,7 @@ video.addEventListener('ended', () => {
         localStorage.removeItem('abra_guest');
         if (r.body.recoveryCode) localStorage.setItem('abra_recovery', r.body.recoveryCode);
         await pull(); await push();
-        hideOverlay(); show('home');
+        if (await ensureNuvioSession()) { hideOverlay(); show('home'); } else nuvioQrScreen();
         setStatus('دخلت حسابك وتزامنت بياناتك');
         if (r.body.recoveryCode) modal(`<h2>رمز الاسترجاع</h2><p class="empty">احفظه — به وحده تسترجع حسابك لو نسيت إيميلك وكلمة المرور:</p><h3 style="direction:ltr;text-align:center">${esc(r.body.recoveryCode)}</h3><button class="primary" onclick="closeModal()">حفظته</button>`);
       } else if (r.body.status === 'expired') {
@@ -1781,9 +1912,109 @@ video.addEventListener('ended', () => {
       }
     }, 2000);
   }
-  const authScreen = qrScreen;
-  window.abraAccount = { authScreen, qrScreen, push, pull,
-    get identifier() { return identifier; }, get signedIn() { return !!token; } };
+  async function nuvioQrScreen() {
+    stopQr();
+    const gen = qrGen;
+    const el = overlay(`<div style="text-align:center">
+      <h2>IPTV</h2>
+      <p class="empty">امسح الرمز بجوالك — يفتح صفحة <b>Nuvio</b> الرسمية، سجّل دخولك هناك ويرجع اللابتوب داخلًا بحساب Nuvio وإضافاته تلقائيًا.</p>
+      <div id="qrBox" style="background:#fff;border-radius:16px;padding:14px;width:288px;height:288px;margin:14px auto;display:flex;align-items:center;justify-content:center;color:#000"></div>
+      <p class="empty" id="qrStatus">جارٍ تجهيز رمز Nuvio…</p>
+      <p class="empty" style="direction:ltr;word-break:break-all"><a id="qrLink" href="#" target="_blank" rel="noopener"></a></p>
+      <button class="primary hidden" id="qrRetry">رمز Nuvio جديد</button></div>`);
+    const status = el.querySelector('#qrStatus'), retry = el.querySelector('#qrRetry');
+    retry.onclick = () => nuvioQrScreen();
+    let anon = '', started = null, nonce = '';
+    try {
+      anon = await nuvioAnonymousSession();
+      if (gen !== qrGen) return;
+      nonce = (crypto.randomUUID ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }));
+      started = await nuvioApi('/rest/v1/rpc/start_tv_login_session', { bearer: anon, body: {
+        p_device_nonce: nonce, p_redirect_base_url: NUVIO_LOGIN_BASE, p_device_name: 'IPTV — لابتوب' } });
+      if (!(started.status >= 200 && started.status < 300 && nuvioRow(started.body).code)) {
+        // Older Nuvio servers reject p_device_name; retry without it.
+        started = await nuvioApi('/rest/v1/rpc/start_tv_login_session', { bearer: anon, body: {
+          p_device_nonce: nonce, p_redirect_base_url: NUVIO_LOGIN_BASE } });
+      }
+    } catch { started = null; }
+    if (gen !== qrGen) return;
+    const row = started ? nuvioRow(started.body) : {};
+    if (!started || !(started.status >= 200 && started.status < 300) || !row.code) {
+      status.textContent = 'ما قدرنا نجهّز رمز Nuvio — تأكد من النت وحاول ثانية.';
+      retry.classList.remove('hidden'); return;
+    }
+    const code = String(row.code);
+    let qrUrl = String(row.web_url || '');
+    try {
+      const u = new URL(qrUrl);
+      if (u.origin !== 'https://nuvio.tv' || u.pathname !== '/tv-login') qrUrl = '';
+    } catch { qrUrl = ''; }
+    if (!qrUrl) qrUrl = NUVIO_LOGIN_BASE + '?code=' + encodeURIComponent(code);
+    const link = el.querySelector('#qrLink'); link.href = qrUrl; link.textContent = qrUrl;
+    const box = el.querySelector('#qrBox');
+    if (typeof QRCode !== 'undefined') {
+      box.innerHTML = '';
+      new QRCode(box, { text: qrUrl, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.M });
+    } else box.textContent = 'افتح رابط Nuvio تحت بجوالك';
+    const expiresAt = row.expires_at ? Date.parse(row.expires_at) : Date.now() + 5 * 60000;
+    const pollMs = Math.min(10000, Math.max(2000, (+row.poll_interval_seconds || 3) * 1000));
+    status.textContent = 'بانتظار تسجيل دخولك في Nuvio… الرمز ' + code;
+    let exchanging = false;
+    qrTimer = setInterval(async () => {
+      if (gen !== qrGen || exchanging) return;
+      if (Date.now() > expiresAt) {
+        stopQr(); status.textContent = 'انتهى رمز Nuvio — اضغط «رمز Nuvio جديد».';
+        retry.classList.remove('hidden'); return;
+      }
+      let r;
+      try {
+        r = await nuvioApi('/rest/v1/rpc/poll_tv_login_session',
+          { bearer: anon, body: { p_code: code, p_device_nonce: nonce } });
+      } catch { return; }
+      if (gen !== qrGen) return;
+      const poll = nuvioRow(r.body), state = String(poll.status || '');
+      if (state === 'expired' || state === 'cancelled') {
+        stopQr(); status.textContent = 'انتهى رمز Nuvio — اضغط «رمز Nuvio جديد».';
+        retry.classList.remove('hidden'); return;
+      }
+      if (!state || state === 'pending') {
+        const mins = Math.max(1, Math.ceil((expiresAt - Date.now()) / 60000));
+        status.textContent = 'بانتظار تسجيل دخولك في Nuvio… الرمز ' + code + ' • ينتهي بعد ' + mins + ' دقائق';
+        return;
+      }
+      exchanging = true;
+      status.textContent = 'تم اعتماد الدخول في Nuvio — جارٍ إدخالك…';
+      try {
+        const ex = await nuvioApi('/functions/v1/tv-logins-exchange',
+          { bearer: anon, body: { code, device_nonce: nonce } });
+        if (gen !== qrGen) return;
+        if (ex.status >= 200 && ex.status < 300 && saveNuvioSession(ex.body)) {
+          stopQr();
+          let count = 0;
+          try { count = await pullNuvioAddons(); } catch {}
+          if (token) { try { await pull(); } catch {} }
+          hideOverlay(); show('home');
+          setStatus('دخلت بحساب Nuvio' + (count ? ' ونزلت إضافاته (' + count + ')' : ''));
+          return;
+        }
+        if (ex.status >= 500 || ex.status === 429) {
+          status.textContent = 'اعتمدت الدخول، وخادم Nuvio ما رد على الإكمال — بنحاول ثانية دون مسح جديد.';
+        } else {
+          stopQr();
+          status.textContent = 'Nuvio رفض إكمال الدخول — اضغط «رمز Nuvio جديد».';
+          retry.classList.remove('hidden');
+        }
+      } catch {
+        status.textContent = 'اعتمدت الدخول، وانقطع الاتصال أثناء الإكمال — بنحاول ثانية دون مسح جديد.';
+      } finally { exchanging = false; }
+    }, pollMs);
+  }
+  const authScreen = nuvioQrScreen;
+  window.abraAccount = { authScreen, qrScreen: nuvioQrScreen, abraQrScreen, push, pull, pullNuvioAddons,
+    get identifier() { return nuvioIdentifier || identifier; },
+    get signedIn() { return !!nuvioAccess; } };
 
   const origMore = viewMore;
   viewMore = function () {
@@ -1792,25 +2023,44 @@ video.addEventListener('ended', () => {
     if (!rows) return;
     const rec = localStorage.getItem('abra_recovery') || '';
     rows.insertAdjacentHTML('afterbegin',
-      `<div class="row"><span>معلوماتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'الدخول بـ QR'}</span></div>
+      `<div class="row"><span>حساب Nuvio</span><span class="meta">${nuvioAccess ? esc(nuvioIdentifier || 'داخل') + (nuvioProfile ? ' • ' + esc(nuvioProfile) : '') : 'غير داخل'}</span></div>
+       <button class="row" id="nuvioBtn"><span>${nuvioAccess ? 'تسجيل خروج Nuvio' : 'دخول Nuvio بـ QR'}</span><span class="meta">صفحة Nuvio الرسمية</span></button>
+       <div class="row"><span>مزامنة اشتراكاتي</span><span class="meta">${token ? esc(identifier) + ' • متزامن تلقائيًا' : 'اختيارية'}</span></div>
        ${rec ? `<div class="row"><span>رمز الاسترجاع</span><span class="meta" style="direction:ltr">${esc(rec)}</span></div>` : ''}
-       <button class="row" id="acctBtn"><span>${token ? 'تسجيل الخروج' : 'الدخول بـ QR'}</span><span class="meta">امسح بجوالك مثل نيفو</span></button>
+       <button class="row" id="acctBtn"><span>${token ? 'إيقاف مزامنة اشتراكاتي' : 'ربط مزامنة اشتراكاتي بـ QR'}</span><span class="meta">اشتراكاتك وإعداداتك</span></button>
        <button class="row" id="supportBtn"><span>دعم المطوّر</span><span class="meta">PayPal</span></button>`);
+    document.getElementById('nuvioBtn').onclick = async () => {
+      if (nuvioAccess) {
+        await nuvioApi('/auth/v1/logout', { bearer: nuvioAccess, body: {} }).catch(() => {});
+        clearNuvioSession();
+        addons = addons.filter(a => a.source !== 'nuvio');
+        applying = true; store.set('addons', addons); applying = false;
+        nuvioQrScreen();
+      } else nuvioQrScreen();
+    };
     document.getElementById('acctBtn').onclick = async () => {
-      if (token) { await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
-        token = ''; identifier = ''; localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier');
-        try { indexedDB.deleteDatabase('iptv-playlists'); } catch {} // cached channel lists go with the account
-        qrScreen(); }
-      else qrScreen();
+      if (token) {
+        await api('/api/logout', { method: 'POST', body: '{}' }).catch(() => {});
+        token = ''; identifier = '';
+        localStorage.removeItem('abra_token'); localStorage.removeItem('abra_identifier');
+        try { indexedDB.deleteDatabase('iptv-playlists'); } catch {}
+        viewMore();
+      } else abraQrScreen();
     };
     document.getElementById('supportBtn').onclick = () =>
       window.open('https://www.paypal.com/ncp/payment/B4PETYDX8UAZG', '_blank');
   };
   VIEWS.more = viewMore;
 
-  localStorage.removeItem('abra_guest'); // QR entry like Nuvio — no email/password form on the laptop
-  if (token) { pull().then(ok => { if (ok) { push(); if (view === 'home') show('home'); } else if (!token) qrScreen(); }); }
-  else qrScreen();
+  localStorage.removeItem('abra_guest');
+  (async () => {
+    if (token) pull().then(ok => { if (ok) push(); }).catch(() => {});
+    if (await ensureNuvioSession()) {
+      try { await pullNuvioAddons(); } catch {}
+      hideOverlay();
+      if (view === 'home') show('home');
+    } else nuvioQrScreen();
+  })();
 })();
 
 </script>
