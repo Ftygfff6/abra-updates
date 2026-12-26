@@ -2,160 +2,159 @@
 <html lang="ar" dir="ltr">
 <head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>IPTV — لابتوب</title>
+<title>IPTV Legacy — لابتوب</title>
 <meta name="theme-color" content="#05080a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="IPTV">
+<meta name="apple-mobile-web-app-title" content="IPTV Legacy">
 <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyYTJhMmUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzBhMGEwYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNzAgMTUwIEwxNTAgMjU2IEw3MCAzNjIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNjUgMTUwIEwyNDUgMjU2IEwxNjUgMzYyIiBzdHJva2U9IiNmZmYiLz48cGF0aCBkPSJNMjYwIDE1MCBMMzQwIDI1NiBMMjYwIDM2MiIgc3Ryb2tlPSIjZmZmIi8+PHBhdGggZD0iTTM1NSAxNTAgTDQzNSAyNTYgTDM1NSAzNjIiIHN0cm9rZT0iI2U1MDkxNCIvPjwvZz48L3N2Zz4=">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyYTJhMmUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzBhMGEwYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNzAgMTUwIEwxNTAgMjU2IEw3MCAzNjIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNjUgMTUwIEwyNDUgMjU2IEwxNjUgMzYyIiBzdHJva2U9IiNmZmYiLz48cGF0aCBkPSJNMjYwIDE1MCBMMzQwIDI1NiBMMjYwIDM2MiIgc3Ryb2tlPSIjZmZmIi8+PHBhdGggZD0iTTM1NSAxNTAgTDQzNSAyNTYgTDM1NSAzNjIiIHN0cm9rZT0iI2U1MDkxNCIvPjwvZz48L3N2Zz4=">
 <style>
-/* Abra OwnTV PC 1.0.2 — same Stage look as the TV app: dark page #05080a, glass
-   #121a1e, text #f1f5f3, muted #a7b3ae, teal accent, floating left rail capsule
-   that widens to 280px with names, LTR so arrows/mouse match the TV direction. */
+/* IPTV Legacy laptop — Legacy/Nuvio glass islands, floating left rail,
+   full-bleed hero, horizontal catalogue rows, settings grid, glass player.
+   LTR shell like the TV app; Arabic labels remain readable inside it. */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#05080a;color:#f1f5f3;font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
-button{font:inherit;color:inherit;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:9px 16px;cursor:pointer}
-button:hover{background:rgba(255,255,255,.12)}
-button:focus-visible,.row:focus-visible,.card:focus-visible,.chip:focus-visible,input:focus-visible{outline:2px solid #e50914;outline-offset:2px}
-button.primary{background:#e50914;color:#fff;border-color:#e50914;font-weight:700}
-input{font:inherit;color:#f1f5f3;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 14px;width:100%}
+:root{--bg:#05070c;--panel:rgba(20,24,36,.72);--panel2:rgba(255,255,255,.07);
+--text:#f5f7ff;--muted:#aab3c5;--accent:#7c8cff;--accent2:#9b7cff;--line:rgba(255,255,255,.12)}
+html,body{margin:0;height:100%;background:radial-gradient(1100px 650px at 78% -10%,#1b2340 0,#0a0e1a 42%,var(--bg) 78%);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 17px;cursor:pointer;min-height:44px}
+button:hover{background:rgba(255,255,255,.13)}
+button:focus-visible,.row:focus-visible,.card:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.primary,.glass-btn{background:#fff;color:#090b12;border-color:#fff;font-weight:800;border-radius:999px;padding-inline:24px}
+button.primary:hover,.glass-btn:hover{background:#e8ebff}
+.glass-btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.22);backdrop-filter:blur(14px)}
+input{font:inherit;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:14px;padding:11px 15px;width:100%}
 .hidden{display:none!important}
 #app{display:flex;height:100vh}
-#rail{position:fixed;left:24px;top:50%;transform:translateY(-50%);z-index:30;width:84px;max-height:94vh;overflow:hidden;
-  display:flex;flex-direction:column;gap:4px;padding:14px 10px;border-radius:28px;
-  background:rgba(18,26,30,.88);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.09);
-  box-shadow:0 18px 50px rgba(0,0,0,.55);transition:width .32s ease}
-#rail:hover,#rail:focus-within{width:280px}
-#rail .logo{display:flex;align-items:baseline;gap:8px;padding:4px 12px 12px;white-space:nowrap}
-.logo-mark{color:#e50914;font-weight:800;font-size:22px}
-.logo-sub{color:#a7b3ae;font-weight:600}
-#rail .nav{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:transparent;border:0;border-radius:16px;
-  padding:11px 14px;color:#c4cfca;white-space:nowrap}
-#rail .nav .ico{font-size:19px;width:26px;text-align:center;flex:0 0 26px}
-#rail .nav:hover{background:rgba(255,255,255,.08);color:#f1f5f3}
-#rail .nav.active{background:rgba(229,9,20,.16);color:#e50914}
-.rail-label{opacity:0;transition:opacity .2s}
+#rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:30;width:82px;max-height:94vh;overflow:hidden;display:flex;flex-direction:column;gap:5px;padding:14px 10px;border-radius:30px;background:rgba(13,17,28,.72);backdrop-filter:blur(22px) saturate(1.25);border:1px solid var(--line);box-shadow:0 22px 60px rgba(0,0,0,.55);transition:width .28s ease;touch-action:manipulation}
+#rail:hover,#rail:focus-within{width:272px}
+#rail .logo{display:flex;align-items:center;gap:11px;padding:3px 10px 13px;white-space:nowrap}
+#rail .logo img{width:40px;height:40px;border-radius:11px;flex:0 0 40px}
+.logo-sub{font-weight:800;font-size:18px}
+#rail .nav{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;text-align:left;background:transparent;border:0;border-radius:17px;padding:11px 14px;color:#cbd3e6;white-space:nowrap}
+#rail .nav .ico{font-size:20px;width:26px;text-align:center;flex:0 0 26px}
+#rail .nav:hover{background:rgba(255,255,255,.10);color:#fff}
+#rail .nav.active{background:#fff;color:#090b12;font-weight:800}
+.rail-label{opacity:0;transition:opacity .18s}
 #rail:hover .rail-label,#rail:focus-within .rail-label{opacity:1}
-.rail-sep{height:1px;background:rgba(255,255,255,.10);margin:8px 10px}
+.rail-sep{height:1px;background:var(--line);margin:8px 10px}
 .rail-foot{margin-top:auto}
-#ver{color:#6d7a75;font-size:12px;padding:6px 14px;white-space:nowrap}
-#main{flex:1;margin-left:132px;padding:28px 36px 40px;overflow-y:auto}
-#status{color:#e50914;min-height:22px;margin-bottom:6px}
-h2{font-size:34px;margin:6px 0 18px}
-h3{font-size:21px;margin:26px 0 12px}
-h4{margin:14px 0 8px;color:#a7b3ae}
-.empty{color:#a7b3ae;line-height:1.9;max-width:760px}
-.meta{color:#a7b3ae;font-size:13px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.chip{border-radius:999px;padding:8px 16px}
-.chip.active{background:#e50914;color:#fff;border-color:#e50914;font-weight:700}
-.rows{display:flex;flex-direction:column;gap:6px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;
-  background:rgba(255,255,255,.045);border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
-.row:hover,.row.focused{background:rgba(229,9,20,.13);border-color:rgba(229,9,20,.45)}
-.row.selected{background:rgba(229,9,20,.20);border-color:#e50914}
-.row img.logo{width:44px;height:32px;object-fit:contain;background:rgba(255,255,255,.06);border-radius:8px}
+#ver{color:#7f89a3;font-size:12px;padding:6px 14px;white-space:nowrap}
+#main{flex:1;margin-left:126px;padding:26px 38px 48px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+#status{color:#cdd6ff;min-height:22px;margin-bottom:4px}
+h2{font-size:38px;line-height:1.15;margin:6px 0 18px;letter-spacing:-.02em}
+h3{font-size:22px;margin:28px 0 13px}
+h4{margin:14px 0 8px;color:var(--muted)}
+.screen-head{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.empty{color:var(--muted);line-height:1.9;max-width:780px}
+.meta{color:var(--muted);font-size:13px}
+.chips,.category-strip{display:flex;gap:9px;margin:12px 0;overflow-x:auto;padding:3px 2px 10px;scrollbar-width:thin}
+.chip{border-radius:999px;padding:9px 17px;white-space:nowrap;background:rgba(255,255,255,.08)}
+.chip.active{background:#fff;color:#090b12;border-color:#fff;font-weight:800}
+.chip .meta{margin-inline-start:7px;color:inherit;opacity:.62}
+.rows{display:flex;flex-direction:column;gap:7px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 17px;border-radius:16px;background:rgba(255,255,255,.055);border:1px solid transparent;cursor:pointer;text-align:left;width:100%}
+.row:hover,.row.focused{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.row.selected{background:rgba(124,140,255,.22);border-color:var(--accent)}
+.row img.logo{width:46px;height:34px;object-fit:contain;background:rgba(255,255,255,.07);border-radius:9px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px}
-.card{background:rgba(255,255,255,.045);border:1px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;padding:0;text-align:left}
-.card:hover,.card.focused{border-color:rgba(229,9,20,.55)}
-.card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
-.card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cont-card{position:relative;background:rgba(255,255,255,.045);border:1px solid transparent;border-radius:16px;overflow:hidden}
-.cont-card:hover{border-color:rgba(229,9,20,.55)}
-.cont-card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#121a1e;display:block}
-.cont-card .t{padding:10px 12px 2px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cont-card .s{padding:0 12px 12px;color:#a7b3ae;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poster-row{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.poster-row .card,.poster-row .cont-card{flex:0 0 176px;scroll-snap-align:start}
+.catalog-row{margin-top:8px}
+.card,.cont-card{position:relative;background:rgba(255,255,255,.055);border:1px solid transparent;border-radius:18px;overflow:hidden;cursor:pointer;padding:0;text-align:left;transition:transform .18s ease,border-color .18s ease}
+.card:hover,.card.focused,.cont-card:hover{border-color:#fff;transform:translateY(-3px) scale(1.015)}
+.card img,.cont-card img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#141a2a;display:block}
+.continue-row .cont-card{flex-basis:272px}
+.continue-row .cont-card img{aspect-ratio:16/9}
+.card .t,.cont-card .t{padding:11px 12px 2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s,.cont-card .s{padding:0 12px 12px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cont-main{width:100%;background:transparent;border:0;padding:0;text-align:left;cursor:pointer}
-.cont-del{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;background:rgba(5,8,10,.72);color:#f1f5f3}
-.cont-bar{height:4px;margin:0 12px 12px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
-.cont-bar span{display:block;height:100%;background:#e50914}
-.hero{border-radius:24px;padding:34px;background:linear-gradient(120deg,#2b0d0d,#121a1e 65%);border:1px solid rgba(229,9,20,.25);margin-bottom:8px}
-.hero .kicker{color:#e50914;font-weight:700}
-.hero h2{margin:8px 0}
-.live-cols{display:grid;grid-template-columns:250px 1fr 340px;gap:18px;align-items:start}
-.col{background:rgba(18,26,30,.72);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:14px;max-height:calc(100vh - 210px);overflow-y:auto}
-.col h4{margin-top:2px}
-.preview{text-align:center}
-.preview img{max-width:180px;max-height:120px;object-fit:contain;margin:18px auto;display:block}
-.preview .pname{font-size:24px;font-weight:700;margin:8px 0}
-.seasons{justify-content:flex-end}
+.cont-del{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:34px;padding:0;border-radius:999px;background:rgba(5,7,12,.74);color:#fff}
+.cont-bar{height:4px;margin:0 12px 12px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+.cont-bar span{display:block;height:100%;background:#fff}
+.legacy-hero,.work-hero{position:relative;min-height:min(58vh,560px);border-radius:30px;overflow:hidden;display:flex;align-items:flex-end;padding:44px;background:linear-gradient(120deg,#202a52,#111827 58%,#05070c);background-size:cover;background-position:center;border:1px solid var(--line);box-shadow:0 26px 70px rgba(0,0,0,.42)}
+.hero-copy,.work-copy{max-width:680px;position:relative;z-index:1}
+.kicker{color:#cdd6ff;font-weight:800;letter-spacing:.04em}
+.legacy-hero h2,.work-hero h2{font-size:clamp(38px,5vw,68px);margin:8px 0}
+.hero-meta{color:#d6dcf2;font-size:18px;margin:0 0 18px}
+.hero-actions{display:flex;gap:11px;flex-wrap:wrap}
+.hero-dots{position:absolute;right:34px;bottom:30px;display:flex;gap:7px}
+.hero-dots span{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.38)}
+.hero-dots span.on{width:26px;background:#fff}
+.work-hero{min-height:46vh;margin-bottom:22px}
+.work-desc{color:#dbe1f2;line-height:1.85;max-width:720px}
+.hero-source{margin:4px 0 18px}
+.live-cols{display:grid;grid-template-columns:minmax(360px,1fr) 360px;gap:18px;align-items:start}
+.col{background:var(--panel);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:24px;padding:16px;max-height:calc(100vh - 235px);overflow-y:auto}
+.channels-col #chanSearch{margin-bottom:12px}
+.preview{text-align:center;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.preview img{max-width:210px;max-height:140px;object-fit:contain;margin:18px auto;display:block}
+.preview .pname{font-size:27px;font-weight:800;margin:8px 0}
+.seasons{justify-content:flex-start}
 .five-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.slot{background:rgba(18,26,30,.8);border:1px solid rgba(255,255,255,.10);border-radius:20px;padding:18px}
-.slot .num{color:#e50914;font-weight:800;font-size:20px}
+.slot{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:19px}
+.slot .num{color:#fff;font-weight:900;font-size:21px}
 .reorder-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;align-items:start}
-.check{color:#e50914;font-weight:800;min-width:18px}
+.check{color:#fff;font-weight:900;min-width:18px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.settings-grid .row{min-height:104px;align-items:flex-start;flex-direction:column;justify-content:center;border-radius:22px;background:var(--panel);border-color:var(--line);padding:20px}
+.settings-grid .row>span:first-child{font-size:19px;font-weight:800}
 #playerWrap{position:fixed;inset:0;background:#000;z-index:50}
-#video{width:100%;height:100%;background:#000}
-#miniVideo{position:absolute;top:22px;right:22px;width:340px;aspect-ratio:16/9;background:#000;border-radius:14px;
-  border:2px solid rgba(229,9,20,.65);box-shadow:0 14px 40px rgba(0,0,0,.6);z-index:3}
-#subOverlay{position:absolute;left:0;right:0;bottom:96px;text-align:center;font-size:30px;font-weight:700;color:#fff;
-  text-shadow:0 2px 8px #000,0 0 3px #000;pointer-events:none;direction:rtl;padding:0 8%}
-#playerTop{position:absolute;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;padding:16px 22px;
-  background:linear-gradient(rgba(0,0,0,.65),transparent);z-index:4}
-#nowTitle{font-weight:700;font-size:19px}
-#subProgress{color:#e50914}
-#capsule{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:4;display:flex;gap:8px;align-items:center;
-  padding:10px 12px;border-radius:999px;background:rgba(18,26,30,.88);backdrop-filter:blur(16px);
-  border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 44px rgba(0,0,0,.55);max-width:96vw;flex-wrap:wrap;justify-content:center}
-#capsule button{border-radius:999px;padding:8px 14px}
-#commDelay{color:#e50914;font-weight:700;min-width:64px;text-align:center}
-#subsMenu{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;width:min(560px,92vw);max-height:62vh;overflow-y:auto;
-  background:rgba(10,15,18,.96);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px 18px}
-#modal{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:60;display:flex;align-items:center;justify-content:center}
-#modalCard{background:#121a1e;border:1px solid rgba(255,255,255,.13);border-radius:22px;padding:26px;width:min(620px,92vw);max-height:86vh;overflow-y:auto}
-#modalCard label{display:block;color:#a7b3ae;margin:14px 0 6px}
-@media (max-width:1100px){.live-cols{grid-template-columns:210px 1fr}.preview{display:none}}
-
-/* --- iPhone/iPad touch layout: same rail/menus, sized for touch --- */
-#rail{touch-action:manipulation}
-#rail .nav{min-height:48px}
-button,.chip,.row{min-height:44px}
+#video{width:100%;height:100%;background:#000;object-fit:contain}
+#miniVideo{display:none!important}
+#subOverlay{position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:31px;font-weight:800;color:#fff;text-shadow:0 2px 9px #000,0 0 3px #000;pointer-events:none;direction:rtl;padding:0 8%;z-index:3}
+#playerTop{position:absolute;top:0;left:0;right:0;display:flex;gap:16px;align-items:center;padding:20px 26px;background:linear-gradient(rgba(0,0,0,.72),transparent);z-index:4}
+#backBtn{width:52px;height:52px;border-radius:999px;background:rgba(13,17,28,.66);backdrop-filter:blur(16px);font-size:30px;line-height:1;padding:0}
+#nowTitle{font-weight:800;font-size:21px;text-shadow:0 2px 8px #000}
+#subProgress{color:#dbe1ff;margin-inline-start:auto;text-align:right}
+#playerBar{position:absolute;left:24px;right:24px;bottom:22px;z-index:4;display:flex;gap:9px;align-items:center;padding:12px 14px;border-radius:26px;background:rgba(13,17,28,.72);backdrop-filter:blur(22px) saturate(1.25);border:1px solid var(--line);box-shadow:0 20px 55px rgba(0,0,0,.55)}
+#playerBar>button{border-radius:999px;min-width:48px;padding-inline:13px;background:rgba(255,255,255,.09)}
+#seekBar{flex:1;min-width:90px;accent-color:#fff;padding:0}
+#timeLabel{color:#dbe1f2;font-variant-numeric:tabular-nums;white-space:nowrap}
+#capsule{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#capsule button{border-radius:999px;padding:9px 15px}
+#subsMenu{position:absolute;right:24px;bottom:104px;z-index:5;width:min(580px,92vw);max-height:64vh;overflow-y:auto;background:rgba(10,13,22,.94);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:24px;padding:18px 20px;box-shadow:0 24px 65px rgba(0,0,0,.6)}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:60;display:flex;align-items:center;justify-content:center}
+#modalCard{background:#111827;border:1px solid var(--line);border-radius:24px;padding:26px;width:min(620px,92vw);max-height:86vh;overflow-y:auto}
+#modalCard label{display:block;color:var(--muted);margin:14px 0 6px}
+#acctOverlay{position:fixed;inset:0;background:radial-gradient(900px 600px at 75% 0,#1d2748,#05070c 68%);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+#acctOverlay .card2{background:rgba(15,19,31,.78);backdrop-filter:blur(22px);border:1px solid var(--line);border-radius:28px;padding:26px;max-width:470px;width:100%;margin:auto;box-shadow:0 26px 70px rgba(0,0,0,.5)}
+#acctOverlay input{margin:6px 0 12px}
+#acctOverlay button{width:100%;margin-top:8px}
+@media (max-width:1100px){.live-cols{grid-template-columns:minmax(320px,1fr) 300px}}
 @media (max-width:900px){
-  #rail{left:8px;width:64px;padding:10px 6px;border-radius:22px}
-  #rail:hover{width:64px}
-  #rail:focus-within{width:240px}
-  #main{margin-left:84px;padding:18px 14px 32px}
-  h2{font-size:26px}
-  .live-cols{grid-template-columns:1fr}
-  .preview{display:block}
-  .col{max-height:none}
-  .reorder-cols{grid-template-columns:1fr}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
-  #miniVideo{width:min(46vw,300px);top:64px;right:10px}
-  #subOverlay{font-size:22px;bottom:150px}
-  #capsule{bottom:12px;border-radius:24px}
-  .hero{padding:20px}
+  #rail{left:8px;width:64px;padding:10px 6px;border-radius:24px}
+  #rail:hover{width:64px}#rail:focus-within{width:248px}
+  #rail .logo img{width:34px;height:34px;flex-basis:34px}
+  #main{margin-left:82px;padding:16px 14px 34px}
+  h2{font-size:29px}.legacy-hero,.work-hero{min-height:48vh;padding:26px;border-radius:24px}
+  .legacy-hero h2,.work-hero h2{font-size:38px}
+  .live-cols{grid-template-columns:1fr}.col{max-height:none}.preview{min-height:240px}
+  .reorder-cols{grid-template-columns:1fr}.poster-row .card{flex-basis:138px}.continue-row .cont-card{flex-basis:228px}
+  #subOverlay{font-size:22px;bottom:168px}
+  #playerBar{left:10px;right:10px;bottom:10px;flex-wrap:wrap;border-radius:22px}
+  #seekBar{order:5;flex-basis:100%}#capsule{order:6;width:100%;justify-content:flex-start}
+  #subsMenu{right:10px;bottom:178px}
 }
-@media (min-width:901px) and (max-width:1200px){
-  #main{margin-left:112px;padding:22px}
-  .live-cols{grid-template-columns:220px 1fr 280px}
-}
-
-#acctOverlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow-y:auto;-webkit-overflow-scrolling:touch}#acctOverlay .card2{background:#111;border:1px solid #333;border-radius:20px;padding:20px 26px;max-width:430px;width:100%;margin:auto}#acctOverlay input{width:100%;box-sizing:border-box;margin:6px 0 12px;padding:12px;border-radius:10px;border:1px solid #444;background:#000;color:#fff}#acctOverlay button{width:100%;padding:13px;border-radius:12px;margin-top:8px}
+@media (min-width:901px) and (max-width:1200px){#main{margin-left:112px;padding:22px}}
 
 </style></head>
 <body>
 <div id="app">
-  <nav id="rail" aria-label="القائمة الرئيسية">
-    <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyYTJhMmUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzBhMGEwYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNzAgMTUwIEwxNTAgMjU2IEw3MCAzNjIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNjUgMTUwIEwyNDUgMjU2IEwxNjUgMzYyIiBzdHJva2U9IiNmZmYiLz48cGF0aCBkPSJNMjYwIDE1MCBMMzQwIDI1NiBMMjYwIDM2MiIgc3Ryb2tlPSIjZmZmIi8+PHBhdGggZD0iTTM1NSAxNTAgTDQzNSAyNTYgTDM1NSAzNjIiIHN0cm9rZT0iI2U1MDkxNCIvPjwvZz48L3N2Zz4=" alt="" style="width:38px;height:38px;border-radius:9px"><span class="rail-label logo-sub">IPTV</span></div>
+  <nav id="rail" aria-label="قائمة IPTV Legacy">
+    <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMyYTJhMmUiLz48c3RvcCBvZmZzZXQ9Ii40NSIgc3RvcC1jb2xvcj0iIzBhMGEwYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzAwMCIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEwIiBmaWxsPSJ1cmwoI2cpIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIzNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cGF0aCBkPSJNNzAgMTUwIEwxNTAgMjU2IEw3MCAzNjIiIHN0cm9rZT0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNjUgMTUwIEwyNDUgMjU2IEwxNjUgMzYyIiBzdHJva2U9IiNmZmYiLz48cGF0aCBkPSJNMjYwIDE1MCBMMzQwIDI1NiBMMjYwIDM2MiIgc3Ryb2tlPSIjZmZmIi8+PHBhdGggZD0iTTM1NSAxNTAgTDQzNSAyNTYgTDM1NSAzNjIiIHN0cm9rZT0iI2U1MDkxNCIvPjwvZz48L3N2Zz4=" alt=""><span class="rail-label logo-sub">IPTV Legacy</span></div>
     <button data-view="search" class="nav"><span class="ico">⌕</span><span class="rail-label">بحث</span></button>
     <button data-view="home" class="nav active"><span class="ico">⌂</span><span class="rail-label">الرئيسية</span></button>
-    <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث التلفزيوني المباشر</span></button>
+    <button data-view="live" class="nav"><span class="ico">▣</span><span class="rail-label">البث المباشر</span></button>
     <button data-view="sports" class="nav"><span class="ico">⚽</span><span class="rail-label">الرياضة</span></button>
     <button data-view="epg" class="nav"><span class="ico">☰</span><span class="rail-label">دليل البرامج</span></button>
     <button data-view="movies" class="nav"><span class="ico">🎬</span><span class="rail-label">أفلام</span></button>
     <button data-view="series" class="nav"><span class="ico">▤</span><span class="rail-label">مسلسلات</span></button>
-    <button data-view="downloads" class="nav"><span class="ico">⬇</span><span class="rail-label">التنزيلات</span></button>
-    <button data-view="files" class="nav"><span class="ico">🗀</span><span class="rail-label">الملفات</span></button>
     <div class="rail-sep"></div>
-    <button data-view="reorder" class="nav"><span class="ico">⇅</span><span class="rail-label">ترتيب القوائم والقنوات</span></button>
-    <button data-view="addons" class="nav"><span class="ico">⊞</span><span class="rail-label">إضافات المحتوى</span></button>
-    <button data-view="five" class="nav"><span class="ico">⑤</span><span class="rail-label">قنواتي الخمس</span></button>
+    <button data-view="addons" class="nav"><span class="ico">⊞</span><span class="rail-label">الإضافات</span></button>
     <div class="rail-foot">
-      <button data-view="more" class="nav"><span class="ico">•••</span><span class="rail-label">المزيد</span></button>
+      <button data-view="more" class="nav"><span class="ico">⚙</span><span class="rail-label">الإعدادات</span></button>
       <div id="ver" class="rail-label"></div>
     </div>
   </nav>
@@ -166,20 +165,29 @@ button,.chip,.row{min-height:44px}
 </div>
 
 <div id="playerWrap" class="hidden">
-  <video id="video" controls autoplay playsinline></video>
+  <video id="video" autoplay playsinline></video>
   <div id="subOverlay"></div>
   <div id="playerTop">
-    <button id="backBtn">رجوع للرئيسية</button>
+    <button id="backBtn" aria-label="رجوع">‹</button>
     <span id="nowTitle"></span>
     <span id="subProgress"></span>
   </div>
-  <div id="capsule">
-    <button id="audioBtn">تأخير صوت القناة +٥</button>
-    <span id="ownDelay" class="hidden"></span>
-    <button id="ownDelayMinus" class="hidden">−٠٫٥</button>
-    <button id="ownDelayPlus" class="hidden">+٠٫٥</button>
-    <button id="ownDelayReset" class="hidden">تصفير التأخير</button>
-    <button id="subsBtn">الترجمات</button>
+  <div id="playerBar">
+    <button id="playPauseBtn" aria-label="تشغيل أو إيقاف">❚❚</button>
+    <button id="seekBackBtn" aria-label="رجوع عشر ثوان">−10</button>
+    <button id="seekFwdBtn" aria-label="تقديم عشر ثوان">+10</button>
+    <input id="seekBar" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل">
+    <span id="timeLabel">0:00</span>
+    <button id="muteBtn" aria-label="كتم الصوت">🔊</button>
+    <div id="capsule">
+      <button id="subsBtn" class="primary">ترجمة ذكية</button>
+      <button id="audioBtn">تأخير صوت القناة +٥</button>
+      <span id="ownDelay" class="hidden"></span>
+      <button id="ownDelayMinus" class="hidden">−٠٫٥</button>
+      <button id="ownDelayPlus" class="hidden">+٠٫٥</button>
+      <button id="ownDelayReset" class="hidden">تصفير التأخير</button>
+    </div>
+    <button id="fullscreenBtn" aria-label="ملء الشاشة">⛶</button>
   </div>
   <div id="subsMenu" class="hidden"></div>
 </div>
@@ -314,11 +322,11 @@ button,.chip,.row{min-height:44px}
 </script>
 <script>
 'use strict';
-/* Abra OwnTV PC 1.0.2 — same menus, order and shape as the TV app (Stage rail on
-   the left in TV order, lists left / preview right, seasons on top, subtitle slot
-   «إنجليزي ← عربي» then «من الإضافات», bottom commentary capsule), mouse +
-   keyboard. All Abra features: own playlists/addons only, smart translation
-   on-device, all-audio FFmpeg, five slots, reorder, saved audios. */
+/* IPTV Legacy on the laptop: Legacy/Nuvio glass rail and screens, live
+   categories above with channels left and preview right, catalogue rows,
+   settings grid and Legacy-style player. Official Nuvio QR stays in
+   account.js; smart translation is the player's primary subtitle action;
+   no commentary code or controls are included. */
 const $ = s => document.querySelector(s);
 const content = $('#content'), statusEl = $('#status');
 const store = {
@@ -333,7 +341,7 @@ let order = store.get('order', { playlists: [], groups: {}, channels: {} });
 let channelsCache = {};
 let playlistMeta = {};   // id -> {complete, at, cats, loadedGroups}
 let playlistLoading = {}; // id -> Promise (full background refresh)
-let view = 'home', currentWork = null, hls = null, miniHls = null;
+let view = 'home', currentWork = null, hls = null;
 let liveState = { plId: null, group: null, channel: null };
 
 function setStatus(t) { statusEl.textContent = t || ''; }
@@ -568,7 +576,7 @@ function continueHtml() {
   if (!continueWatching.length)
     return '<p class="empty">لسّا ما فيه شيء هنا. أي فيلم أو مسلسل أو قناة من أي قائمة تشغّلها بتظهر هنا في صف واحد.</p>';
   const items = [...continueWatching].sort((a, b) => b.at - a.at).slice(0, 24);
-  return `<div class="grid">${items.map(e => {
+  return `<div class="poster-row continue-row">${items.map(e => {
     const pct = e.duration > 0 && e.position > 0 ? Math.min(100, Math.round(e.position / e.duration * 100)) : 0;
     const kind = e.type === 'movie' ? 'فيلم' : e.type === 'series' ? 'مسلسل' : 'قناة / بث';
     const pos = e.position > 15 ? ` · توقفت عند ${fmtPos(e.position)}` : '';
@@ -604,7 +612,7 @@ async function cinemetaRows(el) {
         if (!metas.length) continue;
         const label = (cat.type === 'movie' ? 'أفلام' : 'مسلسلات') + ' — ' +
           (cat.name === 'Popular' ? 'رائجة' : cat.name === 'Featured' ? 'مميزة' : cat.name || cat.id);
-        html += `<h3>${esc(label)} · Cinemeta</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`;
+        html += `<section class="catalog-row"><h3>${esc(label)}</h3><div class="poster-row">${metas.slice(0, 24).map(cardHtml).join('')}</div></section>`;
       } catch {}
     }
     if (!document.body.contains(el)) return;
@@ -660,7 +668,7 @@ async function catalogRows(el, typeFilter) {
       try {
         const metas = await addonCatalog(a, cat);
         if (!metas.length || !document.body.contains(el)) continue;
-        el.insertAdjacentHTML('beforeend', `<h3>${esc(cat.name || cat.id)} — ${esc(a.name)}</h3><div class="grid">${metas.slice(0, 24).map(cardHtml).join('')}</div>`);
+        el.insertAdjacentHTML('beforeend', `<section class="catalog-row"><h3>${esc(cat.name || cat.id)}</h3><div class="poster-row">${metas.slice(0, 24).map(cardHtml).join('')}</div></section>`);
         bindCards(el);
       } catch {}
     }
@@ -668,15 +676,31 @@ async function catalogRows(el, typeFilter) {
 }
 
 function viewHome() {
-  content.innerHTML = `<div class="hero"><div class="kicker">IPTV</div><h2>الرئيسية</h2>
-    <p class="empty">نفس الشاشة على اللابتوب: قوائمك وإضافاتك والترجمة الذكية على الجهاز دون حد يومي.</p>
-    <div class="chips"><button class="chip" onclick="show('live')">البث التلفزيوني المباشر (${playlists.length} قائمة)</button>
-    <button class="chip" onclick="show('addons')">إضافات المحتوى (${addons.filter(a => a.enabled).length} مفعّلة)</button>
-    <button class="chip" onclick="show('five')">قنواتي الخمس</button></div></div>
-    <h3>تابع المشاهدة</h3><div id="continueRow">${continueHtml()}</div>
-    <div id="homeCats"></div>
-    <p class="empty" style="margin-top:22px">حدود الويب صريحة: هذه صفحة https، فأي قائمة أو مصدر http يُمنع في المتصفح، وأي مصدر لا يسمح بـ CORS قد لا يشتغل هنا رغم أنه يشتغل في الشاشة. كتالوج Cinemeta أعلاه للعرض والبيانات فقط دون مصادر تشغيل — المصادر من إضافاتك التي تضيفها بنفسك.</p>`;
+  const latest = [...continueWatching].sort((a, b) => b.at - a.at)[0];
+  const heroTitle = latest ? latest.title : 'IPTV Legacy';
+  const heroMeta = latest
+    ? (latest.type === 'movie' ? 'فيلم' : latest.type === 'series' ? 'مسلسل' : 'بث مباشر')
+    : 'الرئيسية';
+  const heroStyle = latest && latest.poster
+    ? ` style="background-image:linear-gradient(90deg,rgba(5,7,12,.94) 0%,rgba(5,7,12,.72) 48%,rgba(5,7,12,.18) 100%),url('${esc(latest.poster)}')"` : '';
+  content.innerHTML = `<section class="legacy-hero"${heroStyle}>
+      <div class="hero-copy"><div class="kicker">IPTV Legacy</div><h2>${esc(heroTitle)}</h2>
+      <p class="hero-meta">${esc(heroMeta)}</p>
+      <div class="hero-actions">${latest ? '<button class="primary" id="heroPlay">▶ تشغيل</button>' : ''}
+      <button class="glass-btn" onclick="show('live')">البث المباشر</button></div></div>
+      <div class="hero-dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+    </section>
+    <section class="catalog-row"><h3>تابع المشاهدة</h3><div id="continueRow">${continueHtml()}</div></section>
+    <div id="homeCats"></div>`;
   bindContinue($('#continueRow'));
+  const heroPlay = $('#heroPlay');
+  if (heroPlay && latest) heroPlay.onclick = () => {
+    if ((latest.type === 'movie' || latest.type === 'series') && latest.url)
+      play(latest.url, latest.title, {type:latest.type,id:latest.id,poster:latest.poster});
+    else if (latest.type === 'movie' || latest.type === 'series')
+      showStreams(latest.type, latest.id, latest.title);
+    else if (latest.url) play(latest.url, latest.title, null);
+  };
   cinemetaRows($('#homeCats'));
 }
 function viewSearch() {
@@ -732,7 +756,7 @@ function bindChannelRows(root) {
 // ---------- Live: categories left, channels middle, preview right ----------
 async function viewLive(sportOnly) {
   const pls = orderedPlaylists();
-  content.innerHTML = `<h2>${sportOnly ? 'الرياضة' : 'البث التلفزيوني المباشر'}</h2>
+  content.innerHTML = `<div class="screen-head"><h2>${sportOnly ? 'الرياضة' : 'البث المباشر'}</h2></div>
     <div class="chips"><button class="chip" id="addPl">+ إضافة قائمة</button>
     ${pls.map(p => `<button class="chip" data-pl="${p.id}">${esc(p.name)}</button>`).join('')}</div>
     <div id="liveBody"><p class="empty">${pls.length ? 'اختر قائمة.' : 'ما عندك قوائم بعد. أضف قائمتك بنفسك: Xtream (هوست واسم وكلمة مرور) أو رابط M3U أو ملف.'}</p></div>`;
@@ -769,11 +793,11 @@ async function openPlaylist(id, sportOnly) {
     if (sportOnly) groups = groups.filter(g => byGroup.has(g));
     groups = applyOrder(groups, order.groups[pl.id], g => g);
     const searchWasFocused = document.activeElement && document.activeElement.id === 'chanSearch';
-    body.innerHTML = `<div class="live-cols">
-      <div class="col"><h4>الأقسام</h4><div class="rows" id="groupRows">
-        ${groups.map(g => `<button class="row" data-g="${esc(g)}"><span>${esc(g)}</span><span class="meta">${counts.has(g) ? counts.get(g) : ''}</span></button>`).join('')}
-      </div></div>
-      <div class="col"><h4>القنوات</h4><input id="chanSearch" type="search" placeholder="ابحث في القنوات…" style="margin-bottom:10px" value="${esc(query)}">
+    body.innerHTML = `<div class="category-strip" id="groupRows">
+        ${groups.map(g => `<button class="chip" data-g="${esc(g)}"><span>${esc(g)}</span><span class="meta">${counts.has(g) ? counts.get(g) : ''}</span></button>`).join('')}
+      </div>
+      <div class="live-cols">
+      <div class="col channels-col"><input id="chanSearch" type="search" placeholder="ابحث في القنوات…" value="${esc(query)}">
         <div class="rows" id="chanRows"></div></div>
       <div class="col preview" id="preview"><p class="empty">اختر قناة للمعاينة، واضغط تشغيل أو Enter.</p></div>
     </div>`;
@@ -814,7 +838,7 @@ async function openPlaylist(id, sportOnly) {
     };
     const renderGroup = async g => {
       liveState.group = g;
-      body.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('selected', x.dataset.g === g));
+      body.querySelectorAll('[data-g]').forEach(x => x.classList.toggle('active', x.dataset.g === g));
       const m = playlistMeta[pl.id] || {};
       if (!m.complete && m.loadedGroups && !m.loadedGroups.has(g)) {
         const box = $('#chanRows');
@@ -900,8 +924,8 @@ function viewSports() { viewLive(true); }
 function viewEpg() {
   content.innerHTML = `<h2>دليل البرامج</h2>
     <p class="empty">دليل البرامج في نسخة المتصفح تعتمد على دليل قائمتك نفسها، ونسختك الحالية ما تقرأ ملف دليل منفصل بعد.
-    قنواتك كلها في «البث التلفزيوني المباشر» بأقسامها ومعاينتها.</p>
-    <button class="primary" onclick="show('live')">افتح البث التلفزيوني المباشر</button>`;
+    قنواتك كلها في «البث المباشر» بفئاتها ومعاينتها.</p>
+    <button class="primary" onclick="show('live')">افتح البث المباشر</button>`;
 }
 async function viewDownloads() {
   const saved = await window.abra.listTranslated().catch(() => []);
@@ -938,7 +962,7 @@ function viewCatalogType(type, title) {
   catalogRows($('#catRows'), type).then(() => {
     const e = $('#catEmpty');
     if (e) e.textContent = $('#catRows').children.length ? '' :
-      'ما فيه كتالوجات من إضافاتك لهذا القسم — أضف إضافاتك من «إضافات المحتوى».';
+      'ما فيه كتالوجات من إضافاتك لهذا القسم — أضف إضافاتك من «الإضافات».';
   });
 }
 async function openWork(addonId, type, id) {
@@ -950,7 +974,10 @@ async function openWork(addonId, type, id) {
     if (!meta) throw new Error('ما وصلت بيانات العمل');
     currentWork = { type, id, title: meta.name, poster: meta.poster || '' };
     lastPoster = meta.poster || '';
-    let html = `<h2>${esc(meta.name)}</h2><p class="empty">${esc(meta.description || '')}</p>`;
+    let html = `<section class="work-hero"${meta.poster ? ` style="background-image:linear-gradient(90deg,rgba(5,7,12,.95),rgba(5,7,12,.55) 58%,rgba(5,7,12,.15)),url('${esc(meta.poster)}')"` : ''}>
+      <div class="work-copy"><div class="kicker">${type === 'movie' ? 'فيلم' : 'مسلسل'}</div>
+      <h2>${esc(meta.name)}</h2><p class="hero-meta">${esc(meta.releaseInfo || meta.year || '')}</p>
+      <p class="work-desc">${esc(meta.description || '')}</p></div></section>`;
     if (type === 'series' && meta.videos && meta.videos.length) {
       const seasons = [...new Set(meta.videos.map(v => v.season))].sort((x, y) => x - y);
       const first = seasons.find(s => s > 0) ?? seasons[0];
@@ -970,7 +997,7 @@ async function openWork(addonId, type, id) {
       });
       renderEps(first);
     } else {
-      html += `<button class="primary" id="movieStreams">المصادر</button><div class="rows" id="streamRows" style="margin-top:14px"></div>`;
+      html += `<button class="primary hero-source" id="movieStreams">▶ المصادر</button><div class="rows" id="streamRows" style="margin-top:14px"></div>`;
       content.innerHTML = html;
       $('#movieStreams').onclick = () => showStreams(type, id, meta.name, $('#streamRows'));
     }
@@ -988,7 +1015,7 @@ async function showStreams(type, id, title, target) {
   const rows = playable.map((s, i) => `
     <button class="row" data-i="${i}"><span>${esc(s.name || s.title || 'مصدر')}<br><span class="meta">${esc((s.title || s.description || '').split('\n')[0])}</span></span>
     <span class="meta">${esc(streamSize(s))} · ${esc(s._addon)}</span></button>`).join('');
-  const html = rows || '<p class="empty">ما فيه مصادر من إضافاتك لهذا العمل. كتالوج Cinemeta للعرض والبيانات فقط — أضف إضافات مصادر من «إضافات المحتوى».</p>';
+  const html = rows || '<p class="empty">ما فيه مصادر من إضافاتك لهذا العمل. كتالوج Cinemeta للعرض والبيانات فقط — أضف إضافات مصادر من «الإضافات».</p>';
   if (!target) el.innerHTML = `<h2>${esc(title)}</h2><div class="rows">${html}</div>`;
   else el.innerHTML = html;
   el.querySelectorAll('[data-i]').forEach(r => r.onclick = () => {
@@ -998,7 +1025,7 @@ async function showStreams(type, id, title, target) {
   });
 }
 function viewAddons() {
-  content.innerHTML = `<h2>إضافات المحتوى</h2>
+  content.innerHTML = `<div class="screen-head"><h2>الإضافات</h2></div>
     <button class="primary" id="addAddon">+ إضافة برابط manifest</button>
     <div class="rows" style="margin-top:16px">${addons.map(a => `
       <div class="row"><span>${esc(a.name)} <span class="meta">${esc(new URL(a.manifestUrl).host)}</span></span>
@@ -1150,33 +1177,33 @@ async function viewReorder() {
 
 // ---------- المزيد / الإعدادات ----------
 function viewMore() {
-  content.innerHTML = `<h2>المزيد</h2><div class="rows">
-    <div class="row"><span>الإصدار</span><span class="meta" id="setVer"></span></div>
-    <button class="row" id="updateBtn2"><span>التحقق من التحديثات</span><span class="meta">من داخل التطبيق</span></button>
-    <div class="row"><span>الصوتيات في المتصفح</span><span class="meta" id="ffmpegState">جارٍ الفحص…</span></div>
-    <div class="row"><span>الترجمة الذكية على الجهاز</span><span class="meta" id="modelState">جارٍ الفحص…</span></div>
-    <button class="row" onclick="show('live')"><span>القوائم والمصادر</span><span class="meta">${playlists.length} قائمة</span></button>
-    <button class="row" onclick="show('addons')"><span>إضافات المحتوى</span><span class="meta">${addons.length} إضافة</span></button>
+  content.innerHTML = `<div class="screen-head"><h2>الإعدادات</h2></div><div class="rows settings-grid">
+    <div class="row"><span>إعدادات IPTV</span><span class="meta" id="setVer"></span></div>
+    <button class="row" onclick="show('live')"><span>الاشتراك والقوائم</span><span class="meta">${playlists.length} قائمة</span></button>
+    <button class="row" onclick="show('addons')"><span>الإضافات</span><span class="meta">${addons.length} إضافة</span></button>
     <button class="row" onclick="show('reorder')"><span>ترتيب القوائم والقنوات</span><span class="meta">أعلى / أسفل / أعلى شيء / أسفل شيء</span></button>
     <button class="row" onclick="show('five')"><span>قنواتي الخمس</span><span class="meta">${fiveSlots.filter(Boolean).length} من 5</span></button>
-    </div>
-    <p class="empty">بياناتك (قوائمك وإضافاتك وترجماتك المحفوظة) تبقى على جهازك في المتصفح.</p>`;
-  window.abra.version().then(v => { const e = $('#setVer'); if (e) e.textContent = v; });
+    <button class="row" onclick="show('downloads')"><span>التنزيلات</span><span class="meta">الترجمات الذكية المحفوظة</span></button>
+    <button class="row" onclick="show('files')"><span>الملفات</span><span class="meta">تشغيل من الجهاز</span></button>
+    <div class="row"><span>الترجمة الذكية</span><span class="meta" id="modelState">جارٍ الفحص…</span></div>
+    <div class="row"><span>المشغّل</span><span class="meta" id="ffmpegState">جارٍ الفحص…</span></div>
+    <button class="row" id="updateBtn2"><span>التحقق من التحديثات</span><span class="meta">من داخل التطبيق</span></button>
+    </div>`;
+  window.abra.version().then(v => { const e = $('#setVer'); if (e) e.textContent = 'الإصدار ' + v; });
   window.abra.modelReady().then(r => { const e = $('#modelState'); if (e) e.textContent = r ? 'النموذج منزّل وجاهز — دون حد يومي' : 'ينزّل مرة واحدة عند أول ترجمة ذكية'; });
   window.abra.ffmpegAvailable().then(r => { const e = $('#ffmpegState'); if (e) e.textContent = r ? 'جاهز — AAC/AC3/DTS/TrueHD/FLAC/Opus وكل الصيغ' : 'بقدر ما يدعم المتصفح: AAC/MP3 غالبًا، DTS/TrueHD لا'; });
   $('#updateBtn2').onclick = checkUpdate;
 }
 
-// ---------- Player + commentary capsule + subtitles ----------
-const video = $('#video'), mini = document.createElement('video'), overlay = $('#subOverlay');
+// ---------- Legacy player + smart translation ----------
+const video = $('#video'), overlay = $('#subOverlay');
 let cues = [], lastArabic = '';
 let currentUrl = null, ffmpegMode = false, silentTimer = null;
-let commentary = null; // {name,url,offset}
 const NEEDS_FFMPEG = /\.(mkv|avi|wmv|flv|ts|m2ts|mts|vob|ogv)(\?|$)/i;
 function attachStream(el, url, isMini) {
   if (/\.m3u8(\?|$)/i.test(url) && window.Hls && Hls.isSupported()) {
     const h = new Hls({ maxBufferLength: 30 });
-    if (isMini) miniHls = h; else hls = h;
+    if (!isMini) hls = h;
     h.loadSource(url); h.attachMedia(el);
     return h;
   }
@@ -1186,7 +1213,6 @@ function attachStream(el, url, isMini) {
 function play(url, title, work) {
   currentWork = work ? { ...work, title } : null;
   currentUrl = url; ffmpegMode = false;
-  stopCommentary(false);
   $('#playerWrap').classList.remove('hidden');
   $('#nowTitle').textContent = title || '';
   cues = []; lastArabic = ''; overlay.textContent = ''; $('#subProgress').textContent = '';
@@ -1202,7 +1228,7 @@ function play(url, title, work) {
 function armSilentAudioCheck() {
   clearTimeout(silentTimer);
   silentTimer = setTimeout(() => {
-    if (ffmpegMode || commentary || video.paused || video.ended || video.muted) return;
+    if (ffmpegMode || video.paused || video.ended || video.muted) return;
     const decoded = video.webkitAudioDecodedByteCount;
     if (typeof decoded === 'number' && decoded === 0 && video.currentTime > 2) playViaFfmpeg(video.currentTime);
   }, 7000);
@@ -1223,7 +1249,6 @@ video.addEventListener('error', () => { if (currentUrl && !ffmpegMode) playViaFf
 $('#audioBtn').onclick = () => { if (currentUrl && !ffmpegMode) playViaFfmpeg(video.currentTime || 0); };
 $('#backBtn').onclick = () => {
   currentUrl = null; ffmpegMode = false; clearTimeout(silentTimer);
-  stopCommentary(false);
   video.pause(); video.removeAttribute('src'); video.load();
   if (hls) { hls.destroy(); hls = null; }
   $('#playerWrap').classList.add('hidden'); $('#subsMenu').classList.add('hidden');
@@ -1238,108 +1263,40 @@ video.addEventListener('timeupdate', () => {
   else if (!cues.some(x => Math.abs(x.start - t) < 1.2)) { overlay.textContent = ''; lastArabic = ''; }
 });
 
-// Commentary: second channel/audio as top-right mini, main muted until cancelled.
-function setCommUi(on) {
-  ['#commPause', '#commDelay', '#commCancel'].forEach(s => { const e=$(s); if(e) e.classList.toggle('hidden', !on); });
-  document.querySelectorAll('.commShift').forEach(b => b.classList.toggle('hidden', !on));
-  mini.classList.toggle('hidden', !on);
+const playPauseBtn = $('#playPauseBtn'), seekBar = $('#seekBar'), timeLabel = $('#timeLabel');
+function syncPlayerBar() {
+  if (playPauseBtn) playPauseBtn.textContent = video.paused ? '▶' : '❚❚';
+  const d = video.duration, t = video.currentTime || 0;
+  if (seekBar && d && isFinite(d)) seekBar.value = String(Math.round(t / d * 1000));
+  if (timeLabel) timeLabel.textContent = fmtPos(t) + (d && isFinite(d) ? ' / ' + fmtPos(d) : '');
+  const muteBtn = $('#muteBtn'); if (muteBtn) muteBtn.textContent = video.muted ? '🔇' : '🔊';
 }
-function startCommentary(name, url) {
-  commentary = { name, url, offset: 0 };
-  if (miniHls) { miniHls.destroy(); miniHls = null; }
-  attachStream(mini, url, true);
-  mini.muted = false;
-  video.muted = true; // كتم نهائي للرئيسية لين يلغي التعليق بنفسه
-  mini.play().catch(() => {});
-  setCommUi(true);
-  updateCommDelay();
-  setSubProgress('التعليق: ' + name);
-}
-function stopCommentary(restore = true) {
-  commentary = null;
-  mini.pause(); mini.removeAttribute('src'); mini.load();
-  if (miniHls) { miniHls.destroy(); miniHls = null; }
-  setCommUi(false);
-  if (restore) video.muted = false;
-}
-function updateCommDelay() {
-  const _cd=$('#commDelay'); if(_cd) _cd.textContent = commentary ? (commentary.offset > 0 ? '+' : '') + commentary.offset.toFixed(0) + 'ث' : '';
-}
-const _cc=$('#commCancel'); if(_cc) _cc.onclick = () => { stopCommentary(true); setSubProgress(''); };
-const _cp=$('#commPause'); if(_cp) _cp.onclick = () => {
-  if (mini.paused) { mini.play().catch(() => {}); $('#commPause').textContent = 'إيقاف الصوت'; }
-  else { mini.pause(); $('#commPause').textContent = 'تشغيل الصوت'; }
+if (playPauseBtn) playPauseBtn.onclick = () => video.paused ? video.play().catch(() => {}) : video.pause();
+const seekBackBtn = $('#seekBackBtn'), seekFwdBtn = $('#seekFwdBtn');
+if (seekBackBtn) seekBackBtn.onclick = () => { try { video.currentTime = Math.max(0, video.currentTime - 10); } catch {} };
+if (seekFwdBtn) seekFwdBtn.onclick = () => { try { video.currentTime = video.currentTime + 10; } catch {} };
+if (seekBar) seekBar.oninput = () => {
+  const d = video.duration;
+  if (d && isFinite(d)) { try { video.currentTime = (+seekBar.value / 1000) * d; } catch {} }
 };
-document.querySelectorAll('.commShift').forEach(b => b.onclick = () => {
-  if (!commentary) return;
-  const d = +b.dataset.commShift;
-  commentary.offset += d;
-  try { mini.currentTime = Math.max(0, mini.currentTime + d); } catch {}
-  updateCommDelay();
-});
-const _cb=$('#commentaryBtn'); if(_cb) _cb.onclick = async () => {
-  modal(`<h2>التعليق</h2>
-    <div class="chips"><button class="chip active" data-ctab="saved">صوتياتي المحفوظة</button>
-    <button class="chip" data-ctab="channel">من قناة</button>
-    <button class="chip" data-ctab="five">قنواتي الخمس</button>
-    <button class="chip" data-ctab="link">رابط مباشر</button></div>
-    <div id="commBody"></div>`);
-  const body = $('#commBody');
-  const renderSaved = () => {
-    body.innerHTML = `<div class="chips"><button class="chip" id="commImport">استيراد ملف صوتيات</button></div>
-      <div class="rows">${savedAudios.map(a => `<button class="row" data-comm="${esc(a.id)}"><span>${esc(a.name)}</span><span class="meta">اختيار كتعليق</span></button>`).join('')
-      || '<p class="empty">ما فيه صوتيات محفوظة — استورد ملفًا وكل صوتياته تُحفظ هنا.</p>'}</div>`;
-    $('#commImport').onclick = async () => { await importAudioFile(); renderSaved(); };
-    body.querySelectorAll('[data-comm]').forEach(r => r.onclick = () => {
-      const a = savedAudios.find(x => x.id === r.dataset.comm);
-      if (a) { closeModal(); startCommentary(a.name, a.url); }
-    });
-  };
-  const renderChannel = async () => {
-    body.innerHTML = '<input id="commSearch" type="search" placeholder="ابحث عن قناة التعليق…"><div class="rows" id="commChans" style="margin-top:10px"></div>';
-    const chans = await allChannels();
-    const draw = list => {
-      $('#commChans').innerHTML = list.slice(0, 200).map((c, i) =>
-        `<button class="row" data-ci="${i}"><span>${esc(c.name)}</span><span class="meta">اختيار كصوتية · ${esc(c._pl)}</span></button>`).join('');
-      $('#commChans').querySelectorAll('[data-ci]').forEach(r => r.onclick = () => {
-        const c = list[+r.dataset.ci]; closeModal(); startCommentary(c.name, c.url);
-      });
-    };
-    draw(chans.slice(0, 200));
-    $('#commSearch').addEventListener('input', e => {
-      const q = e.target.value.trim().toLowerCase();
-      draw(q ? chans.filter(c => c.name.toLowerCase().includes(q)) : chans.slice(0, 200));
-    });
-  };
-  const renderFive = () => {
-    body.innerHTML = `<div class="rows">${fiveSlots.map((s, i) => s
-      ? `<button class="row" data-five-comm="${i}"><span>${i + 1} — ${esc(s.name)}</span><span class="meta">اختيار كتعليق</span></button>`
-      : `<div class="row"><span>${i + 1} — فارغة</span></div>`).join('')}</div>`;
-    body.querySelectorAll('[data-five-comm]').forEach(r => r.onclick = () => {
-      const s = fiveSlots[+r.dataset.fiveComm]; if (s) { closeModal(); startCommentary(s.name, s.url); }
-    });
-  };
-  const renderLink = () => {
-    body.innerHTML = `<label>الاسم</label><input id="commName"><label>رابط الصوتية أو القناة</label><input id="commUrl" type="url">
-      <div style="margin-top:14px"><button class="primary" id="commGo">تشغيل كتعليق</button></div>`;
-    $('#commGo').onclick = () => {
-      const url = $('#commUrl').value.trim(); if (!url) return;
-      closeModal(); startCommentary($('#commName').value.trim() || 'تعليق', url);
-    };
-  };
-  const tabs = { saved: renderSaved, channel: renderChannel, five: renderFive, link: renderLink };
-  document.querySelectorAll('[data-ctab]').forEach(b => b.onclick = () => {
-    document.querySelectorAll('[data-ctab]').forEach(x => x.classList.toggle('active', x === b));
-    tabs[b.dataset.ctab]();
-  });
-  renderSaved();
+const muteBtn = $('#muteBtn');
+if (muteBtn) muteBtn.onclick = () => { video.muted = !video.muted; syncPlayerBar(); };
+const fullscreenBtn = $('#fullscreenBtn');
+if (fullscreenBtn) fullscreenBtn.onclick = () => {
+  const wrap = $('#playerWrap');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (wrap.requestFullscreen) wrap.requestFullscreen().catch(() => {});
 };
-
+video.addEventListener('play', syncPlayerBar);
+video.addEventListener('pause', syncPlayerBar);
+video.addEventListener('timeupdate', syncPlayerBar);
+video.addEventListener('loadedmetadata', syncPlayerBar);
+video.addEventListener('volumechange', syncPlayerBar);
 $('#subsBtn').onclick = async () => {
   const menu = $('#subsMenu');
   if (!menu.classList.contains('hidden')) { menu.classList.add('hidden'); return; }
   menu.innerHTML = '<p class="empty">جارٍ جلب الترجمات…</p>'; menu.classList.remove('hidden');
-  menu.innerHTML = `<h4>إنجليزي ← عربي</h4>
+  menu.innerHTML = `<h4>ترجمة ذكية</h4><p class="empty">اختر الترجمة الإنجليزية بنفسك، وستُترجم على الجهاز دون حد يومي.</p>
     <button class="row" id="embeddedEn"><span>إنجليزي ← عربي (مدمجة إن وجدت)</span></button>
     <button class="row" id="localEn" style="margin-top:6px"><span>ملف ترجمة إنجليزي من الجهاز ← عربي</span></button>
     <h4>من الإضافات</h4><div id="addonSubs">جارٍ الجلب…</div>`;
@@ -1478,7 +1435,7 @@ attachStream = function (el, url, isMini) {
   const nativeHls = el.canPlayType('application/vnd.apple.mpegurl');
   if (/\.m3u8(\?|$)/i.test(url) && !nativeHls && window.Hls && Hls.isSupported()) {
     const h = new Hls({ maxBufferLength: 30 });
-    if (isMini) miniHls = h; else hls = h;
+    if (!isMini) hls = h;
     h.loadSource(window.abra.proxyUrl ? window.abra.proxyUrl(url) : url); h.attachMedia(el);
     return h;
   }
@@ -1635,7 +1592,7 @@ video.addEventListener('ended', () => {
     const r = await fetch(NUVIO_API + path, {
       method: (opts && opts.method) || 'POST',
       headers: { 'Content-Type': 'application/json', apikey: NUVIO_ANON_KEY,
-        Authorization: 'Bearer ' + bearer, 'X-Client-Info': 'IPTV-Laptop/1.0' },
+        Authorization: 'Bearer ' + bearer, 'X-Client-Info': 'IPTV-Legacy-Laptop/1.0' },
       body: opts && opts.body !== undefined ? JSON.stringify(opts.body) : undefined
     });
     let body = {}; try { body = await r.json(); } catch {}
@@ -1859,7 +1816,7 @@ video.addEventListener('ended', () => {
     stopQr();
     const gen = qrGen;
     const el = overlay(`<div style="text-align:center">
-      <h2>IPTV</h2>
+      <h2>IPTV Legacy</h2>
       <p class="empty">مزامنة اختيارية لاشتراكاتك: امسح الرمز بجوالك وسجّل دخولك هناك، فتنزل اشتراكاتك وإعداداتك و«تابع المشاهدة» تلقائيًا. دخول التطبيق نفسه بحساب Nuvio.</p>
       <div id="qrBox" style="background:#fff;border-radius:16px;padding:14px;width:288px;height:288px;margin:14px auto;display:flex;align-items:center;justify-content:center;color:#000"></div>
       <p class="empty" id="qrStatus">جارٍ تجهيز الرمز…</p>
@@ -1916,7 +1873,7 @@ video.addEventListener('ended', () => {
     stopQr();
     const gen = qrGen;
     const el = overlay(`<div style="text-align:center">
-      <h2>IPTV</h2>
+      <h2>IPTV Legacy</h2>
       <p class="empty">امسح الرمز بجوالك — يفتح صفحة <b>Nuvio</b> الرسمية، سجّل دخولك هناك ويرجع اللابتوب داخلًا بحساب Nuvio وإضافاته تلقائيًا.</p>
       <div id="qrBox" style="background:#fff;border-radius:16px;padding:14px;width:288px;height:288px;margin:14px auto;display:flex;align-items:center;justify-content:center;color:#000"></div>
       <p class="empty" id="qrStatus">جارٍ تجهيز رمز Nuvio…</p>
@@ -1932,7 +1889,7 @@ video.addEventListener('ended', () => {
         : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
             const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16); }));
       started = await nuvioApi('/rest/v1/rpc/start_tv_login_session', { bearer: anon, body: {
-        p_device_nonce: nonce, p_redirect_base_url: NUVIO_LOGIN_BASE, p_device_name: 'IPTV — لابتوب' } });
+        p_device_nonce: nonce, p_redirect_base_url: NUVIO_LOGIN_BASE, p_device_name: 'IPTV Legacy — لابتوب' } });
       if (!(started.status >= 200 && started.status < 300 && nuvioRow(started.body).code)) {
         // Older Nuvio servers reject p_device_name; retry without it.
         started = await nuvioApi('/rest/v1/rpc/start_tv_login_session', { bearer: anon, body: {
