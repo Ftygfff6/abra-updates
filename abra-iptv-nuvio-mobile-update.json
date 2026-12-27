@@ -1,8 +1,8 @@
 {
-  "versionCode": 10003,
-  "versionName": "1.0.0-beta.4",
+  "versionCode": 10004,
+  "versionName": "1.0.0-beta.5",
   "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-iptv-nuvio-mobile-beta/abra-iptv-nuvio-mobile.apk",
-  "sha256": "4a11f118a2914c273c335a2b442181db92561e6a508cc6282586c3472ed6d369",
-  "notes": "بيتا ٤: المشغّل المباشر نفس الشاشة كاملة أفقيًا، اسم تحت كل أيقونة، تنقل بالسحب بين الأيقونات دون ضغط، السابق/التالي، وورقة التعليق قابلة للتمرير.",
+  "sha256": "5093b71c2352d390578fcf7d9e5f8232cf1ae8d8374e3f103d772b5ae87153b3",
+  "notes": "بيتا ٥: علامة التحميلات جنب البحث والمكتبة، إلغاء/حذف التحميل من الأساس، ترجمة ذكية بالمحمّلة والمدمجة وتبقى عند الرجوع للحلقة، وزر التحديث آخر الإعدادات.",
   "channel": "nuvio-mobile-beta"
 }
