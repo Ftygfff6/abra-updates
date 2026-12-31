@@ -1,1 +1,7 @@
-{"versionCode":1,"versionName":"0.1","apkUrl":"https://github.com/Ftygfff6/abra-updates/releases/download/abra-own-app-latest/abra-own-app.apk","sha256":"38150712660e716fce05ac53321e6cc785c69ebe1c2a382391966a1bc2efc212","notes":"المرحلة الأولى: الأساس والمشغّل الاحترافي"}
+{
+  "versionCode": 2,
+  "versionName": "0.2",
+  "apkUrl": "https://github.com/Ftygfff6/abra-updates/releases/download/abra-own-app-latest/abra-own-app.apk",
+  "sha256": "a0c9d772d0b9c132c2011c8e2aff96bc17c1372a8ec85b2bc8a14eaa5b7f753c",
+  "notes": "واجهة Legacy نفسها: ريل يسار، هيرو، صفوف، مباشر بمعاينة، إعدادات فئات. إعداداتنا ومشغّلنا كما هما."
+}
